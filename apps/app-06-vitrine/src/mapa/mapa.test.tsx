@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { gunzipSync } from "node:zlib";
 import { render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ComunidadeNaLista } from "../api/leituras";
@@ -135,5 +136,29 @@ describe("o fundo servido pela plataforma (RN-03-45)", () => {
 
   it("o estilo declara o crédito e a licença do OSM", () => {
     expect(estilo.sources.recorte.attribution).toBe("© colaboradores do OpenStreetMap · ODbL");
+  });
+
+  it("o estilo não tem camada de texto", () => {
+    for (const camada of estilo.layers) {
+      expect(camada.type).not.toBe("symbol");
+    }
+  });
+
+  it("cada camada do estilo existe no recorte versionado", () => {
+    // Cabeçalho do PMTiles v3: deslocamento e tamanho dos metadados (JSON em
+    // gzip) nos bytes 24 a 39.
+    const recorte = readFileSync(resolve(__dirname, "../../public/mapa/salvador.pmtiles"));
+    expect(recorte.subarray(0, 7).toString()).toBe("PMTiles");
+    const inicio = Number(recorte.readBigUInt64LE(24));
+    const tamanho = Number(recorte.readBigUInt64LE(32));
+    const metadados = JSON.parse(
+      gunzipSync(recorte.subarray(inicio, inicio + tamanho)).toString("utf8"),
+    );
+    const camadasDoRecorte = metadados.vector_layers.map((c: { id: string }) => c.id);
+    for (const camada of estilo.layers) {
+      if (camada["source-layer"]) {
+        expect(camadasDoRecorte).toContain(camada["source-layer"]);
+      }
+    }
   });
 });

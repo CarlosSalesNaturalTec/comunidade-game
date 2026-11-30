@@ -19,19 +19,20 @@ rotina de atualização do recorte (a frequência é pendência do documento 09)
 
 ## Decisions
 
-1. **Origem do recorte: o próprio OSM, pela Overpass.** O script
-   `apps/app-06-vitrine/scripts/gerar-recorte-do-osm.sh` consulta a Overpass pela área do município
-   de Salvador (relação 362362), converte com `osmtogeojson` em versão exata e monta o PMTiles com
-   o tippecanoe, até o zoom 15, em quatro camadas — município, água, verde e ruas —, só com a
-   geometria e a classe da via. Roda só na geração — em tempo de execução nada sai para terceiro
-   (`RN-03-45`). _Descartada:_ `pmtiles extract` do mapa-base Protomaps — o fundador negou liberar
-   `build.protomaps.com` no ambiente em 2026-11-28 e autorizou a Overpass.
+1. **Origem do recorte: o mapa-base Protomaps, derivado do OSM.** O script
+   `apps/app-06-vitrine/scripts/gerar-recorte-do-osm.sh` roda `pmtiles extract` sobre o envoltório
+   do município de Salvador, ilhas incluídas, até o zoom 15. Roda só na geração — em tempo de
+   execução nada sai para terceiro (`RN-03-45`). _Descartada:_ Overpass com tippecanoe — em
+   2026-11-30 a Overpass seguia recusando a conexão a partir da nuvem, e o tippecanoe não roda no
+   Windows sem WSL; o fundador optou pelo recorte do Protomaps, gerado no PC dele.
 2. **O arquivo vai versionado em `apps/app-06-vitrine/public/mapa/salvador.pmtiles`.** O Astro o
    copia para `dist/`, e o deploy existente o publica na mesma origem. Atualizar o recorte é rodar
    o script e abrir PR — ato revisado. _Descartada:_ gerar no deploy — a compilação datada do
    Protomaps não fica disponível para sempre, e o deploy quebraria sem revisão.
-3. **Estilo próprio, sem rótulo de texto.** `public/mapa/estilo.json` desenha só o mar, o
-   município, a água, as áreas verdes e as ruas — as quadras aparecem entre as ruas —, com cores dos tokens do documento 15. Sem camada de texto não há
+3. **Estilo próprio, sem rótulo de texto.** `public/mapa/estilo.json` desenha só o mar, a terra
+   (`earth`), as áreas verdes (`landuse`), a água (`water`) e as ruas (`roads`, sem caminhos de
+   pedestre) — as quadras aparecem entre as ruas —, com cores dos tokens do documento 15. Os nomes
+   que o recorte traz nunca são desenhados. Sem camada de texto não há
    glifo nem sprite a hospedar. O **nome** da comunidade sai como marcador HTML do MapLibre no
    centro do envoltório do contorno, que é também um link para a página — caminho acessível por
    teclado e leitor de tela.
@@ -52,9 +53,8 @@ rotina de atualização do recorte (a frequência é pendência do documento 09)
 
 ## Risks / Trade-offs
 
-- **Overpass fora do ar para este ambiente.** Em 2026-11-28 a Overpass recusou a conexão em toda
-  tentativa, e o recorte ficou por gerar: a tarefa 1.2 segue aberta e a fatia não fecha sem ela.
-  Sem o arquivo, o mapa desenha os contornos sobre o fundo liso.
+- **Crédito.** O recorte é OSM sob ODbL; o crédito segue "© colaboradores do OpenStreetMap ·
+  ODbL" (`RF-03-92`). O Protomaps pede, sem exigir, menção própria — não entra.
 - **Firebase Hosting e requisição parcial (Range).** O PMTiles lê o arquivo por faixas de bytes. Se
   o Hosting responder 200 sem faixa, o fundo não carrega: a tarefa de verificação confere `206` na
   homologação; falhando, a hospedagem volta ao fundador (a opção de Cloud Storage foi preterida).

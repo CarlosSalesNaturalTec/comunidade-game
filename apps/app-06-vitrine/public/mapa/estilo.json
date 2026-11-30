@@ -11,31 +11,40 @@
   "layers": [
     { "id": "mar", "type": "background", "paint": { "background-color": "#dce8fb" } },
     {
-      "id": "municipio",
+      "id": "terra",
       "type": "fill",
       "source": "recorte",
-      "source-layer": "municipio",
+      "source-layer": "earth",
       "paint": { "fill-color": "#f7f5f0" }
     },
     {
       "id": "verde",
       "type": "fill",
       "source": "recorte",
-      "source-layer": "verde",
+      "source-layer": "landuse",
+      "filter": [
+        "in",
+        ["get", "kind"],
+        [
+          "literal",
+          ["park", "forest", "wood", "grass", "grassland", "meadow", "scrub", "nature_reserve"]
+        ]
+      ],
       "paint": { "fill-color": "#4ecb80", "fill-opacity": 0.25 }
     },
     {
       "id": "agua",
       "type": "fill",
       "source": "recorte",
-      "source-layer": "agua",
+      "source-layer": "water",
       "paint": { "fill-color": "#dce8fb" }
     },
     {
       "id": "ruas",
       "type": "line",
       "source": "recorte",
-      "source-layer": "ruas",
+      "source-layer": "roads",
+      "filter": ["in", ["get", "kind"], ["literal", ["highway", "major_road", "minor_road"]]],
       "paint": {
         "line-color": "#cfd6e3",
         "line-width": ["interpolate", ["linear"], ["zoom"], 10, 0.5, 15, 3]

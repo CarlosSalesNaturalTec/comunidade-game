@@ -2,12 +2,12 @@
 
 ## 1. Recorte e estilo
 
-- [x] 1.1 Criar `apps/app-06-vitrine/scripts/gerar-recorte-do-osm.sh`: Overpass pela área da
-      relação 362362 (município de Salvador), `osmtogeojson` em versão exata e tippecanoe até o zoom
-      15, saída em `public/mapa/salvador.pmtiles` (`RN-03-45`, design — Decisões 1 e 2)
-- [ ] 1.2 Gerar e versionar `public/mapa/salvador.pmtiles` com o script (`RN-03-45`)
+- [x] 1.1 Criar `apps/app-06-vitrine/scripts/gerar-recorte-do-osm.sh`: `pmtiles extract` do
+      mapa-base Protomaps pelo envoltório do município de Salvador, até o zoom 15, saída em
+      `public/mapa/salvador.pmtiles` (`RN-03-45`, design — Decisões 1 e 2)
+- [x] 1.2 Gerar e versionar `public/mapa/salvador.pmtiles` com o script (`RN-03-45`)
 - [x] 1.3 Criar `public/mapa/estilo.json`: fonte `pmtiles:///mapa/salvador.pmtiles`, camadas de
-      mar, município, água, áreas verdes e ruas, sem camada de texto, glifo nem sprite
+      mar, terra, água, áreas verdes e ruas, sem camada de texto, glifo nem sprite
       (`RN-03-45`, design — Decisão 3)
 
 ## 2. Motor e componente
@@ -47,5 +47,5 @@
 
 - [x] 5.1 Documento 03 §8: a forma do fundo em uma frase. Documento 09 §1: "Forma do fundo do
       mapa" em "Já decididos". Sem arquivo novo em `docs/` nem relação nova no documento 99
-- [ ] 5.2 `openspec/cronograma-de-fatias.md`: fatia 15 do PRD-03 como `implementado`, com o slug,
+- [x] 5.2 `openspec/cronograma-de-fatias.md`: fatia 15 do PRD-03 como `implementado`, com o slug,
       quando a tarefa 1.2 fechar (o slug já está na linha)
