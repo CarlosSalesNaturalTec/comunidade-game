@@ -53,8 +53,8 @@ context: |
   - Toda aplicação consumidora se identifica por chave, inclusive as do projeto; sem chave
     válida a API não responde. Escrita e gestão exigem também a credencial da persona. A
     chave é por aplicação E por ambiente — três ambientes no Ciclo 01 (desenvolvimento em
-    contêiner local, homologação e produção no Cloud Run), o que dá 24 chaves semeadas na
-    implantação. Todo teste vai para a homologação; dado de criança, responsável e
+    contêiner local, homologação e produção no Cloud Run); o sensor de temperatura tem chave
+    própria, separada das oito aplicações, o que dá 27 chaves semeadas na implantação. Todo teste vai para a homologação; dado de criança, responsável e
     portfólio ali é só sintético (território, trilhas e catálogo podem vir de produção). O
     merge em `main` publica nela, e produção só recebe versão por disparo manual.
     Notificação a pessoa real NEVER sai da homologação: a change que criar a primeira a

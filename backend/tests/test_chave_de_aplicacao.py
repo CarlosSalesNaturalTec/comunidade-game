@@ -4,8 +4,14 @@ import time
 import uuid
 
 from nucleo.chaves.modelo import ChaveDeAplicacao, SituacaoDaChave
+from nucleo.chaves.regra import revogar
 from nucleo.chaves.segredo import calcular_resumo, gerar_segredo, montar_chave_completa
-from nucleo.chaves.semeadura import APLICACOES_DO_PROJETO, semear_ambiente
+from nucleo.chaves.semeadura import (
+    APLICACOES_DO_PROJETO,
+    CHAVES_DO_PROJETO,
+    DISPOSITIVOS_DO_PROJETO,
+    semear_ambiente,
+)
 
 
 def test_chamada_com_chave_vigente_e_processada(cliente, criar_chave):
@@ -180,10 +186,10 @@ def test_segunda_leitura_nao_recupera_o_segredo(sessao, criar_chave):
 
 def test_semear_ambiente_emite_uma_chave_por_aplicacao(sessao):
     segredos = semear_ambiente(sessao, "desenvolvimento")
-    assert set(segredos.keys()) == set(APLICACOES_DO_PROJETO)
+    assert set(segredos.keys()) == set(CHAVES_DO_PROJETO)
 
     registros = sessao.query(ChaveDeAplicacao).filter_by(ambiente="desenvolvimento").all()
-    assert len(registros) == len(APLICACOES_DO_PROJETO)
+    assert len(registros) == len(CHAVES_DO_PROJETO)
     for registro in registros:
         assert registro.natureza.value == "do_projeto"
         assert registro.prazo_de_apresentacao is None
@@ -205,7 +211,7 @@ def test_semear_duas_vezes_nao_duplica_nem_reemite(sessao):
         for registro in sessao.query(ChaveDeAplicacao).filter_by(ambiente="desenvolvimento")
     }
     assert ids_apos_primeira == ids_apos_segunda
-    assert len(ids_apos_segunda) == len(APLICACOES_DO_PROJETO)
+    assert len(ids_apos_segunda) == len(CHAVES_DO_PROJETO)
     assert primeira != {}
 
 
@@ -223,15 +229,15 @@ def test_chave_de_um_ambiente_nao_abre_o_outro(sessao):
         .filter_by(ambiente="producao", situacao=SituacaoDaChave.vigente)
         .count()
     )
-    assert vigentes_dev == len(APLICACOES_DO_PROJETO)
-    assert vigentes_producao == len(APLICACOES_DO_PROJETO)
+    assert vigentes_dev == len(CHAVES_DO_PROJETO)
+    assert vigentes_producao == len(CHAVES_DO_PROJETO)
 
 
-def test_semear_homologacao_converge_oito_chaves_sem_duplicar(sessao):
-    """`RF-01-54`: o terceiro ambiente recebe a sua chave por aplicação, e a
-    segunda semeadura não reemite (change `ambiente-de-homologacao`)."""
+def test_semear_homologacao_converge_as_chaves_sem_duplicar(sessao):
+    """`RF-01-54`: o terceiro ambiente recebe a sua chave por aplicação e a
+    do sensor, e a segunda semeadura não reemite (change `ambiente-de-homologacao`)."""
     primeira = semear_ambiente(sessao, "homologacao")
-    assert set(primeira.keys()) == set(APLICACOES_DO_PROJETO)
+    assert set(primeira.keys()) == set(CHAVES_DO_PROJETO)
     assert all(chave.startswith("cg_homologacao_") for chave in primeira.values())
 
     assert semear_ambiente(sessao, "homologacao") == {}
@@ -240,7 +246,76 @@ def test_semear_homologacao_converge_oito_chaves_sem_duplicar(sessao):
         .filter_by(ambiente="homologacao", situacao=SituacaoDaChave.vigente)
         .count()
     )
-    assert vigentes == len(APLICACOES_DO_PROJETO)
+    assert vigentes == len(CHAVES_DO_PROJETO)
+
+
+# --- Chave própria do sensor de temperatura (RF-01-54 revisto) ------------
+
+
+def test_cada_ambiente_semeia_a_chave_do_sensor_separada_das_aplicacoes(sessao):
+    """Nove chaves por ambiente: as oito aplicações e o sensor, este com
+    natureza "do projeto", vigente e sem prazo de apresentação."""
+    assert DISPOSITIVOS_DO_PROJETO == ("sensor-de-temperatura",)
+    assert len(CHAVES_DO_PROJETO) == 9
+    assert not set(DISPOSITIVOS_DO_PROJETO) & set(APLICACOES_DO_PROJETO)
+
+    for ambiente in ("desenvolvimento", "homologacao", "producao"):
+        segredos = semear_ambiente(sessao, ambiente)
+        assert "sensor-de-temperatura" in segredos
+        chave = (
+            sessao.query(ChaveDeAplicacao)
+            .filter_by(aplicacao="sensor-de-temperatura", ambiente=ambiente)
+            .one()
+        )
+        assert chave.natureza.value == "do_projeto"
+        assert chave.situacao == SituacaoDaChave.vigente
+        assert chave.prazo_de_apresentacao is None
+
+    assert sessao.query(ChaveDeAplicacao).count() == 27
+
+
+def test_ambiente_ja_semeado_com_as_oito_recebe_so_a_chave_do_sensor(sessao, criar_chave):
+    """O ambiente semeado antes desta fatia converge sem tocar nas oito
+    chaves vigentes, e o segredo do sensor sai uma única vez (`RN-01-35`)."""
+    ids_das_oito = {
+        aplicacao: criar_chave(aplicacao=aplicacao, ambiente="homologacao")[1].id
+        for aplicacao in APLICACOES_DO_PROJETO
+    }
+
+    primeira = semear_ambiente(sessao, "homologacao")
+
+    assert list(primeira) == ["sensor-de-temperatura"]
+    assert primeira["sensor-de-temperatura"].startswith("cg_homologacao_")
+    ids_depois = {
+        registro.aplicacao: registro.id
+        for registro in sessao.query(ChaveDeAplicacao).filter_by(ambiente="homologacao")
+        if registro.aplicacao in APLICACOES_DO_PROJETO
+    }
+    assert ids_depois == ids_das_oito
+    assert semear_ambiente(sessao, "homologacao") == {}
+
+
+def test_revogar_a_chave_do_sensor_nao_derruba_nenhuma_aplicacao(cliente, sessao):
+    """`RF-01-53`: a chave do sensor se revoga sozinha; as oito seguem abrindo
+    a rota pública, e só a do sensor passa a ser recusada."""
+    segredos = semear_ambiente(sessao, "desenvolvimento")
+    sensor = (
+        sessao.query(ChaveDeAplicacao)
+        .filter_by(aplicacao="sensor-de-temperatura", ambiente="desenvolvimento")
+        .one()
+    )
+
+    revogar(sessao, sensor, motivo="Placa perdida em campo.", revogada_por="admin-de-teste")
+    sessao.commit()
+
+    recusada = cliente.get(
+        "/v1/publica", headers={"X-Chave-Aplicacao": segredos["sensor-de-temperatura"]}
+    )
+    assert recusada.status_code == 401
+    for aplicacao in APLICACOES_DO_PROJETO:
+        aceita = cliente.get("/v1/publica", headers={"X-Chave-Aplicacao": segredos[aplicacao]})
+        assert aceita.status_code == 200
+        assert aceita.json()["aplicacao"] == aplicacao
 
 
 def test_chave_de_homologacao_nao_abre_producao(cliente, criar_chave, sobrescrever_configuracao):

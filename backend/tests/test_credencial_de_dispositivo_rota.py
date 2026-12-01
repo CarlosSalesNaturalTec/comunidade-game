@@ -1,5 +1,6 @@
 from datetime import UTC, datetime
 
+from nucleo.chaves.semeadura import semear_ambiente
 from nucleo.comunidades.modelo import VinculoJogador
 from nucleo.locais.modelo import NivelDoLocal
 from nucleo.personas.modelo import Papel
@@ -399,6 +400,58 @@ def test_sensor_grava_registro_pela_rota_com_credencial_de_dispositivo(
     assert corpo["origem"] == "sensor"
     assert corpo["serie_de_coleta_id"] == estado["serie_id"]
     assert "segredo" not in str(corpo)
+
+
+def test_sensor_grava_registro_com_a_chave_propria_do_sensor(
+    cliente,
+    sessao,
+    criar_chave,
+    criar_persona,
+    criar_comunidade,
+    criar_sessao_de_teste,
+    criar_trilha,
+    criar_missao,
+    criar_tipo_de_coleta,
+    criar_desafio_de_coleta,
+    criar_local,
+    criar_poder_do_territorio,
+):
+    """`RF-01-54` revisto com `RF-08-14`: a chave semeada para o sensor, e não
+    a de uma das oito aplicações, acompanha a credencial de dispositivo."""
+    estado = _preparar(
+        sessao,
+        cliente,
+        criar_chave,
+        criar_persona,
+        criar_comunidade,
+        criar_sessao_de_teste,
+        criar_trilha,
+        criar_missao,
+        criar_tipo_de_coleta,
+        criar_desafio_de_coleta,
+        criar_local,
+        criar_poder_do_territorio,
+    )
+    _, credencial_completa = _emitir(cliente, estado)
+    chave_do_sensor = semear_ambiente(sessao, "desenvolvimento")["sensor-de-temperatura"]
+
+    resposta = cliente.post(
+        "/v1/registros-de-coleta",
+        data={
+            "serie_de_coleta_id": estado["serie_id"],
+            "momento_do_fato": MOMENTO_DA_MEDICAO,
+            "origem": "sensor",
+            "valor": "25.0",
+            "unidade": "°C",
+        },
+        headers={
+            "X-Chave-Aplicacao": chave_do_sensor,
+            "X-Credencial-Dispositivo": credencial_completa,
+        },
+    )
+
+    assert resposta.status_code == 201
+    assert resposta.json()["origem"] == "sensor"
 
 
 def test_sensor_com_segredo_errado_e_recusado(
