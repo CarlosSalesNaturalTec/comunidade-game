@@ -107,6 +107,7 @@ nav:
       - "12 — Guia do Apoiador": 12-guia-do-apoiador.md
       - "14 — Gamificação do Apoiador": 14-gamificacao-do-apoiador.md
   - "Propostas":
+      - "Sensor de temperatura": propostas/sensor-de-temperatura/README.md
       - "Relatório do Ciclo 01 (COJUVE)": propostas/relatorio-ciclo-01-cojuve/relatorio-ciclo-01.md
       - "Gerador do relatório": propostas/relatorio-ciclo-01-cojuve/gerador/README.md
   - "Referência técnica":

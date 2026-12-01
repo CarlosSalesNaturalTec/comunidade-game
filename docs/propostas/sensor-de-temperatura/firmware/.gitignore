@@ -1,0 +1,6 @@
+# Saída de compilação e configuração local do PlatformIO
+.pio/
+.vscode/
+
+# Guarda a senha do Wi-Fi e o segredo do dispositivo: nunca vai para o git.
+include/config.h
