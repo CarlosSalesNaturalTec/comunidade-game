@@ -4,10 +4,12 @@
 A chave de aplicação é o porteiro do Backend API: identifica **a aplicação** que faz a chamada,
 nunca a pessoa, e sem ela nenhuma rota de dados responde — nem as de consulta pública. Esta
 capacidade cobre a conferência da chave em toda chamada, a recusa que não entrega informação a
-quem tenta adivinhar, as chaves das oito aplicações do próprio projeto, semeadas na implantação
-em cada ambiente, e o ciclo de vida completo da chave de terceiro — emissão sobre solicitação
+quem tenta adivinhar, as chaves das oito aplicações do próprio projeto e a do sensor de
+temperatura, semeadas na implantação em cada ambiente, e o ciclo de vida completo da chave de terceiro — emissão sobre solicitação
 aprovada, prazo de apresentação da URL, revogação por decurso e revogação por Admin.
+
 ## Requirements
+
 ### Requirement: Chave válida é condição de toda rota de dados
 
 O núcleo SHALL exigir chave de aplicação válida em toda chamada a rota de dados sob o prefixo
@@ -106,12 +108,12 @@ persona. (`RN-01-33`, `RN-01-34`)
 ### Requirement: A implantação semeia a chave de cada aplicação do projeto, por ambiente
 
 O núcleo SHALL emitir, na implantação, uma chave para cada aplicação do próprio projeto **em
-cada ambiente**, marcada com natureza "do projeto" e **sem prazo de apresentação de URL**. São
-oito aplicações e três ambientes — desenvolvimento, homologação e produção —, logo vinte e
-quatro chaves. A unicidade de uma chave vigente por aplicação e ambiente SHALL valer **apenas
-para as chaves de natureza do projeto**: ela existe para garantir estas vinte e quatro, e a
-chave de terceiro se identifica pela solicitação que a originou. (`RF-01-54`, `RN-01-51`,
-documento 03 §§1, 1.13)
+cada ambiente** e, ao lado delas, a **chave própria do sensor de temperatura**, todas marcadas
+com natureza "do projeto" e **sem prazo de apresentação de URL**. São oito aplicações e o
+sensor em três ambientes — desenvolvimento, homologação e produção —, logo vinte e sete chaves.
+A unicidade de uma chave vigente por aplicação e ambiente SHALL valer **apenas para as chaves
+de natureza do projeto**: ela existe para garantir estas vinte e sete, e a chave de terceiro se
+identifica pela solicitação que a originou. (`RF-01-54`, `RN-01-51`, documento 03 §§1, 1.13)
 
 #### Scenario: Cada aplicação do projeto recebe a sua chave no ambiente
 
@@ -148,6 +150,31 @@ documento 03 §§1, 1.13)
   nome de aplicação
 - **THEN** o núcleo as mantém as duas, porque a unicidade por aplicação e ambiente vale só
   para as chaves do projeto
+
+#### Scenario: O sensor de temperatura recebe a sua chave no ambiente
+
+- **WHEN** a implantação de um ambiente é executada
+- **THEN** existe, naquele ambiente, uma chave vigente do sensor de temperatura, de natureza
+  "do projeto", distinta da chave de cada uma das oito aplicações
+
+#### Scenario: Ambiente já semeado recebe só a chave do sensor
+
+- **WHEN** a implantação é executada de novo num ambiente que já tem as chaves das oito
+  aplicações e ainda não tem a do sensor
+- **THEN** o núcleo emite apenas a chave do sensor, devolvendo o segredo dela uma única vez, e
+  as oito chaves já vigentes permanecem as mesmas
+
+#### Scenario: Revogar a chave do sensor não derruba nenhuma aplicação
+
+- **WHEN** um Admin revoga a chave do sensor de temperatura de um ambiente
+- **THEN** a chave de cada uma das oito aplicações daquele ambiente segue vigente e aceita
+
+#### Scenario: Sensor grava medição com a chave dele e a credencial de dispositivo
+
+- **WHEN** o sensor chama o registro de coleta com a chave do sensor e uma credencial de
+  dispositivo vigente presa à série
+- **THEN** o núcleo grava o registro com origem "sensor", como faria com a chave de qualquer
+  aplicação do projeto (`RF-08-14`)
 
 ### Requirement: A chave de terceiro nasce de solicitação aprovada, por ato de Admin
 
@@ -362,4 +389,3 @@ depois — por rota, por consulta ou por leitura da base. (`RN-01-35`)
 
 - **WHEN** uma chamada com chave é processada, aceita ou recusada
 - **THEN** nenhum registro operacional do núcleo contém o segredo em claro
-
