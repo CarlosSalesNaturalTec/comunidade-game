@@ -1,0 +1,369 @@
+@font-face {
+  font-family: "Atkinson";
+  font-weight: 200 800;
+  src: url("file://{{FONTES}}/atkinson-hyperlegible-next-latin.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Atkinson";
+  font-weight: 200 800;
+  src: url("file://{{FONTES}}/atkinson-hyperlegible-next-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-024F, U+2000-22FF;
+}
+@font-face {
+  font-family: "Archivo";
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  src: url("file://{{FONTES}}/archivo-latin.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Archivo";
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  src: url("file://{{FONTES}}/archivo-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-024F, U+2000-22FF;
+}
+:root {
+  --tinta-900: #10141f;
+  --tinta-700: #2e3850;
+  --tinta-500: #5c6885;
+  --tinta-200: #cfd6e3;
+  --tinta-100: #e7ebf2;
+  --cal-050: #f7f5f0;
+  --marca-700: #b33c00;
+  --marca-600: #c94800;
+  --marca-500: #f25c05;
+  --marca-100: #ffe3d1;
+  --acao-700: #123e8a;
+  --acao-100: #dce8fb;
+  --ponto-500: #f2b705;
+  --ponto-100: #fff1cc;
+  --moeda-600: #0e7a72;
+  --moeda-100: #d3f1ee;
+}
+* {
+  box-sizing: border-box;
+}
+html {
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+body {
+  margin: 0;
+  font-family: "Atkinson", "Inter", sans-serif;
+  font-size: 10.4pt;
+  line-height: 1.5;
+  color: var(--tinta-900);
+  background: #fff;
+}
+h1,
+h2,
+h3,
+h4 {
+  font-family: "Archivo", "Inter", sans-serif;
+  line-height: 1.15;
+}
+strong {
+  font-weight: 700;
+}
+a {
+  color: var(--acao-700);
+  text-decoration: none;
+}
+
+/* ---------- capa ---------- */
+.capa {
+  width: 210mm;
+  height: 297mm;
+  position: relative;
+  padding: 18mm 18mm 0;
+  background: var(--cal-050);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.capa::before {
+  content: "";
+  position: absolute;
+  right: -60mm;
+  top: -50mm;
+  width: 170mm;
+  height: 170mm;
+  border-radius: 50%;
+  background: var(--marca-100);
+}
+.capa::after {
+  content: "";
+  position: absolute;
+  right: 20mm;
+  top: 40mm;
+  width: 46mm;
+  height: 46mm;
+  border-radius: 50%;
+  background: var(--ponto-500);
+  opacity: 0.9;
+}
+.capa > * {
+  position: relative;
+  z-index: 1;
+}
+.capa-topo svg {
+  height: 13mm;
+  width: auto;
+}
+.capa-miolo {
+  margin-top: 42mm;
+}
+.sobretitulo {
+  font-family: "Archivo";
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--marca-600);
+  font-size: 10pt;
+  margin: 0 0 5mm;
+}
+.capa h1 {
+  font-size: 34pt;
+  font-weight: 800;
+  font-stretch: 92%;
+  margin: 0 0 6mm;
+  color: var(--tinta-900);
+  letter-spacing: -0.01em;
+}
+.subtitulo {
+  font-size: 12.5pt;
+  color: var(--tinta-700);
+  max-width: 150mm;
+  margin: 0 0 12mm;
+}
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4mm;
+}
+.kpi {
+  background: #fff;
+  border-radius: 3mm;
+  padding: 4.5mm 4mm;
+  border-top: 1.4mm solid var(--marca-500);
+}
+.kpi:nth-child(2) {
+  border-top-color: var(--ponto-500);
+}
+.kpi:nth-child(3) {
+  border-top-color: var(--moeda-600);
+}
+.kpi:nth-child(4) {
+  border-top-color: var(--acao-700);
+}
+.kpi b {
+  display: block;
+  white-space: nowrap;
+  font-family: "Archivo";
+  font-size: 17pt;
+  font-weight: 800;
+  line-height: 1.1;
+}
+.kpi span {
+  font-size: 8.8pt;
+  color: var(--tinta-500);
+}
+.capa-ficha {
+  margin: auto 0 20mm;
+  display: grid;
+  grid-template-columns: 30mm 1fr;
+  row-gap: 2.2mm;
+  column-gap: 4mm;
+  font-size: 9.6pt;
+  border-top: 0.3mm solid var(--tinta-200);
+  padding-top: 6mm;
+}
+.capa-ficha dt {
+  font-family: "Archivo";
+  font-weight: 700;
+  color: var(--marca-700);
+  text-transform: uppercase;
+  font-size: 8pt;
+  letter-spacing: 0.08em;
+  padding-top: 0.6mm;
+}
+.capa-ficha dd {
+  margin: 0;
+  color: var(--tinta-700);
+}
+.capa-faixa {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 7mm;
+  background: linear-gradient(
+    90deg,
+    var(--marca-500) 0 40%,
+    var(--ponto-500) 40% 60%,
+    var(--moeda-600) 60% 80%,
+    var(--acao-700) 80%
+  );
+}
+
+/* ---------- miolo ---------- */
+main {
+  padding: 0;
+}
+h2 {
+  font-size: 18pt;
+  font-weight: 800;
+  color: var(--tinta-900);
+  margin: 9mm 0 3.5mm;
+  padding-bottom: 2.5mm;
+  border-bottom: 0.5mm solid var(--marca-500);
+  display: flex;
+  align-items: baseline;
+  gap: 3mm;
+  break-after: avoid;
+}
+h2 .num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 9mm;
+  height: 9mm;
+  padding: 0 2mm;
+  border-radius: 2mm;
+  background: var(--marca-500);
+  color: #fff;
+  font-size: 13pt;
+  transform: translateY(-0.6mm);
+}
+main > h2:first-child {
+  margin-top: 0;
+}
+h3 {
+  font-size: 12.5pt;
+  font-weight: 700;
+  color: var(--marca-700);
+  margin: 6mm 0 2mm;
+  break-after: avoid;
+}
+h4.fig-title {
+  font-size: 10.5pt;
+  color: var(--tinta-700);
+  margin: 4mm 0 2mm;
+  break-after: avoid;
+}
+p {
+  margin: 0 0 3mm;
+  orphans: 3;
+  widows: 3;
+}
+ul,
+ol {
+  margin: 0 0 3.5mm;
+  padding-left: 5.5mm;
+}
+li {
+  margin-bottom: 1.4mm;
+}
+ul li::marker {
+  color: var(--marca-500);
+}
+ol li::marker {
+  color: var(--marca-600);
+  font-weight: 700;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 2mm 0 5mm;
+  font-size: 9.4pt;
+}
+tr {
+  break-inside: avoid;
+}
+h2#s10 {
+  break-before: page;
+}
+h3 + table,
+h3 + p {
+  break-before: avoid;
+}
+thead th {
+  background: var(--tinta-900);
+  color: #fff;
+  text-align: left;
+  font-family: "Archivo";
+  font-weight: 700;
+  font-size: 8.8pt;
+  letter-spacing: 0.03em;
+  padding: 2.2mm 3mm;
+}
+thead th:first-child {
+  border-top-left-radius: 1.5mm;
+}
+thead th:last-child {
+  border-top-right-radius: 1.5mm;
+}
+td {
+  padding: 2.1mm 3mm;
+  border-bottom: 0.25mm solid var(--tinta-200);
+  vertical-align: top;
+}
+tbody tr:nth-child(even) td {
+  background: #fbfaf7;
+}
+td:first-child {
+  width: 34%;
+}
+div.ods {
+  display: flex;
+  align-items: center;
+  gap: 2.5mm;
+}
+.ods-n {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 8mm;
+  height: 8mm;
+  border-radius: 1.5mm;
+  color: #fff;
+  font-family: "Archivo";
+  font-weight: 800;
+  font-size: 11pt;
+}
+.ods-nome {
+  font-weight: 700;
+}
+blockquote.callout {
+  margin: 3mm 0 5mm;
+  padding: 4mm 5mm;
+  background: var(--ponto-100);
+  border-left: 1.6mm solid var(--ponto-500);
+  border-radius: 0 2mm 2mm 0;
+  break-inside: avoid;
+}
+blockquote.callout p {
+  margin: 0;
+}
+p.destaque {
+  background: var(--moeda-100);
+  border-left: 1.6mm solid var(--moeda-600);
+  padding: 3.5mm 5mm;
+  border-radius: 0 2mm 2mm 0;
+  break-inside: avoid;
+}
+figure {
+  margin: 0 0 5mm;
+  text-align: center;
+  break-inside: avoid;
+}
+figure img {
+  max-width: 100%;
+  max-height: 190mm;
+  border: 0.25mm solid var(--tinta-200);
+  border-radius: 2mm;
+}
+code {
+  font-family: "Inter";
+}
