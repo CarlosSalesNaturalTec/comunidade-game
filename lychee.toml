@@ -20,4 +20,9 @@ include_fragments = "full"
 # `apps/` e `jogos/` têm esteira própria (Biome + Vitest); seus HTML de entrada usam
 # links raiz-relativos (ex.: `/favicon.svg`) que o Vite resolve, mas que o lychee não
 # consegue resolver em arquivo local sem um root dir por aplicação.
-exclude_path = ["node_modules", "site", ".venv", "openspec", "apps", "jogos"]
+# O gerador do relatório da COJUVE tem no CSS o marcador `{{FONTES}}`, que o `build.py`
+# troca pelo caminho das fontes ao gerar o PDF: não é link, e o lychee o lê como arquivo.
+exclude_path = [
+  "node_modules", "site", ".venv", "openspec", "apps", "jogos",
+  "docs/propostas/relatorio-ciclo-01-cojuve/gerador",
+]
