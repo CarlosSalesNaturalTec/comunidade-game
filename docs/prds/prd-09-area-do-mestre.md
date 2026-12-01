@@ -8,7 +8,7 @@
 | Aplicação        | App 09 — Área do Mestre                                                |
 | Onda             | 3                                                                      |
 | Situação         | aprovado                                                               |
-| Versão e data    | v9 — 2026-11-27                                                        |
+| Versão e data    | v10 — 2026-12-01                                                       |
 | Depende de       | PRD-01                                                                 |
 | Documentos-fonte | 02 §§1–4, 03 §§1, 11, 04 §1, 05 §§3, 5, 6, 06, 07, 11 §§2, 4, 5, 7, 15 |
 
@@ -57,6 +57,8 @@ inteira sem escrever uma linha de código.
 - **Validação da criação original** entregue pelo Guerreiro(a) ou pela equipe, com autoria
   creditada e badge de autoria.
 - **Auditoria por amostragem** dos registros de coleta das próprias trilhas.
+- **Credencial do sensor de temperatura**: emissão na série do Guerreiro(a) e entrega do
+  arquivo de configuração do sensor preenchido.
 - **Banco de perguntas do Quiz ao Vivo**, cadastrado aqui; a partida é conduzida na App 03.
 - **Minhas turmas**: lançamento de atividades realizadas, presenças, resultados, méritos e
   pontuação negativa das aulas que o Mestre ministra.
@@ -316,6 +318,8 @@ Guerreiras que percorrem as suas trilhas.
 | `RF-09-33`  | Criação validada só aparece no portfólio público se o responsável tiver autorizado a divulgação                                                                                                                                                                                                                     | essencial  |
 | `RF-09-34`  | Mestre recusa a criação com motivo, devolvendo-a para ajuste sem perder a autoria                                                                                                                                                                                                                                   | essencial  |
 | `RF-09-35`  | Mestre audita por amostragem semanal os registros de coleta e invalida com motivo                                                                                                                                                                                                                                   | essencial  |
+| `RF-09-152` | Mestre autor do desafio de coleta emite, na série de um Guerreiro(a), a credencial de dispositivo do sensor de temperatura                                                                                                                                                                                          | essencial  |
+| `RF-09-153` | A emissão entrega o arquivo de configuração do sensor preenchido — endereço do núcleo, chave do sensor, credencial, série, unidade e certificado raiz —, faltando só a rede Wi-Fi                                                                                                                                   | essencial  |
 | `RF-09-117` | No desafio de desbloqueio em forma de prático, o Mestre autor julga se o Guerreiro(a) que declarou tê-lo cumprido passou, abrindo a missão seguinte para ele; no quiz, o núcleo afere sozinho (documento 11 §2.2)                                                                                                   | essencial  |
 | `RF-09-118` | Quiz do desbloqueio aceita quantas perguntas o Mestre declarar, cada uma com quatro alternativas e uma correta                                                                                                                                                                                                      | essencial  |
 | `RF-09-119` | Mestre anexa a cada pergunta do quiz uma imagem opcional de até 1 MB                                                                                                                                                                                                                                                | essencial  |
@@ -508,6 +512,7 @@ outras duas frentes já entregues — tombamento (PRD-07) e ficha de vida —, s
 | `RN-09-64` | O comprovante é obrigatório e é a produção do Resultado; a produção em texto, sem forma declarada, vale como comprovante em texto                                                                                                      | —                      | 11 §4          |
 | `RN-09-65` | O julgamento é exigido quando a missão tem prático que o Guerreiro(a) não cumpriu, e recusado quando não há o que julgar — quiz, sem desafio, avulsa ou prático cumprido                                                               | —                      | 11 §4          |
 | `RN-09-66` | Com declaração aguardando, o julgamento recai sobre ela; sem declaração, ou com a recusada, o Mestre declara em nome do Guerreiro(a) com o comprovante, recusado fora da forma aceita                                                  | —                      | 11 §4          |
+| `RN-09-67` | O segredo da credencial de dispositivo aparece uma única vez, no arquivo entregue; a aplicação não o guarda nem o mostra de novo                                                                                                       | —                      | 03 §1.1        |
 
 ## 8. Modelo de dados
 
@@ -574,7 +579,8 @@ A aplicação segue as convenções do PRD-01 — prefixo `/v1`, token de sessã
 único e filtro por comunidade e período. As rotas de coleta (`/desafios-de-coleta`,
 `/auditoria/amostra`, `/registros/{id}/invalidacao`, `/solicitacoes-de-local/...`) são do
 PRD-08 e as de recurso (`/necessidades/minhas`, `/aportes/absorcao`,
-`/meus-aportes/ressarciveis`, `/itens-patrimoniais/...`) são do PRD-07 — não se repetem aqui.
+`/meus-aportes/ressarciveis`, `/itens-patrimoniais/...`) são do PRD-07, e a da credencial de
+dispositivo (`/credenciais/dispositivo`) é do PRD-01 — não se repetem aqui.
 
 | Método | Rota                                                      | Autenticação | Descrição                                                                                                                                         |
 | ------ | --------------------------------------------------------- | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -845,6 +851,13 @@ vira o comprovante obrigatório (`RF-09-149`, `RN-09-64`); o julgamento do prát
 envio, com a declaração em nome do Guerreiro(a) (`RF-09-150`, `RN-09-65`, `RN-09-66`); e a
 aula lista os lançados (`RF-09-151`).
 
+### Decisões de 2026-12-01
+
+Decisão do fundador de 2026-12-01 (linha "Sensor de temperatura do território" do documento
+09): a credencial do sensor de temperatura é emitida na Área do Mestre, que entrega o arquivo
+de configuração do sensor preenchido, e o Guerreiro(a) só escreve o Wi-Fi (`RF-09-152`,
+`RF-09-153`, `RN-09-67`).
+
 ## 14. Pendências que permanecem
 
 - **Valores da tabela de preços do catálogo avulso**: a tabela de referência e o piso de 25
@@ -928,3 +941,4 @@ a que alguma submissão já respondeu (documento 03 §11).
 | `RF-09-143` e `RF-09-144`                          | 11 §5 (histórico de pontuação do Guerreiro(a))                             |
 | `RF-09-145`                                        | 03 §11 (os presentes da aula)                                              |
 | `RF-09-148` a `RF-09-151`, `RN-09-64` a `RN-09-66` | 11 §4 (o comprovante do Resultado e o julgamento no lançamento)            |
+| `RF-09-152`, `RF-09-153` e `RN-09-67`              | 03 §1.1 (credencial de dispositivo emitida na App 09)                      |

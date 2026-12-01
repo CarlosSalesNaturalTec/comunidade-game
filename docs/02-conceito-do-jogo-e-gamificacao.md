@@ -425,7 +425,9 @@ Goethe-Institut (inventário, posse e guarda no documento 05).
   plataforma: o Guerreiro(a) não tem conta no OSM.
 - **A plataforma guarda a evidência**, não o mapa: a foto do mapa físico e o link do
   _changeset_ do OSM entram como evidência da missão.
-- **A temperatura é o desafio de coleta** da trilha (§1) e não vai ao OSM.
+- **A temperatura é o desafio de coleta** da trilha (§1) e não vai ao OSM. O **sensor de
+  temperatura** é construído nesta trilha e mede a cada **30 minutos** por padrão; o que pontua
+  segue a cadência do desafio.
 - **A trilha fecha com o antes e depois**: o retrato do OSM levantado na abertura comparado com
   o que a turma acrescentou, identificado pela hashtag dos _changesets_.
 - A **leitura automática do OSM** pela plataforma fica para ciclo futuro.
