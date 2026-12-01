@@ -1,5 +1,5 @@
 from nucleo.chaves.modelo import ChaveDeAplicacao
-from nucleo.chaves.semeadura import APLICACOES_DO_PROJETO
+from nucleo.chaves.semeadura import CHAVES_DO_PROJETO
 from nucleo.cli import semear
 from nucleo.personas.modelo import Credencial, Papel, Persona
 
@@ -17,7 +17,7 @@ def test_semear_converge_chaves_e_admin_fundador(monkeypatch, conexao, configura
 
     with fabrica() as sessao:
         chaves = sessao.query(ChaveDeAplicacao).count()
-        assert chaves == len(APLICACOES_DO_PROJETO)
+        assert chaves == len(CHAVES_DO_PROJETO)
 
         admin = (
             sessao.query(Persona)
@@ -30,6 +30,7 @@ def test_semear_converge_chaves_e_admin_fundador(monkeypatch, conexao, configura
 
     saida = capsys.readouterr().out
     assert "Persona Admin do fundador semeada" in saida
+    assert "  sensor-de-temperatura: " in saida
 
     semear()
     saida_segunda = capsys.readouterr().out

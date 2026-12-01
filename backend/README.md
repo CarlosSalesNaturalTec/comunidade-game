@@ -255,11 +255,11 @@ Depois do primeiro deploy e da primeira migração:
 python -m nucleo.cli
 ```
 
-Converge **8 chaves** — uma por aplicação do projeto **no ambiente declarado em
-`CG_AMBIENTE`** (`RF-01-54`) — e a persona Admin do fundador (`RF-01-61`). As 16 do documento
-03 §1 são 8 aplicações × 2 ambientes, e o de desenvolvimento é contêiner local: nunca passa por
-aqui. Rodando como Cloud Run Job, declare `CG_AMBIENTE=producao`, senão a semeadura emite as
-chaves do ambiente errado.
+Converge **9 chaves** — uma por aplicação do projeto e a do **sensor de temperatura**
+(`sensor-de-temperatura`), **no ambiente declarado em `CG_AMBIENTE`** (`RF-01-54`) — e a
+persona Admin do fundador (`RF-01-61`). São 27 nos três ambientes; o de desenvolvimento é
+contêiner local e nunca passa por aqui. Rodando como Cloud Run Job, declare
+`CG_AMBIENTE=producao`, senão a semeadura emite as chaves do ambiente errado.
 
 **A semeadura e o serviço precisam do mesmo `CG_AMBIENTE`.** Semear com `producao` e servir
 com o padrão `desenvolvimento` — ou o contrário — emite chave que o núcleo recusa em toda
@@ -267,8 +267,10 @@ chamada, com `chave_invalida`, sem dizer por quê: quem chama recebe sempre a me
 (`RN-01-34`). O motivo sai no log do serviço, em `nucleo.chaves`.
 
 **Os segredos das chaves aparecem uma única vez** — copie e guarde antes de fechar o terminal,
-`semear_ambiente` não os recupera depois. Rodar de novo é seguro: ambiente já semeado não emite
-chave nova. Chave emitida sem o segredo anotado só se resolve **revogando e reemitindo**.
+`semear_ambiente` não os recupera depois. Rodar de novo é seguro: emite só a chave que falta
+no ambiente e não toca nas vigentes. Num ambiente semeado antes da chave do sensor, a próxima
+execução emite apenas `sensor-de-temperatura` — anote esse segredo. Chave emitida sem o
+segredo anotado só se resolve **revogando e reemitindo**.
 
 > Rodando como Cloud Run Job, os segredos vão para o Cloud Logging em claro e ficam até a
 > retenção de 30 dias vencer: a chave de frontend já é pública no JavaScript da aplicação, e o
