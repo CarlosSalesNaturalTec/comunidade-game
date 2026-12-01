@@ -447,8 +447,9 @@ que o Admin o cadastra é do PRD-02 (`RF-02-122`) e o mapa que o desenha é do P
 
 O **sensor de temperatura** atravessa três PRDs, no mesmo desenho: a credencial e a chave
 própria do sensor são do PRD-01 (`RF-01-67`, `RF-01-54`), o registro que ele grava é do PRD-08
-(`RF-08-14`) e a tela que emite a credencial e entrega o arquivo de configuração é do PRD-09
-(`RF-09-152`, `RF-09-153`). O firmware fica em `dispositivos/`, fora de qualquer PRD.
+(`RF-08-14`) e a tela que lista as séries do desafio, emite a credencial e entrega o arquivo
+de configuração é do PRD-09 (`RF-09-152` a `RF-09-154`). O firmware fica em `dispositivos/`,
+fora de qualquer PRD.
 
 A correspondência entre as oito aplicações e os PRDs está na §4; a ordem de elaboração e o
 motivo de cada onda estão no documento 08.

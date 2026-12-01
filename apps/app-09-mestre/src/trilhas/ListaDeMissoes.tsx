@@ -25,6 +25,7 @@ import { EtiquetasOds } from "./EtiquetasOds";
 import { FormularioDeDesafioDeColeta, ROTULO_DO_NIVEL } from "./FormularioDeDesafioDeColeta";
 import { FormularioDeMissao } from "./FormularioDeMissao";
 import { PreVisualizacaoDaMissao } from "./PreVisualizacaoDaMissao";
+import { SeriesDoDesafio } from "./SeriesDoDesafio";
 
 interface Props {
   idDaTrilha: string;
@@ -365,6 +366,11 @@ export function ListaDeMissoes({
                       {ROTULO_DA_CADENCIA_DE_COLETA[desafio.cadencia]} ·{" "}
                       {rotuloDoNivel(desafio.granularidade_exigida)} ·{" "}
                       {desafio.registros_que_pontuam_por_periodo} registro(s) por período
+                      <SeriesDoDesafio
+                        idDaTrilha={idDaTrilha}
+                        idDoDesafio={desafio.id}
+                        unidade={tipo?.unidade ?? ""}
+                      />
                     </li>
                   );
                 })}

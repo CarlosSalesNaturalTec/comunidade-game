@@ -8,7 +8,7 @@
 | Aplicação        | App 09 — Área do Mestre                                                |
 | Onda             | 3                                                                      |
 | Situação         | aprovado                                                               |
-| Versão e data    | v10 — 2026-12-01                                                       |
+| Versão e data    | v11 — 2026-12-01                                                       |
 | Depende de       | PRD-01                                                                 |
 | Documentos-fonte | 02 §§1–4, 03 §§1, 11, 04 §1, 05 §§3, 5, 6, 06, 07, 11 §§2, 4, 5, 7, 15 |
 
@@ -57,8 +57,8 @@ inteira sem escrever uma linha de código.
 - **Validação da criação original** entregue pelo Guerreiro(a) ou pela equipe, com autoria
   creditada e badge de autoria.
 - **Auditoria por amostragem** dos registros de coleta das próprias trilhas.
-- **Credencial do sensor de temperatura**: emissão na série do Guerreiro(a) e entrega do
-  arquivo de configuração do sensor preenchido.
+- **Credencial do sensor de temperatura**: lista das séries do desafio, emissão na série do
+  Guerreiro(a) e entrega do arquivo de configuração do sensor preenchido.
 - **Banco de perguntas do Quiz ao Vivo**, cadastrado aqui; a partida é conduzida na App 03.
 - **Minhas turmas**: lançamento de atividades realizadas, presenças, resultados, méritos e
   pontuação negativa das aulas que o Mestre ministra.
@@ -320,6 +320,7 @@ Guerreiras que percorrem as suas trilhas.
 | `RF-09-35`  | Mestre audita por amostragem semanal os registros de coleta e invalida com motivo                                                                                                                                                                                                                                   | essencial  |
 | `RF-09-152` | Mestre autor do desafio de coleta emite, na série de um Guerreiro(a), a credencial de dispositivo do sensor de temperatura                                                                                                                                                                                          | essencial  |
 | `RF-09-153` | A emissão entrega o arquivo de configuração do sensor preenchido — endereço do núcleo, chave do sensor, credencial, série, unidade e certificado raiz —, faltando só a rede Wi-Fi                                                                                                                                   | essencial  |
+| `RF-09-154` | Mestre autor do desafio de coleta lista as séries abertas nele, com o nick do Guerreiro(a), o local, o estado e se há sensor com credencial ativa                                                                                                                                                                   | essencial  |
 | `RF-09-117` | No desafio de desbloqueio em forma de prático, o Mestre autor julga se o Guerreiro(a) que declarou tê-lo cumprido passou, abrindo a missão seguinte para ele; no quiz, o núcleo afere sozinho (documento 11 §2.2)                                                                                                   | essencial  |
 | `RF-09-118` | Quiz do desbloqueio aceita quantas perguntas o Mestre declarar, cada uma com quatro alternativas e uma correta                                                                                                                                                                                                      | essencial  |
 | `RF-09-119` | Mestre anexa a cada pergunta do quiz uma imagem opcional de até 1 MB                                                                                                                                                                                                                                                | essencial  |
@@ -642,6 +643,7 @@ dispositivo (`/credenciais/dispositivo`) é do PRD-01 — não se repetem aqui.
 | PUT    | `/v1/eu/mestre/identidade`                                | Mestre       | Define ou troca o próprio nick e avatar                                                                                                           |
 | GET    | `/v1/eu/mestre/identidade`                                | Mestre       | Lê o próprio nick e avatar vigentes, sem dado de moeda                                                                                            |
 | POST   | `/v1/sugestoes`                                           | Mestre       | Registra proposta de evolução na fila única da gestão                                                                                             |
+| GET    | `/v1/desafios-de-coleta/{id}/series`                      | Mestre       | Séries abertas no desafio do Mestre autor, com nick, local, estado e se há sensor ativo                                                           |
 
 Erros previstos: publicação de trilha sem missão de sondagem (422); atividade de trilha sem
 missão, sem modalidade ou sem formato (422); publicação
@@ -856,7 +858,8 @@ aula lista os lançados (`RF-09-151`).
 Decisão do fundador de 2026-12-01 (linha "Sensor de temperatura do território" do documento
 09): a credencial do sensor de temperatura é emitida na Área do Mestre, que entrega o arquivo
 de configuração do sensor preenchido, e o Guerreiro(a) só escreve o Wi-Fi (`RF-09-152`,
-`RF-09-153`, `RN-09-67`).
+`RF-09-153`, `RN-09-67`). Na mesma data, em `/opsx:propose` da fatia 42: o Mestre chega à série
+pela lista das séries abertas no seu desafio (`RF-09-154`).
 
 ## 14. Pendências que permanecem
 
@@ -941,4 +944,4 @@ a que alguma submissão já respondeu (documento 03 §11).
 | `RF-09-143` e `RF-09-144`                          | 11 §5 (histórico de pontuação do Guerreiro(a))                             |
 | `RF-09-145`                                        | 03 §11 (os presentes da aula)                                              |
 | `RF-09-148` a `RF-09-151`, `RN-09-64` a `RN-09-66` | 11 §4 (o comprovante do Resultado e o julgamento no lançamento)            |
-| `RF-09-152`, `RF-09-153` e `RN-09-67`              | 03 §1.1 (credencial de dispositivo emitida na App 09)                      |
+| `RF-09-152` a `RF-09-154` e `RN-09-67`             | 03 §1.1 (credencial de dispositivo emitida na App 09)                      |

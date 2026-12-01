@@ -28,6 +28,7 @@ from .regra import (
     DesafioDisponivelSaida,
     DesafioPublicadoSaida,
     RegistroDoHistoricoSaida,
+    SerieDoDesafioSaida,
     SerieDoGuerreiroSaida,
     TipoDeColetaSaida,
     abrir_serie_de_coleta,
@@ -38,6 +39,7 @@ from .regra import (
     consultar_desafios_disponiveis,
     consultar_desafios_publicados,
     consultar_historico_da_serie,
+    consultar_series_do_desafio,
     consultar_series_do_guerreiro,
     consultar_tipos_de_coleta,
     criar_desafio_de_coleta,
@@ -393,6 +395,32 @@ def consultar_desafios_disponiveis_rota(
     operador = sessao_bd.get(Persona, contexto.persona_id)
     pagina = consultar_desafios_disponiveis(
         sessao_bd, operador=operador, cursor=parametros.cursor, tamanho=parametros.tamanho
+    )
+    sessao_bd.commit()
+    return pagina
+
+
+@roteador.get(
+    "/desafios-de-coleta/{id_do_desafio}/series",
+    response_model=PaginaDeResultado[SerieDoDesafioSaida],
+)
+def consultar_series_do_desafio_rota(
+    id_do_desafio: uuid.UUID,
+    parametros: Annotated[ParametrosDeListagem, Depends(contrato_de_listagem())],
+    contexto: Annotated[ContextoDaSessao, Depends(exigir_persona)],
+    sessao_bd: Annotated[Session, Depends(obter_sessao)],
+) -> PaginaDeResultado[SerieDoDesafioSaida]:
+    """Restrita ao Mestre autor do desafio e ao Admin — a posse é conferida
+    em `consultar_series_do_desafio`, e qualquer outro recebe 403
+    (`RF-09-154`). É por esta lista que o Mestre chega à série em que emite a
+    credencial do sensor (`RF-09-152`)."""
+    operador = sessao_bd.get(Persona, contexto.persona_id)
+    pagina = consultar_series_do_desafio(
+        sessao_bd,
+        operador=operador,
+        desafio_id=id_do_desafio,
+        cursor=parametros.cursor,
+        tamanho=parametros.tamanho,
     )
     sessao_bd.commit()
     return pagina
