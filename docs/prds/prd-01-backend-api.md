@@ -8,7 +8,7 @@
 | Aplicação        | — (núcleo consumido pelas oito aplicações e por terceiros) |
 | Onda             | 1                                                          |
 | Situação         | implementado                                               |
-| Versão e data    | v19 — 2026-11-20                                           |
+| Versão e data    | v20 — 2026-12-01                                           |
 | Depende de       | PRD-07, PRD-08                                             |
 | Documentos-fonte | 02, 03 §§1–3, 5, 8, 9, 11 e 12, 04, 05 §2, 11              |
 
@@ -207,7 +207,7 @@ Regra geral: **leitura pública dispensa login de pessoa, nunca a chave da aplic
 | `RF-01-51` | Núcleo conta 30 dias da emissão para a apresentação da URL e registra a URL apresentada                                                                                                                                  | essencial  |
 | `RF-01-52` | Núcleo revoga automaticamente a chave cujo prazo de apresentação vence sem URL                                                                                                                                           | essencial  |
 | `RF-01-53` | Núcleo permite a um Admin revogar chave a qualquer tempo, com motivo e autoria registrados                                                                                                                               | essencial  |
-| `RF-01-54` | Núcleo emite na implantação uma chave por aplicação do próprio projeto e por ambiente, sem prazo de apresentação                                                                                                         | essencial  |
+| `RF-01-54` | Núcleo emite na implantação uma chave por aplicação do próprio projeto e por ambiente, e uma do sensor de temperatura por ambiente, sem prazo de apresentação                                                            | essencial  |
 | `RF-01-55` | Núcleo aplica às chamadas de leitura a cota da faixa da chave — do projeto ou de terceiro — e responde 429 ao excedê-la                                                                                                  | desejável  |
 | `RF-01-65` | Núcleo freia por origem a consulta por nick e o envio dos formulários de participação e de dados, com atraso progressivo, e agrupa a origem por resumo do IP mantido só em memória                                       | essencial  |
 | `RF-01-35` | Núcleo mantém as entidades do apoio escolar — disciplina, conteúdo do corpus e consulta                                                                                                                                  | essencial  |
@@ -629,7 +629,8 @@ e o dos desafios de desbloqueio de cada trilha.
 | Duração da sessão do Guerreiro(a) é parâmetro declarado na implantação                               | 03 §3.2           | Parâmetros da entrada do Guerreiro(a)                       |
 | Limiar da biometria é dado medido de cada ponto de apoio, não parâmetro de implantação               | 03 §3.3           | Parâmetros da entrada do Guerreiro(a)                       |
 | API documentada em OpenAPI desde o primeiro _endpoint_, com schema aberto fora de `/v1`              | 03 §§1, 1.1       | Documentação da API em OpenAPI                              |
-| Chave por aplicação e por ambiente; três ambientes no Ciclo 01, e 24 chaves na implantação           | 03 §§1, 1.13      | Escopo da chave e ambientes do Ciclo 01                     |
+| Chave por aplicação e por ambiente; três ambientes no Ciclo 01, e 27 chaves na implantação           | 03 §§1, 1.13      | Escopo da chave e ambientes do Ciclo 01                     |
+| Sensor de temperatura com chave própria, separada das oito aplicações                                | 03 §1             | Sensor de temperatura do território                         |
 | Chave de terceiro sempre de produção, identificada pela solicitação aprovada e não pelo nome         | 03 §8             | Escopo da chave e ambientes do Ciclo 01                     |
 | Emissão entrega identificador e segredo; o identificador é o que apresenta a URL                     | 03 §8             | Escopo da chave e ambientes do Ciclo 01                     |
 | Prazo de apresentação é parâmetro declarado na implantação, com 30 dias como valor inicial           | 03 §8             | Escopo da chave e ambientes do Ciclo 01                     |
@@ -675,6 +676,12 @@ Decisão do fundador de 2026-11-13, em `/opsx:propose`: todo movimento de ponto 
 lançamento no **histórico de pontuação**, lido pelo próprio Guerreiro(a), pelo Mestre do vínculo
 e pelo Admin, com o saldo disponível (documento 11 §5; linha "Histórico de pontuação do
 Guerreiro(a)" do documento 09) — `RF-01-88` a `RF-01-90`, `RN-01-67` e `RN-01-68`.
+
+### Decisões de 2026-12-01
+
+Decisão do fundador de 2026-12-01 (linha "Sensor de temperatura do território" do documento
+09): o sensor de temperatura ganha **chave de aplicação própria**, uma por ambiente, emitida na
+implantação ao lado das oito aplicações — `RF-01-54` revisto.
 
 ## 14. Pendências que permanecem
 

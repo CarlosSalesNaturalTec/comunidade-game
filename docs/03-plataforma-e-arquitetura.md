@@ -11,7 +11,9 @@
    exigência alcança **toda rota de dados sob o prefixo de versão**, inclusive as de consulta
    pública. O que a leitura pública dispensa é o **login da pessoa**: o visitante da vitrine e
    do jogo não se identifica — quem se identifica é a aplicação. Escrita e gestão exigem, além
-   da chave, a credencial da persona.
+   da chave, a credencial da persona. O **sensor de temperatura** tem **chave própria**,
+   separada das oito aplicações: a chave gravada na placa pode ser extraída dela, e revogá-la
+   não derruba nenhuma aplicação.
    O núcleo responde a **qualquer origem** (`*`), **sem cookie credenciado** — a chave e a
    credencial da persona viajam em cabeçalho. A proteção está nelas, na cota por chave e no
    freio por origem (§8), não no navegador: restringir origem não barra chamada feita fora
@@ -126,10 +128,11 @@
     quiser.
 
 14. **Repositório único (_monorepo_)** — o Backend API, as oito aplicações, os jogos, a
-    documentação e os artefatos de implementação vivem no mesmo repositório, com uma pasta
-    por aplicação (§1.2). É organização do código, não acoplamento: cada frontend continua
-    com implantação e endereço próprios (princípio 3). Um repositório só é o que faz a
-    replicação por outra comunidade caber num `git clone` (princípio 4).
+    documentação, o firmware dos dispositivos e os artefatos de implementação vivem no mesmo
+    repositório, com uma pasta por aplicação (§1.2). É organização do código, não
+    acoplamento: cada frontend continua com implantação e endereço próprios (princípio 3). Um
+    repositório só é o que faz a replicação por outra comunidade caber num `git clone`
+    (princípio 4).
 15. **Sincronização em tempo real por sondagem periódica** — decisão do fundador de
     2026-08-25: no Ciclo 01 a atualização entre dispositivos é sondagem do cliente, nunca
     conexão longa (_WebSocket_ ou similar); o núcleo não guarda assinante nem sessão longa.
@@ -182,7 +185,9 @@
   criança**, e não amplia direito, como a chave da aplicação: não abre sessão, não lê dado
   algum e só registra medição na série a que está presa. O segredo é devolvido uma única vez,
   a revogação exige motivo e autoria e a credencial **cai ao encerramento da série** que ela
-  alimenta — o aparelho não sobrevive à medição que o justificava.
+  alimenta — o aparelho não sobrevive à medição que o justificava. O Mestre emite a credencial
+  na **Área do Mestre (App 09)**, que entrega o **arquivo de configuração do sensor** já
+  preenchido: o Guerreiro(a) só escreve a rede Wi-Fi.
 - **A credencial é o próprio registro do aparelho**: guarda o identificador dele e a trilha em
   que foi construído, e não há cadastro de dispositivo além dela. Aparelho que alimenta mais de
   uma série tem **uma credencial por série**, todas com o mesmo identificador — e nunca duas
@@ -212,6 +217,8 @@ comunidade-game/
 │  └─ app-09-mestre/
 ├─ jogos/
 │  └─ app-04-arena/             jogo em Phaser; novo jogo entra como irmão
+├─ dispositivos/
+│  └─ sensor-de-temperatura/    firmware do sensor construído na trilha
 ├─ comum/                       o que as oito compartilham — tokens, fontes e componentes
 │  ├─ avatar/                   catálogo e renderizador do avatar paramétrico
 │  └─ trilha/                   telas do percurso da trilha, usadas por mais de uma aplicação
@@ -225,6 +232,11 @@ compartilhado não pode morar dentro de uma das aplicações que o consomem.
 O jogo fica fora de `apps/` por dois motivos: a API aberta admite **outros jogos** sobre o
 mesmo contrato (documento 11), e é o código que o Guerreiro(a) altera como atividade de
 trilha — separar deixa claro o que se pode mexer.
+
+A pasta `dispositivos/` guarda o **firmware das placas construídas nas trilhas**, um projeto
+**PlatformIO** por dispositivo, para **NodeMCU ESP8266** — a placa que a Batalha de Laser já
+usa (documento 07). Não é canal de acesso à plataforma: o dispositivo só grava medição, com a
+chave própria e a credencial dele (§§1, 1.1).
 
 Pasta de código nova nasce com a **verificação automática dela no CI**, na mesma esteira que
 já roda para a documentação; a regra de entrega está no `CONTRIBUTING.md`.

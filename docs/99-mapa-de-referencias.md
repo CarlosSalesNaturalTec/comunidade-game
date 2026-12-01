@@ -93,7 +93,7 @@ doc 15**.
 | Governança de personas (só Guerreiro(a) tem autocadastro)                  | 02 §1                                      | 01, 05, 08                     |
 | Cadastro do responsável e vínculo com os Guerreiros e Guerreiras           | 02 §1                                      | 03 §§1.1, 5, 9, 11, 08, 09     |
 | Autenticação por persona (nick e imagem; Apps 04 e 06 sem login)           | 03 §1.1                                    | 02, 08, 09                     |
-| Credencial de dispositivo do sensor                                        | 03 §1.1                                    | 02 §1, 08                      |
+| Credencial de dispositivo do sensor                                        | 03 §1.1                                    | 02 §§1, 3, 08                  |
 | Solicitação de participação como Mestre ou Apoiador                        | 02 §1                                      | 03 §§5, 8, 08, 12              |
 | Equipes (grupo livre até 5, formadas no App 01; da aula e da trilha)       | 02 §5                                      | 03 §§4, 5, 08, 11 §4           |
 | Comunidade do onboarding vinda da aula agendada                            | 02 §1                                      | 01, 03 §§3, 5, 08, 10          |
@@ -235,6 +235,7 @@ PRDs sem aplicação dedicada: **PRD-01** (Backend API), **PRD-07** (ledger), **
 | Narração por síntese de fala                | 15 §5.1 + 03 §1.12        | todos os PRDs de aplicação         |
 | Contrato dos jogos                          | 11 §8.4                   | PRD-12, 01, 10, 03                 |
 | Chave de aplicação e Área do Desenvolvedor  | 03 §§1, 8 + 14 §3         | PRD-03, 01, 02, 12                 |
+| Sensor de temperatura                       | 03 §§1, 1.1, 1.2 + 02 §3  | PRD-01, 08, 09                     |
 | Distribuição da trilha no ciclo             | 11 §2.4 + 10 §5           | PRD-09, 02                         |
 | Modelo de missão                            | 11 §2.2 + 03 §11          | PRD-09, 05, 04, 01                 |
 | Produção do Guerreiro(a) e devolutiva       | 11 §2.2 + 03 §§4, 7       | PRD-05, 04, 09, 01                 |
@@ -443,6 +444,11 @@ O **mapa das Comunidades Virtuais** atravessa três PRDs, no mesmo desenho de de
 entidade: o contorno e a rota que o grava são do PRD-08 (`RF-08-33`, `RF-08-34`), a tela em
 que o Admin o cadastra é do PRD-02 (`RF-02-122`) e o mapa que o desenha é do PRD-03
 (`RF-03-89` a `RF-03-92`). As duas telas entram depois de o núcleo gravar o contorno.
+
+O **sensor de temperatura** atravessa três PRDs, no mesmo desenho: a credencial e a chave
+própria do sensor são do PRD-01 (`RF-01-67`, `RF-01-54`), o registro que ele grava é do PRD-08
+(`RF-08-14`) e a tela que emite a credencial e entrega o arquivo de configuração é do PRD-09
+(`RF-09-152`, `RF-09-153`). O firmware fica em `dispositivos/`, fora de qualquer PRD.
 
 A correspondência entre as oito aplicações e os PRDs está na §4; a ordem de elaboração e o
 motivo de cada onda estão no documento 08.
