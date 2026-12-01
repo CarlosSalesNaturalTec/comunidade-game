@@ -106,6 +106,8 @@ nav:
       - "Termo de biometria (rascunho)": termos/termo-de-biometria.md
       - "12 — Guia do Apoiador": 12-guia-do-apoiador.md
       - "14 — Gamificação do Apoiador": 14-gamificacao-do-apoiador.md
+  - "Propostas":
+      - "Sensor de temperatura": propostas/sensor-de-temperatura/README.md
   - "Referência técnica":
       - "99 — Mapa de referências (IA)": 99-mapa-de-referencias.md
 
