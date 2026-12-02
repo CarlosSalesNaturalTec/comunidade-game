@@ -87,7 +87,7 @@ A do documento 99 §9, com o piso de dependência de cada PRD. Os cinco PRDs em 
 | —     | Leitura pública do território              | `2026-08-15-leitura-publica-do-territorio`           | implementado |
 | —     | Lista pública de comunidades               | `2026-08-17-lista-publica-de-comunidades`            | implementado |
 | 1     | Contorno da comunidade                     | `2026-11-27-contorno-da-comunidade` — `RF-08-33`, `RF-08-34`, `RN-08-31`, `RN-08-32`; geometria em coluna JSON, sem PostGIS | implementado |
-| —     | Firmware do sensor em `dispositivos/` | Pré-requisito técnico de `RF-08-14`, sem identificador novo: o projeto PlatformIO de `docs/propostas/sensor-de-temperatura/firmware/` vai para `dispositivos/sensor-de-temperatura/` (documento 03 §1.2), com a esteira de CI que o compila — decisão do fundador de 2026-12-01 (documento 09 §1, "Sensor de temperatura do território"). Trava: compilar e testar numa placa real | em aberto |
+| —     | Firmware do sensor em `dispositivos/` | `2026-12-02-firmware-do-sensor-em-dispositivos` — pré-requisito técnico de `RF-08-14`, sem identificador novo: o projeto PlatformIO sai de `docs/propostas/` para `dispositivos/sensor-de-temperatura/` (documento 03 §1.2), com a esteira de CI que só o compila — decisão do fundador de 2026-12-01 (documento 09 §1, "Sensor de temperatura do território"). O teste numa placa real fica para depois (decisão do fundador, 2026-12-02) | implementado, testar na placa real |
 
 ## PRD-07 — Economia de recursos e ledger — implementado
 

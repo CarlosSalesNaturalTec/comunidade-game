@@ -238,13 +238,14 @@ site MkDocs.
 - `npm run fix` corrige o que é corrigível; `npm run lint` confirma. Não rode nenhum dos dois
   quando a change não tocou texto.
 
-### As três esteiras
+### As quatro esteiras
 
 | Pasta                   | Verificações que bloqueiam o merge      | Comandos locais                                                          |
 | ----------------------- | --------------------------------------- | ------------------------------------------------------------------------ |
 | `backend/`              | Ruff (formatador e linter) e pytest     | `ruff format --check .`, `ruff check .`, `pytest`                        |
 | `apps/*` e `jogos/*`    | Biome (formatador e linter) e Vitest    | `biome format --check .`, `biome check .`, `vitest run`                  |
 | `docs/` e `.md` da raiz | markdownlint, Prettier, Lychee e MkDocs | `npm run lint`, `lychee --config lychee.toml .`, `mkdocs build --strict` |
+| `dispositivos/*`        | compilação pelo PlatformIO              | `pip install -r requirements.txt`, `pio run`                             |
 
 - O backend é Python **3.12**, com Ruff nos conjuntos **`E`, `F`, `I`, `UP` e `B`**. Ruff e
   Biome fazem formatador e _linter_ numa ferramenta só.

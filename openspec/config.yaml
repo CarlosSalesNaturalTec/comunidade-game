@@ -79,8 +79,8 @@ context: |
   - Modelos de IA do Ciclo 01: Google Gemini, com custo lançado no livro-razão como cloud.
   - Código aberto; conteúdo educacional publicado sob CC BY-SA.
   - Monorepo com uma pasta por aplicação: `backend/`, `apps/app-NN-*/`, `jogos/app-04-arena/`,
-    `comum/`, `docs/` e `openspec/` (documento 03 §1.2). Não invente pasta nova de topo; o jogo
-    fica em `jogos/`, não em `apps/`.
+    `dispositivos/` (firmware), `comum/`, `docs/` e `openspec/` (documento 03 §1.2). Não
+    invente pasta nova de topo; o jogo fica em `jogos/`, não em `apps/`.
   - Ferramentas do backend: Python 3.12, Ruff (conjuntos `E`, `F`, `I`, `UP`, `B`) e pytest.
     Ferramentas dos frontends e do jogo: Biome (formatador e _linter_) e Vitest, com as três
     verificações — `biome format`, `biome check`, `vitest run` — bloqueando o _merge_

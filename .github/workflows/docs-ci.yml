@@ -15,6 +15,7 @@ on:
       - "comum/**.md"
       - "apps/**.md"
       - "jogos/**.md"
+      - "dispositivos/**.md"
       - mkdocs.yml
       - lychee.toml
       - .lycheeignore
@@ -39,6 +40,7 @@ on:
       - "comum/**.md"
       - "apps/**.md"
       - "jogos/**.md"
+      - "dispositivos/**.md"
       - mkdocs.yml
       - lychee.toml
       - .lycheeignore

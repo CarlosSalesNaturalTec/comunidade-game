@@ -1,6 +1,6 @@
 // O `config.h` do sensor de temperatura, montado no navegador a partir da
 // credencial recém-emitida (`RF-09-153`). As macros são as do firmware
-// (`docs/propostas/sensor-de-temperatura/firmware/include/config.exemplo.h`):
+// (`dispositivos/sensor-de-temperatura/include/config.exemplo.h`):
 // mudar um nome lá exige mudar aqui. O núcleo não monta o arquivo porque não
 // conhece o segredo da chave do sensor (design — decisões).
 
