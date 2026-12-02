@@ -27,7 +27,7 @@ from ..locais.regra import resolver_locais_publicados
 from ..ods.modelo import EtiquetaOds
 from ..ods.regra import resolver_etiquetas_da_missao
 from ..paginacao import PaginaDeResultado, codificar_cursor, decodificar_cursor
-from ..personas.modelo import Credencial, Papel, Persona, TipoDeCredencial
+from ..personas.modelo import Credencial, Nick, Papel, Persona, TipoDeCredencial
 from ..pontuacao.regra import creditar_pontuacao_da_coleta, estornar_pontuacao_da_coleta
 from ..referencias import esta_em_uso
 from ..tempo import agora
@@ -1071,6 +1071,89 @@ def consultar_series_do_guerreiro(
                     forma_de_registro=tipo.forma_de_registro.value,
                     unidade=tipo.unidade,
                 ),
+            )
+        )
+    return PaginaDeResultado(itens=itens, proximo_cursor=proximo_cursor)
+
+
+class SerieDoDesafioSaida(BaseModel):
+    """A série vista pelo Mestre autor do desafio: quem coleta, onde, em que
+    estado, e se já há sensor com credencial ativa — só o booleano, nunca o
+    identificador nem o id da credencial (`RF-09-154`, design — decisões)."""
+
+    id: uuid.UUID
+    nick_do_coletor: str
+    local_id: uuid.UUID
+    rotulo_do_local: str
+    estado: str
+    aberta_em: datetime
+    tem_credencial_ativa: bool
+
+
+def consultar_series_do_desafio(
+    sessao: Session,
+    *,
+    operador: Persona,
+    desafio_id: uuid.UUID,
+    cursor: str | None,
+    tamanho: int,
+) -> PaginaDeResultado[SerieDoDesafioSaida]:
+    """As séries abertas num desafio de coleta, para o Mestre autor da trilha
+    dele e para o Admin — a mesma posse que a emissão da credencial confere
+    (`conferir_posse_da_trilha`). Paginadas em `(aberta_em, id)`, como as
+    séries do Guerreiro(a), com o estado apurado só para a página
+    (`RF-09-154`, `RN-01-53`)."""
+    desafio = sessao.get(DesafioDeColeta, desafio_id)
+    if desafio is None:
+        raise NaoEncontrado(mensagem="Desafio de coleta não encontrado.")
+    missao = sessao.get(Missao, desafio.missao_id)
+    trilha = sessao.get(Trilha, missao.trilha_id)
+    conferir_posse_da_trilha(trilha, operador)
+
+    consulta = sessao.query(SerieDeColeta).filter_by(desafio_de_coleta_id=desafio.id)
+    if cursor:
+        posicao = decodificar_cursor(cursor)
+        try:
+            aberta_em_cursor = datetime.fromisoformat(posicao["aberta_em"])
+            id_cursor = uuid.UUID(posicao["id"])
+        except (KeyError, ValueError) as exc:
+            raise ErroDeValidacao(mensagem="Cursor de paginação inválido.", campo="cursor") from exc
+        consulta = consulta.filter(
+            tuple_(SerieDeColeta.aberta_em, SerieDeColeta.id) > (aberta_em_cursor, id_cursor)
+        )
+    series = consulta.order_by(SerieDeColeta.aberta_em, SerieDeColeta.id).limit(tamanho + 1).all()
+
+    proximo_cursor = None
+    if len(series) > tamanho:
+        series = series[:tamanho]
+        ultima = series[-1]
+        proximo_cursor = codificar_cursor(
+            {"aberta_em": ultima.aberta_em.isoformat(), "id": str(ultima.id)}
+        )
+
+    ids = [serie.id for serie in series]
+    com_credencial_ativa = {
+        serie_id
+        for (serie_id,) in sessao.query(Credencial.serie_de_coleta_id).filter(
+            Credencial.serie_de_coleta_id.in_(ids),
+            Credencial.tipo == TipoDeCredencial.dispositivo,
+            Credencial.ativa.is_(True),
+        )
+    }
+
+    itens = []
+    for serie in series:
+        nick = sessao.query(Nick.valor).filter_by(persona_id=serie.coletor_id).scalar()
+        local = sessao.get(Local, serie.local_id)
+        itens.append(
+            SerieDoDesafioSaida(
+                id=serie.id,
+                nick_do_coletor=nick or "",
+                local_id=serie.local_id,
+                rotulo_do_local=local.rotulo,
+                estado=apurar_estado_da_serie(sessao, serie).value,
+                aberta_em=serie.aberta_em,
+                tem_credencial_ativa=serie.id in com_credencial_ativa,
             )
         )
     return PaginaDeResultado(itens=itens, proximo_cursor=proximo_cursor)

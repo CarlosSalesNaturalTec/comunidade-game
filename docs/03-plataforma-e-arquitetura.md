@@ -186,8 +186,9 @@
   algum e só registra medição na série a que está presa. O segredo é devolvido uma única vez,
   a revogação exige motivo e autoria e a credencial **cai ao encerramento da série** que ela
   alimenta — o aparelho não sobrevive à medição que o justificava. O Mestre emite a credencial
-  na **Área do Mestre (App 09)**, que entrega o **arquivo de configuração do sensor** já
-  preenchido: o Guerreiro(a) só escreve a rede Wi-Fi.
+  na **Área do Mestre (App 09)**, sobre a lista das séries abertas no desafio dele — com o nick
+  do Guerreiro(a), o local e o estado —, e a aplicação entrega o **arquivo de configuração do
+  sensor** já preenchido: o Guerreiro(a) só escreve a rede Wi-Fi.
 - **A credencial é o próprio registro do aparelho**: guarda o identificador dele e a trilha em
   que foi construído, e não há cadastro de dispositivo além dela. Aparelho que alimenta mais de
   uma série tem **uma credencial por série**, todas com o mesmo identificador — e nunca duas

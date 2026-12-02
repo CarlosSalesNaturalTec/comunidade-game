@@ -924,3 +924,52 @@ export function duplicarTrilha(idDaTrilha: string, token: string): Promise<Trilh
     token,
   });
 }
+
+// A série vista pelo Mestre autor do desafio: o núcleo diz só se há sensor
+// com credencial ativa, nunca qual (`RF-09-154`).
+export interface SerieDoDesafio {
+  id: string;
+  nick_do_coletor: string;
+  local_id: string;
+  rotulo_do_local: string;
+  estado: string;
+  aberta_em: string;
+  tem_credencial_ativa: boolean;
+}
+
+interface PaginaDeSeriesDoDesafio {
+  itens: SerieDoDesafio[];
+  proximo_cursor: string | null;
+}
+
+// Uma página basta para a turma de uma comunidade; o teto é o do contrato de
+// listagem do núcleo (`RF-01-28`).
+export async function consultarSeriesDoDesafio(
+  idDoDesafio: string,
+  token: string,
+): Promise<SerieDoDesafio[]> {
+  const pagina = await chamarNucleo<PaginaDeSeriesDoDesafio>(
+    `/v1/desafios-de-coleta/${idDoDesafio}/series?tamanho=100`,
+    { token },
+  );
+  return pagina.itens;
+}
+
+// O segredo chega uma única vez, nesta resposta, e só vai para o `config.h`
+// (`RF-09-152`, `RN-09-67`).
+export interface CredencialDoSensorEmitida {
+  id: string;
+  identificador: string;
+  segredo: string;
+}
+
+export function emitirCredencialDoSensor(
+  entrada: { serie_de_coleta_id: string; identificador: string; trilha_id: string },
+  token: string,
+): Promise<CredencialDoSensorEmitida> {
+  return chamarNucleo<CredencialDoSensorEmitida>("/v1/credenciais/dispositivo", {
+    metodo: "POST",
+    corpo: entrada,
+    token,
+  });
+}

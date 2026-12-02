@@ -74,6 +74,9 @@ jobs:
         working-directory: apps/app-09-mestre
         env:
           VITE_CHAVE_DE_APLICACAO: ${{ secrets.APP09_CHAVE_DE_APLICACAO }}
+          # Chave do sensor de temperatura, gravada no `config.h` que a App 09
+          # entrega (`RF-09-153`). Sem o segredo, o arquivo sai com a chave vazia.
+          VITE_CHAVE_DO_SENSOR: ${{ secrets.CHAVE_DO_SENSOR }}
           VITE_GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
           # TEMPORÁRIO — reverter para https://api.comunidadegame.org assim que
           # o TI liberar o domínio no filtro web. Mesmo contorno do
