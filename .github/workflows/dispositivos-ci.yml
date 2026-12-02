@@ -1,0 +1,57 @@
+name: Dispositivos CI
+
+on:
+  pull_request:
+    branches: [main]
+    # Markdown de fora: o compilador não tem o que dizer sobre um README.
+    paths:
+      - dispositivos/**
+      - "!dispositivos/**.md"
+      - .github/workflows/dispositivos-ci.yml
+  push:
+    branches: [main]
+    paths:
+      - dispositivos/**
+      - "!dispositivos/**.md"
+      - .github/workflows/dispositivos-ci.yml
+  workflow_dispatch:
+
+concurrency:
+  group: dispositivos-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  sensor-de-temperatura:
+    name: Sensor de temperatura — compilação
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: dispositivos/sensor-de-temperatura
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # A cadeia de compilação do ESP8266 tem centenas de MB: baixá-la a cada PR é desperdício.
+      - name: Cache do PlatformIO
+        uses: actions/cache@v4
+        with:
+          path: ~/.platformio
+          key: pio-${{ runner.os }}-${{ hashFiles('dispositivos/sensor-de-temperatura/platformio.ini', 'dispositivos/sensor-de-temperatura/requirements.txt') }}
+
+      # Versão exata no requirements.txt: subir o PlatformIO é ato revisado.
+      - name: Instalar PlatformIO
+        run: pip install -r requirements.txt
+
+      # O CI compila o próprio modelo que a App 09 segue: se ele quebrar o firmware, quebra aqui.
+      - name: Compilar com o config.exemplo.h
+        run: |
+          cp include/config.exemplo.h include/config.h
+          pio run

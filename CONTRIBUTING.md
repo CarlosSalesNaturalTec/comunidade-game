@@ -91,9 +91,10 @@ antes de escrever a primeira linha.
 
 ## 4. Antes de abrir o _pull request_
 
-O projeto é um **monorepo** — backend, as oito aplicações, os jogos, a documentação e os
-artefatos de implementação no mesmo repositório, com uma pasta por aplicação. O desenho das
-pastas está no documento 03 §1.2, e é ele que diz onde o seu código entra.
+O projeto é um **monorepo** — backend, as oito aplicações, os jogos, o firmware dos
+dispositivos, a documentação e os artefatos de implementação no mesmo repositório, com uma
+pasta por aplicação. O desenho das pastas está no documento 03 §1.2, e é ele que diz onde o
+seu código entra.
 
 O código tem esteira de CI como a documentação tem: **pasta de código nova chega com a
 verificação automática dela**, disparada só pelo caminho que cobre.
@@ -121,6 +122,16 @@ vitest run
 
 Como no backend, a **cobertura é medida e aparece no log, mas não bloqueia** o _merge_ no
 Ciclo 01.
+
+No **firmware dos dispositivos** (`dispositivos/`), uma verificação bloqueia o _merge_: o
+projeto **compila** pelo PlatformIO, na versão exata do `requirements.txt` de cada dispositivo,
+com o `config.exemplo.h` no lugar do `config.h`:
+
+```bash
+pip install -r requirements.txt
+cp include/config.exemplo.h include/config.h
+pio run
+```
 
 Da documentação, quatro verificações rodam no CI e todas podem ser rodadas localmente:
 
