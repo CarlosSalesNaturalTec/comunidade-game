@@ -18,6 +18,7 @@ from sqlalchemy import (
     func,
     text,
 )
+from sqlalchemy.dialects.postgresql import ExcludeConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 
 from ..autoria import ComAutoria
@@ -106,13 +107,17 @@ class EtapaDoCiclo(enum.StrEnum):
 
 class Missao(Base, ComAutoria):
     """Menor unidade de progressão da trilha (documento 11 §2.2). A posição
-    tem unicidade adiável (`uq_missao_trilha_id_posicao`) para que o PRD-09
+    tem unicidade adiável (`ex_missao_vigente_trilha_id_posicao`) para que o PRD-09
     reordene as missões numa única transação, sem migração nova
     (`RF-09-02`, design — decisões). A sondagem é declarada em `e_sondagem`,
     nunca deduzida da posição, e o índice único parcial admite no máximo uma
-    por trilha. `cadencia_de_retomada` é a lista de dias contados do
-    desbloqueio (`RF-09-101`, design — decisões 3); anulável porque a
-    retomada é opcional (`RF-09-83`).
+    por trilha. A missão excluída é **carimbada** em `removida_em`, nunca
+    apagada: fatos do Guerreiro(a) a apontam (`RN-09-58`). As duas
+    unicidades valem só entre as vigentes — a de posição como restrição de
+    exclusão, porque índice parcial não é adiável (design — decisão 2).
+    `cadencia_de_retomada` é a lista de dias contados do desbloqueio
+    (`RF-09-101`, design — decisões 3); anulável porque a retomada é
+    opcional (`RF-09-83`).
     """
 
     __tablename__ = "missao"
@@ -171,11 +176,15 @@ class Missao(Base, ComAutoria):
         nullable=True,
     )
 
+    removida_em: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
     __table_args__ = (
-        UniqueConstraint(
-            "trilha_id",
-            "posicao",
-            name="uq_missao_trilha_id_posicao",
+        ExcludeConstraint(
+            ("trilha_id", "="),
+            ("posicao", "="),
+            name="ex_missao_vigente_trilha_id_posicao",
+            using="btree",
+            where=text("removida_em IS NULL"),
             deferrable=True,
             initially="IMMEDIATE",
         ),
@@ -183,7 +192,7 @@ class Missao(Base, ComAutoria):
             "uq_missao_sondagem_por_trilha",
             "trilha_id",
             unique=True,
-            postgresql_where=text("e_sondagem"),
+            postgresql_where=text("e_sondagem AND removida_em IS NULL"),
         ),
     )
 

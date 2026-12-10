@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 from ..aulas.modelo import Aula
 from ..autenticacao import ContextoDaSessao, exigir_persona
 from ..banco import obter_sessao
-from ..erros import ErroDeValidacao, PermissaoNegada
+from ..erros import ErroDeValidacao, NaoEncontrado, PermissaoNegada
 from ..personas.modelo import Papel, Persona
 from ..recursos.modelo import TipoDeRecurso
 from ..tempo import DataHoraComFuso
@@ -71,6 +71,9 @@ def declarar_recompensa_de_marco_rota(
     operador = sessao_bd.get(Persona, contexto.persona_id)
     trilha = sessao_bd.get(Trilha, id_da_trilha)
     missao = sessao_bd.get(Missao, entrada.missao_id)
+    # A missão carimbada é inexistente para a autoria (`RN-09-58`).
+    if missao is not None and missao.removida_em is not None:
+        raise NaoEncontrado(mensagem="Missão não encontrada.")
     tipo = sessao_bd.get(TipoDeRecurso, entrada.tipo_de_recurso_id)
     recompensa = declarar_recompensa_de_marco(
         sessao_bd,

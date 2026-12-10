@@ -177,7 +177,12 @@ def debitar_ponto_regular(
 
 
 def _missoes_obrigatorias_da_trilha(sessao: Session, trilha_id: uuid.UUID) -> list[Missao]:
-    return sessao.query(Missao).filter_by(trilha_id=trilha_id, obrigatoria=True).all()
+    # A missão carimbada não conta como obrigatória a cumprir (`RN-09-58`).
+    return (
+        sessao.query(Missao)
+        .filter_by(trilha_id=trilha_id, obrigatoria=True, removida_em=None)
+        .all()
+    )
 
 
 def missoes_concluidas_pelo_guerreiro(

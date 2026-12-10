@@ -170,7 +170,8 @@ def cobertura_por_trilha(sessao: Session, trilha_id: uuid.UUID) -> set[int]:
         for (objetivo,) in sessao.query(EtiquetaOds.objetivo).filter_by(trilha_id=trilha_id)
     }
     ids_das_missoes = [
-        missao_id for (missao_id,) in sessao.query(Missao.id).filter_by(trilha_id=trilha_id)
+        missao_id
+        for (missao_id,) in sessao.query(Missao.id).filter_by(trilha_id=trilha_id, removida_em=None)
     ]
     if ids_das_missoes:
         objetivos |= {

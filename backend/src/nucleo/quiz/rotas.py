@@ -48,7 +48,8 @@ _FILTROS_DE_DOMINIO = frozenset({"trilha", "missao"})
 
 def _obter_missao(sessao_bd: Session, id_da_missao: uuid.UUID) -> Missao:
     missao = sessao_bd.get(Missao, id_da_missao)
-    if missao is None:
+    # A missão carimbada é inexistente para a autoria (`RN-09-58`).
+    if missao is None or missao.removida_em is not None:
         raise NaoEncontrado(mensagem="Missão não encontrada.")
     return missao
 

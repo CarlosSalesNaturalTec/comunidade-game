@@ -97,7 +97,8 @@ def substituir_etiquetas_da_missao_rota(
     da etiqueta própria da missão (`RF-01-45`)."""
     operador = sessao_bd.get(Persona, contexto.persona_id)
     missao = sessao_bd.get(Missao, id_da_missao)
-    if missao is None:
+    # A missão carimbada é inexistente para a autoria (`RN-09-58`).
+    if missao is None or missao.removida_em is not None:
         raise NaoEncontrado(mensagem="Missão não encontrada.")
     etiquetas = substituir_etiquetas_da_missao(
         sessao_bd, operador=operador, missao=missao, etiquetas=_declaradas(entrada)

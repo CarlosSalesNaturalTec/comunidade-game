@@ -47,6 +47,10 @@ def _referencia_do_arquivo(conteudo: ConteudoDaMissao) -> str:
 
 
 def _trilha_da_missao(sessao: Session, missao: Missao) -> Trilha:
+    """Conteúdo de missão carimbada saiu da leitura e não se escreve: é 404,
+    como a própria missão (`RN-09-58`)."""
+    if missao.removida_em is not None:
+        raise NaoEncontrado(mensagem="Conteúdo não encontrado.")
     return sessao.get(Trilha, missao.trilha_id)
 
 

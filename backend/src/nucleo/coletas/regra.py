@@ -32,7 +32,7 @@ from ..pontuacao.regra import creditar_pontuacao_da_coleta, estornar_pontuacao_d
 from ..referencias import esta_em_uso
 from ..tempo import agora
 from ..trilhas.modelo import Missao, SituacaoDaTrilha, Trilha
-from ..trilhas.regra import conferir_posse_da_trilha
+from ..trilhas.regra import conferir_missao_vigente, conferir_posse_da_trilha
 from .modelo import (
     Cadencia,
     DesafioDeColeta,
@@ -479,6 +479,7 @@ def abrir_serie_de_coleta(
         raise ErroDeValidacao(
             mensagem="Série de coleta exige um desafio de coleta.", campo="desafio_de_coleta_id"
         )
+    conferir_missao_vigente(sessao.get(Missao, desafio.missao_id))
 
     agora_ = agora()
     if not _desafio_esta_vigente(desafio, agora_):
@@ -656,6 +657,10 @@ def gravar_registro_de_coleta(
         )
     if serie.coletor_id != operador.id:
         raise PermissaoNegada(mensagem="Só o coletor da série registra medição nela.")
+    # A coleta da missão excluída para, inclusive a do sensor (`RN-09-58`,
+    # decisão do fundador de 2026-12-10, design — decisão 8).
+    desafio_da_serie = sessao.get(DesafioDeColeta, serie.desafio_de_coleta_id)
+    conferir_missao_vigente(sessao.get(Missao, desafio_da_serie.missao_id))
 
     if momento_do_fato is None:
         raise ErroDeValidacao(
@@ -1272,10 +1277,16 @@ def consultar_desafios_disponiveis(
     comunidade = sessao.get(ComunidadeVirtual, vinculo.comunidade_virtual_id)
     niveis_elegiveis = _niveis_elegiveis_da_comunidade(comunidade)
 
-    consulta = sessao.query(DesafioDeColeta).filter(
-        DesafioDeColeta.vigencia_inicio <= agora_,
-        DesafioDeColeta.vigencia_fim >= agora_,
-        DesafioDeColeta.granularidade_exigida.in_(niveis_elegiveis),
+    # O desafio de missão carimbada não está mais disponível (`RN-09-58`).
+    consulta = (
+        sessao.query(DesafioDeColeta)
+        .join(Missao, Missao.id == DesafioDeColeta.missao_id)
+        .filter(
+            DesafioDeColeta.vigencia_inicio <= agora_,
+            DesafioDeColeta.vigencia_fim >= agora_,
+            DesafioDeColeta.granularidade_exigida.in_(niveis_elegiveis),
+            Missao.removida_em.is_(None),
+        )
     )
 
     if cursor:

@@ -59,11 +59,11 @@ desafio de coleta — eles só são lidos pela missão, e somem com ela sem colu
      `mover_missao`, `duplicar_trilha`, `derivar_percurso`, `consultar_progresso`,
      `pontuacao` na lista de obrigatórias, `missoes_desbloqueadas_pelo_guerreiro`,
      `retomadas_em_aberto_do_guerreiro`, `assistente`, `ods` na cobertura da trilha,
-     `coletas.consultar_desafios_disponiveis` e `locais` na lista de desafios do local;
+     e `coletas.consultar_desafios_disponiveis`;
    - **fato novo — chamam `conferir_missao_vigente`:** submissão e comprovação do desbloqueio,
      produção, `abrir_serie_de_coleta` e `gravar_registro_de_coleta`;
    - **leitura de fato gravado — não filtram:** pontuação por Resultado, `resultados`,
-     `equipes`, `painel_do_dia`, `aulas`, `necessidades`, `efetividade_do_apoio`,
+     `equipes`, `painel_do_dia`, `aulas`, `necessidades`, `locais` (fila de solicitações), `efetividade_do_apoio`,
      `cuidado_do_bem`, `vitrine`, `coletas` nas séries, histórico, leitura pública e lista do
      Admin, `listar_desbloqueios_praticos_pendentes`, `julgar_desafio_pratico` e a entrega de
      recompensa de marco (`RN-09-60`). Onde a leitura passa por atividade, o carimbo da

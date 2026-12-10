@@ -315,6 +315,23 @@ export function moverMissao(
   });
 }
 
+// Carimba a missão: ela e o que é dela saem da trilha, as seguintes sobem uma
+// posição e o já feito pelos Guerreiros(as) fica guardado. Devolve as que
+// subiram e a situação da trilha — a exclusão que tira trava da trilha
+// publicada a despublica (`RF-09-138`, `RN-09-58`, `RN-09-59`).
+export interface ExclusaoDaMissao {
+  missoes: MissaoDaTrilha[];
+  situacao_da_trilha: string;
+  motivo_da_situacao: string | null;
+}
+
+export function excluirMissao(idDaMissao: string, token: string): Promise<ExclusaoDaMissao> {
+  return chamarNucleo<ExclusaoDaMissao>(`/v1/missoes/${idDaMissao}`, {
+    metodo: "DELETE",
+    token,
+  });
+}
+
 export interface CriarAtividadeEntrada {
   titulo: string;
   descricao?: string;

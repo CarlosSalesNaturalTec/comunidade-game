@@ -178,7 +178,7 @@ def test_a_troca_passa_pela_unicidade_no_commit_real(
     sessao, criar_persona, criar_trilha, criar_missao
 ):
     """Fora da transação de teste: o `COMMIT` confere a unicidade adiada de
-    `uq_missao_trilha_id_posicao` sobre as duas posições trocadas (design —
+    `ex_missao_vigente_trilha_id_posicao` sobre as duas posições trocadas (design —
     decisão 5)."""
     mestre = criar_persona(Papel.mestre)
     _, (m1, m2, _) = _tres_missoes(criar_trilha, criar_missao, mestre)
