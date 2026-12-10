@@ -57,6 +57,7 @@ def _montar_corpus(sessao: Session, equipe: Equipe) -> str:
         .filter(
             Missao.trilha_id == missao_corrente.trilha_id,
             Missao.posicao <= missao_corrente.posicao,
+            Missao.removida_em.is_(None),
         )
         .order_by(Missao.posicao.desc())
         .all()

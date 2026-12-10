@@ -10,6 +10,8 @@ import {
   type CorrecaoDaMissao,
   type DirecaoDoMovimento,
   type EtapaDoCiclo,
+  type ExclusaoDaMissao,
+  excluirMissao,
   type MissaoDaTrilha,
   moverMissao,
   type NivelDoLocal,
@@ -38,6 +40,10 @@ interface Props {
   trilhaPublicada?: boolean;
   onCorrigirMissao?: (correcao: CorrecaoDaMissao) => void;
   onMoverMissoes?: (missoes: MissaoDaTrilha[]) => void;
+  // A trava que a exclusão tira da trilha publicada, ou `null`: quem sabe é a
+  // tela da trilha, que tem todas as etapas (`RF-09-139`).
+  travaQueAExclusaoTira?: (missao: MissaoDaTrilha) => string | null;
+  onExcluirMissao?: (idDaExcluida: string, exclusao: ExclusaoDaMissao) => void;
 }
 
 const ROTULO_DA_ETAPA: Record<EtapaDoCiclo, string> = {
@@ -146,7 +152,11 @@ export function ListaDeMissoes({
   trilhaPublicada = false,
   onCorrigirMissao,
   onMoverMissoes,
+  travaQueAExclusaoTira,
+  onExcluirMissao,
 }: Props) {
+  const [confirmandoExclusao, definirConfirmandoExclusao] = useState<string | null>(null);
+  const [excluindo, definirExcluindo] = useState(false);
   const [missaoEmCorrecao, definirMissaoEmCorrecao] = useState<string | null>(null);
   const [recusaDoMovimento, definirRecusaDoMovimento] = useState<Record<string, string>>({});
   const [movendo, definirMovendo] = useState(false);
@@ -212,6 +222,42 @@ export function ListaDeMissoes({
     }
   }
 
+  // Confirmada, a missão é carimbada no núcleo e sai da lista; a recusa —
+  // partida de quiz aberta numa atividade dela — aparece sob a linha, com o
+  // motivo dele (`RF-09-138`, `RN-09-47`).
+  async function excluir(missao: MissaoDaTrilha) {
+    if (!sessao) return;
+    definirExcluindo(true);
+    try {
+      const exclusao = await excluirMissao(missao.id, sessao.token);
+      definirConfirmandoExclusao(null);
+      onExcluirMissao?.(missao.id, exclusao);
+    } catch (erro) {
+      if (ehRecusaDeSessao(erro)) {
+        tratarRecusaDeSessao();
+        return;
+      }
+      definirConfirmandoExclusao(null);
+      definirRecusaDoMovimento((atual) => ({
+        ...atual,
+        [missao.id]:
+          erro instanceof ErroDaApi
+            ? erro.message
+            : "Não foi possível excluir a missão. Tente novamente em instantes.",
+      }));
+    } finally {
+      definirExcluindo(false);
+    }
+  }
+
+  function fraseDaConfirmacao(missao: MissaoDaTrilha): string {
+    const base =
+      "A missão e o que pertence a ela saem da trilha. O que os Guerreiros(as) já fizeram " +
+      "nela fica guardado.";
+    const trava = travaQueAExclusaoTira?.(missao) ?? null;
+    return trava ? `${base} A trilha sai do ar: fica faltando ${trava}.` : base;
+  }
+
   if (missoes.length === 0) {
     return <EstadoDaLista>Nenhuma missão acrescentada ainda.</EstadoDaLista>;
   }
@@ -273,7 +319,37 @@ export function ListaDeMissoes({
           >
             Descer
           </Botao>
+          {confirmandoExclusao !== missao.id && (
+            <Botao
+              variante="secundaria"
+              desabilitado={excluindo}
+              onClick={() => {
+                definirRecusaDoMovimento((atual) => {
+                  const { [missao.id]: _removida, ...resto } = atual;
+                  return resto;
+                });
+                definirConfirmandoExclusao(missao.id);
+              }}
+            >
+              Excluir missão
+            </Botao>
+          )}
         </div>
+        {confirmandoExclusao === missao.id && (
+          <div className="lista-de-missoes__confirmacao">
+            <p role="alert">{fraseDaConfirmacao(missao)}</p>
+            <Botao
+              variante="secundaria"
+              desabilitado={excluindo}
+              onClick={() => excluir(missao)}
+            >
+              Confirmar exclusão
+            </Botao>
+            <Botao variante="secundaria" onClick={() => definirConfirmandoExclusao(null)}>
+              Manter missão
+            </Botao>
+          </div>
+        )}
         {recusaDoMovimento[missao.id] && (
           <Aviso tipo="erro">{recusaDoMovimento[missao.id]}</Aviso>
         )}

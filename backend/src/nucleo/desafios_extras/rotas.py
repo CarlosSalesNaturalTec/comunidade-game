@@ -138,6 +138,9 @@ def propor_desafio_extra_rota(
     operador = sessao_bd.get(Persona, contexto.persona_id)
     trilha = sessao_bd.get(Trilha, entrada.trilha_id)
     missao = sessao_bd.get(Missao, entrada.missao_id) if entrada.missao_id is not None else None
+    # A missão carimbada é inexistente para a autoria (`RN-09-58`).
+    if missao is not None and missao.removida_em is not None:
+        raise NaoEncontrado(mensagem="Missão não encontrada.")
     tipo_de_recurso = sessao_bd.get(TipoDeRecurso, entrada.tipo_de_recurso_id)
     ponto_de_apoio = sessao_bd.get(PontoDeApoio, entrada.ponto_de_apoio_id)
     aporte = sessao_bd.get(Aporte, entrada.aporte_id) if entrada.aporte_id is not None else None

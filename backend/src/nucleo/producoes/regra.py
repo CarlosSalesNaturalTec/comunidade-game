@@ -11,7 +11,7 @@ from ..erros import ErroDeAplicacao, ErroDeValidacao, NaoEncontrado, PermissaoNe
 from ..personas.modelo import Papel, Persona
 from ..tempo import agora
 from ..trilhas.modelo import Atividade, Missao, Trilha
-from ..trilhas.regra import conferir_atividade_vigente, derivar_percurso
+from ..trilhas.regra import conferir_atividade_vigente, conferir_missao_vigente, derivar_percurso
 from .modelo import FormaDeEntregaDaProducao, ProducaoDaMissao
 from .porta import PortaDaProducaoDaMissao
 
@@ -245,6 +245,7 @@ def registrar_producao_individual(
     `DesbloqueioDaMissao`."""
     if operador.papel != Papel.guerreiro:
         raise PermissaoNegada(mensagem="Só o Guerreiro(a) entrega a produção da missão.")
+    conferir_missao_vigente(missao)
 
     atividade = sessao.get(Atividade, atividade_id)
     if atividade is None or atividade.missao_id != missao.id:

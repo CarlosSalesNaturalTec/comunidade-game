@@ -67,6 +67,7 @@ from .regra import (
     desafios_em_aberto_do_guerreiro,
     despublicar_trilha,
     duplicar_trilha,
+    excluir_missao,
     fatos_da_atividade,
     inscrever_na_trilha,
     julgar_desafio_pratico,
@@ -75,6 +76,7 @@ from .regra import (
     ler_imagem_da_pergunta,
     ler_situacao_do_pratico,
     listar_desbloqueios_praticos_pendentes,
+    missao_vigente,
     missoes_desbloqueadas_pelo_guerreiro,
     mover_missao,
     obter_proxima_missao,
@@ -410,9 +412,12 @@ def _obter_trilha(sessao_bd: Session, id_da_trilha: uuid.UUID) -> Trilha:
     return trilha
 
 
-def _obter_missao(sessao_bd: Session, id_da_missao: uuid.UUID) -> Missao:
+def _obter_missao(sessao_bd: Session, id_da_missao: uuid.UUID, *, vigente: bool = True) -> Missao:
+    """A escrita de autoria trata a missão carimbada como inexistente (404,
+    design — decisão 6); o fato novo do Guerreiro(a) pede `vigente=False` e
+    recebe o 422 da regra (`conferir_missao_vigente`)."""
     missao = sessao_bd.get(Missao, id_da_missao)
-    if missao is None:
+    if missao is None or (vigente and missao.removida_em is not None):
         raise NaoEncontrado(mensagem="Missão não encontrada.")
     return missao
 
@@ -500,7 +505,9 @@ def listar_minhas_trilhas_rota(
     saida = []
     for trilha in trilhas:
         missoes = (
-            sessao_bd.query(Missao).filter_by(trilha_id=trilha.id).order_by(Missao.posicao).all()
+            missao_vigente(sessao_bd.query(Missao).filter_by(trilha_id=trilha.id))
+            .order_by(Missao.posicao)
+            .all()
         )
         perguntas_por_missao = perguntas_do_desbloqueio_por_missao(
             sessao_bd, missao_ids=[missao.id for missao in missoes]
@@ -672,6 +679,37 @@ def mover_missao_rota(
             _saida_da_missao(missao, etiquetas=_etiquetas_da_missao(sessao_bd, missao))
             for missao in trocadas
         ]
+    )
+
+
+class ExclusaoDaMissaoSaida(BaseModel):
+    missoes: list[MissaoSaida]
+    situacao_da_trilha: SituacaoDaTrilha
+    motivo_da_situacao: str | None
+
+
+@roteador.delete("/missoes/{id_da_missao}")
+def excluir_missao_rota(
+    id_da_missao: uuid.UUID,
+    contexto: Annotated[ContextoDaSessao, Depends(exigir_persona)],
+    sessao_bd: Annotated[Session, Depends(obter_sessao)],
+) -> ExclusaoDaMissaoSaida:
+    """`RF-09-138`, `RN-09-56`, `RN-09-58`, `RN-09-59`: carimba a missão e as
+    atividades dela, sobe as seguintes e, se quebrar trava de trilha
+    publicada, a despublica. Devolve as missões que subiram, sem aninhados, e
+    a situação da trilha (design — decisão 5)."""
+    operador = sessao_bd.get(Persona, contexto.persona_id)
+    missao = sessao_bd.get(Missao, id_da_missao)
+    subidas = excluir_missao(sessao_bd, operador=operador, missao=missao)
+    trilha = sessao_bd.get(Trilha, missao.trilha_id)
+    sessao_bd.commit()
+    return ExclusaoDaMissaoSaida(
+        missoes=[
+            _saida_da_missao(subida, etiquetas=_etiquetas_da_missao(sessao_bd, subida))
+            for subida in subidas
+        ],
+        situacao_da_trilha=trilha.situacao,
+        motivo_da_situacao=trilha.motivo_da_situacao,
     )
 
 
@@ -894,7 +932,11 @@ def obter_trilha_publica_rota(
         raise NaoEncontrado(mensagem="Trilha não encontrada.")
 
     autor = sessao_bd.get(Persona, trilha.autor_id)
-    missoes = sessao_bd.query(Missao).filter_by(trilha_id=trilha.id).order_by(Missao.posicao).all()
+    missoes = (
+        missao_vigente(sessao_bd.query(Missao).filter_by(trilha_id=trilha.id))
+        .order_by(Missao.posicao)
+        .all()
+    )
     missoes_saida = []
     for missao in missoes:
         atividades = atividade_vigente(
@@ -1467,7 +1509,7 @@ def submeter_desafio_de_desbloqueio_rota(
     `submeter_desafio_de_desbloqueio`."""
     _exigir_guerreiro(contexto)
     guerreiro = sessao_bd.get(Persona, contexto.persona_id)
-    missao = _obter_missao(sessao_bd, id_da_missao)
+    missao = _obter_missao(sessao_bd, id_da_missao, vigente=False)
     resultado = submeter_desafio_de_desbloqueio(
         sessao_bd,
         guerreiro=guerreiro,
@@ -1550,7 +1592,7 @@ def confirmar_envio_da_comprovacao_rota(
         sessao_bd, desbloqueio, operador=operador, armazenamento=armazenamento
     )
     sessao_bd.commit()
-    missao = _obter_missao(sessao_bd, id_da_missao)
+    missao = _obter_missao(sessao_bd, id_da_missao, vigente=False)
     return _saida_da_comprovacao(missao, desbloqueio)
 
 

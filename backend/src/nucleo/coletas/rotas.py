@@ -244,6 +244,9 @@ def criar_desafio_de_coleta_rota(
     da missão (`RF-08-06`)."""
     operador = sessao_bd.get(Persona, contexto.persona_id)
     missao = sessao_bd.get(Missao, entrada.missao_id)
+    # A missão carimbada é inexistente para a autoria (`RN-09-58`).
+    if missao is not None and missao.removida_em is not None:
+        raise NaoEncontrado(mensagem="Missão não encontrada.")
     desafio = criar_desafio_de_coleta(
         sessao_bd,
         operador=operador,

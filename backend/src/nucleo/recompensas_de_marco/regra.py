@@ -535,6 +535,8 @@ def listar_entregas_pendentes(
 
             nick = sessao.query(Nick).filter_by(persona_id=guerreiro.id).first()
             trilha = sessao.get(Trilha, recompensa.trilha_id)
+            # Fato gravado: a recompensa da missão carimbada segue a entregar
+            # (`RN-09-60`), por isso a missão não passa pelo filtro do carimbo.
             missao = sessao.get(Missao, recompensa.missao_id)
             tipo = sessao.get(TipoDeRecurso, recompensa.tipo_de_recurso_id)
             pendencias.append(

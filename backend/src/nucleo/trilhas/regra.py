@@ -130,6 +130,31 @@ def conferir_autoria_estrita_da_trilha(trilha: Trilha, persona: Persona) -> None
         raise PermissaoNegada(mensagem="Só o Mestre autor executa esta operação na própria trilha.")
 
 
+def missao_vigente(consulta):
+    """Acrescenta a uma consulta de `Missao` o filtro do carimbo. Porta
+    **única** da exclusão da missão (`RN-09-58`, design — decisões 1 e 7):
+    toda leitura de **autoria** (trilha do Mestre e pública, travas,
+    duplicação, cobertura ODS) e de **execução** (percurso, progresso,
+    retomadas, assistente, desafios de coleta disponíveis) passa por aqui.
+
+    A leitura que parte de um **fato gravado** — pontuação por Resultado,
+    vitrine, séries e registros de coleta, o prático pendente (`RN-09-60`) —
+    **não** a chama: é da missão carimbada que o fato fala.
+    """
+    return consulta.filter(Missao.removida_em.is_(None))
+
+
+def conferir_missao_vigente(missao: Missao) -> None:
+    """Recusa com 422 o **fato novo** sobre missão carimbada: submissão e
+    comprovação do desbloqueio, produção, série e registro de coleta. Par de
+    `missao_vigente` (`RN-09-58`, design — decisão 1)."""
+    if missao.removida_em is not None:
+        raise ErroDeValidacao(
+            mensagem="A missão foi excluída pelo Mestre autor e não recebe registro novo.",
+            campo="missao_id",
+        )
+
+
 def _unir_em_portugues(itens: list[str]) -> str:
     if len(itens) == 1:
         return itens[0]
@@ -146,7 +171,8 @@ def _travas_de_publicacao_pendentes(sessao: Session, trilha: Trilha) -> list[str
     pendentes = []
 
     tem_sondagem = (
-        sessao.query(Missao).filter_by(trilha_id=trilha.id, e_sondagem=True).first() is not None
+        missao_vigente(sessao.query(Missao).filter_by(trilha_id=trilha.id, e_sondagem=True)).first()
+        is not None
     )
     if not tem_sondagem:
         pendentes.append("a missão de sondagem")
@@ -154,7 +180,7 @@ def _travas_de_publicacao_pendentes(sessao: Session, trilha: Trilha) -> list[str
     tem_desafio_de_coleta = (
         sessao.query(DesafioDeColeta)
         .join(Missao, DesafioDeColeta.missao_id == Missao.id)
-        .filter(Missao.trilha_id == trilha.id)
+        .filter(Missao.trilha_id == trilha.id, Missao.removida_em.is_(None))
         .first()
         is not None
     )
@@ -279,6 +305,7 @@ def missoes_desbloqueadas_pelo_guerreiro(
         .join(DesbloqueioDaMissao, DesbloqueioDaMissao.missao_id == Missao.id)
         .filter(
             Missao.trilha_id == trilha_id,
+            Missao.removida_em.is_(None),
             DesbloqueioDaMissao.guerreiro_id == guerreiro_id,
             DesbloqueioDaMissao.cumpriu.is_(True),
         )
@@ -342,7 +369,9 @@ def duplicar_trilha(
     sessao.flush()
 
     missoes_da_origem = (
-        sessao.query(Missao).filter_by(trilha_id=trilha_de_origem.id).order_by(Missao.posicao).all()
+        missao_vigente(sessao.query(Missao).filter_by(trilha_id=trilha_de_origem.id))
+        .order_by(Missao.posicao)
+        .all()
     )
     for missao_de_origem in missoes_da_origem:
         missao_copiada = Missao(
@@ -446,7 +475,7 @@ def _conferir_sondagem(
             mensagem="A missão de sondagem ocupa a primeira posição da trilha.",
             campo="e_sondagem",
         )
-    consulta = sessao.query(Missao).filter_by(trilha_id=trilha_id, e_sondagem=True)
+    consulta = missao_vigente(sessao.query(Missao).filter_by(trilha_id=trilha_id, e_sondagem=True))
     if missao_id is not None:
         consulta = consulta.filter(Missao.id != missao_id)
     if consulta.first() is not None:
@@ -506,7 +535,7 @@ def criar_missao(
 
 
 def _despublicar_pela_correcao(
-    sessao: Session, trilha: Trilha, *, operador: Persona, missao: Missao
+    sessao: Session, trilha: Trilha, *, operador: Persona, missao: Missao, ato: str = "A correção"
 ) -> None:
     """A correção do Mestre que quebra trava de trilha publicada é aceita e
     tira a trilha do ar no mesmo ato, com o próprio Mestre como autor da
@@ -515,7 +544,7 @@ def _despublicar_pela_correcao(
     pendentes = _travas_de_publicacao_pendentes(sessao, trilha)
     trilha.situacao = SituacaoDaTrilha.despublicada
     trilha.motivo_da_situacao = (
-        f'A correção da missão "{missao.titulo}" deixou a trilha sem '
+        f'{ato} da missão "{missao.titulo}" deixou a trilha sem '
         f"{_unir_em_portugues(pendentes)}. Corrija e publique de novo."
     )
     trilha.autor_da_situacao_id = operador.id
@@ -547,7 +576,7 @@ def corrigir_missao(
     `RN-09-56`). Campo ausente de `campos` conserva o valor gravado; a posição
     não chega aqui — muda só por `mover_missao`. Desmarcar a sondagem de
     trilha publicada despublica (`RN-09-59`, design — decisão 6)."""
-    if missao is None:
+    if missao is None or missao.removida_em is not None:
         raise NaoEncontrado(mensagem="Missão não encontrada.")
     trilha = sessao.get(Trilha, missao.trilha_id)
     conferir_autoria_estrita_da_trilha(trilha, operador)
@@ -607,7 +636,7 @@ def mover_missao(
 
     from ..conteudos.regra import DirecaoDoMovimento
 
-    if missao is None:
+    if missao is None or missao.removida_em is not None:
         raise NaoEncontrado(mensagem="Missão não encontrada.")
     trilha = sessao.get(Trilha, missao.trilha_id)
     conferir_autoria_estrita_da_trilha(trilha, operador)
@@ -618,7 +647,11 @@ def mover_missao(
             mensagem="A direção do movimento é 'cima' ou 'baixo'.", campo="direcao"
         ) from exc
 
-    irmas = sessao.query(Missao).filter_by(trilha_id=trilha.id).order_by(Missao.posicao).all()
+    irmas = (
+        missao_vigente(sessao.query(Missao).filter_by(trilha_id=trilha.id))
+        .order_by(Missao.posicao)
+        .all()
+    )
     indice = next(i for i, irma in enumerate(irmas) if irma.id == missao.id)
     vizinha_indice = indice - 1 if sentido == DirecaoDoMovimento.cima else indice + 1
     if vizinha_indice < 0 or vizinha_indice >= len(irmas):
@@ -637,10 +670,63 @@ def mover_missao(
             campo="direcao",
         )
 
-    sessao.execute(text("SET CONSTRAINTS uq_missao_trilha_id_posicao DEFERRED"))
+    sessao.execute(text("SET CONSTRAINTS ex_missao_vigente_trilha_id_posicao DEFERRED"))
     missao.posicao, vizinha.posicao = vizinha.posicao, missao.posicao
     sessao.flush()
     return [missao, vizinha]
+
+
+def excluir_missao(sessao: Session, *, operador: Persona, missao: Missao | None) -> list[Missao]:
+    """Exclui a missão **carimbando-a**, em qualquer situação da trilha e só
+    pelo Mestre autor (`RF-09-138`, `RN-09-56`, `RN-09-58`, design — decisão
+    3). Na mesma transação: carimba as atividades vigentes dela, com o estado
+    vivo tratado como na remoção da atividade (`RN-09-47`); sobe uma posição
+    cada vigente seguinte; e, se a exclusão criou trava nova em trilha
+    publicada, despublica com o Mestre como autor (`RN-09-59`, decisão 4).
+    Conteúdo, bibliografia, perguntas, etiquetas e desafio de coleta não
+    ganham carimbo próprio: só são lidos pela missão, e saem com ela.
+
+    Devolve as missões que subiram."""
+    from sqlalchemy import text
+
+    if missao is None or missao.removida_em is not None:
+        raise NaoEncontrado(mensagem="Missão não encontrada.")
+    trilha = sessao.get(Trilha, missao.trilha_id)
+    conferir_autoria_estrita_da_trilha(trilha, operador)
+
+    atividades = atividade_vigente(sessao.query(Atividade).filter_by(missao_id=missao.id)).all()
+    _recusar_partida_aberta(
+        sessao,
+        atividades,
+        mensagem=(
+            "Corre uma partida de quiz aberta sobre uma atividade desta missão. Encerre a "
+            "partida antes de excluí-la."
+        ),
+        campo="missao_id",
+    )
+    pendentes_antes = set(_travas_de_publicacao_pendentes(sessao, trilha))
+
+    sessao.execute(text("SET CONSTRAINTS ex_missao_vigente_trilha_id_posicao DEFERRED"))
+    missao.removida_em = agora()
+    _carimbar_atividades(sessao, atividades)
+    seguintes = (
+        missao_vigente(sessao.query(Missao).filter(Missao.trilha_id == trilha.id))
+        .filter(Missao.id != missao.id, Missao.posicao > missao.posicao)
+        .order_by(Missao.posicao)
+        .all()
+    )
+    for seguinte in seguintes:
+        seguinte.posicao -= 1
+    sessao.flush()
+
+    if trilha.situacao == SituacaoDaTrilha.publicada and (
+        set(_travas_de_publicacao_pendentes(sessao, trilha)) - pendentes_antes
+    ):
+        _despublicar_pela_correcao(
+            sessao, trilha, operador=operador, missao=missao, ato="A exclusão"
+        )
+        sessao.flush()
+    return seguintes
 
 
 def declarar_cadencia_de_retomada(
@@ -757,7 +843,7 @@ def criar_atividade(
     atividade de formato presencial o declara, e a aula precisa existir —
     as duas recusas respondem 422 (`RF-09-69`, `RF-09-73`).
     """
-    if missao is None:
+    if missao is None or missao.removida_em is not None:
         raise ErroDeValidacao(mensagem="Atividade exige uma missão.", campo="missao_id")
 
     trilha = sessao.get(Trilha, missao.trilha_id)
@@ -902,38 +988,62 @@ def remover_atividade(
     Missão pode ficar com **nenhuma** atividade: nenhuma das travas de
     publicação exige atividade (`RF-09-06`, `RF-09-07`, `RF-09-82`).
     """
-    from ..equipes.modelo import Equipe
+    alvo = _conferir_atividade_de_trilha_do_autor(sessao, atividade, operador)
+    _recusar_partida_aberta(
+        sessao,
+        [alvo],
+        mensagem=(
+            "Corre uma partida de quiz aberta sobre esta atividade. Encerre a partida "
+            "antes de removê-la."
+        ),
+        campo="atividade_id",
+    )
+    _carimbar_atividades(sessao, [alvo])
+    sessao.flush()
+    return alvo
+
+
+def _recusar_partida_aberta(
+    sessao: Session, atividades: list[Atividade], *, mensagem: str, campo: str
+) -> None:
+    """Partida de quiz **aberta** sobre alguma das atividades impede o carimbo:
+    ela se encerra na tela da turma, com consequência de pontuação, e não se
+    apaga por baixo (decisão do fundador, 2026-10-27). Serve à remoção da
+    atividade e à exclusão da missão (`RN-09-47`, design — decisão 3)."""
     from ..quiz.modelo import PartidaDeQuiz, SituacaoDaPartida
 
-    alvo = _conferir_atividade_de_trilha_do_autor(sessao, atividade, operador)
-
+    if not atividades:
+        return
     abertas = (
         sessao.query(PartidaDeQuiz)
         .filter(
-            PartidaDeQuiz.atividade_id == alvo.id,
+            PartidaDeQuiz.atividade_id.in_([atividade.id for atividade in atividades]),
             PartidaDeQuiz.situacao == SituacaoDaPartida.aberta,
         )
         .count()
     )
     if abertas:
-        raise ErroDeValidacao(
-            mensagem=(
-                "Corre uma partida de quiz aberta sobre esta atividade. Encerre a partida "
-                "antes de removê-la."
-            ),
-            campo="atividade_id",
-        )
+        raise ErroDeValidacao(mensagem=mensagem, campo=campo)
 
-    alvo.removida_em = agora()
+
+def _carimbar_atividades(sessao: Session, atividades: list[Atividade]) -> None:
+    """Carimba as atividades e zera a escolha corrente das equipes que as
+    apontavam — o único ponteiro que é **estado vivo**; os fatos ficam
+    intactos (`RN-09-47`)."""
+    from ..equipes.modelo import Equipe
+
+    if not atividades:
+        return
+    momento = agora()
+    for atividade in atividades:
+        atividade.removida_em = momento
     # `synchronize_session="fetch"` e não `False`: a equipe já carregada na
     # sessão precisa enxergar a escolha zerada, senão a leitura que vier na
     # mesma transação — o painel do dia, à frente — ainda anuncia a missão
     # corrente da atividade que acabou de sair.
-    sessao.query(Equipe).filter(Equipe.atividade_corrente_id == alvo.id).update(
-        {Equipe.atividade_corrente_id: None}, synchronize_session="fetch"
-    )
-    sessao.flush()
-    return alvo
+    sessao.query(Equipe).filter(
+        Equipe.atividade_corrente_id.in_([atividade.id for atividade in atividades])
+    ).update({Equipe.atividade_corrente_id: None}, synchronize_session="fetch")
 
 
 def fatos_da_atividade(
@@ -1049,7 +1159,7 @@ def declarar_desafio_de_desbloqueio(
     recompensa de marco da mesma trilha; declarar de novo o substitui, e o quiz
     nunca o tem (`RF-09-141`).
     """
-    if missao is None:
+    if missao is None or missao.removida_em is not None:
         raise NaoEncontrado(mensagem="Missão não encontrada.")
     trilha = sessao.get(Trilha, missao.trilha_id)
     conferir_posse_da_trilha(trilha, operador)
@@ -1344,6 +1454,8 @@ def _conferir_posse_da_pergunta(
     if pergunta.substituida_em is not None:
         raise NaoEncontrado(mensagem="Pergunta não encontrada.")
     missao = sessao.get(Missao, pergunta.missao_id)
+    if missao.removida_em is not None:
+        raise NaoEncontrado(mensagem="Pergunta não encontrada.")
     conferir_posse_da_trilha(sessao.get(Trilha, missao.trilha_id), operador)
     return pergunta
 
@@ -1375,7 +1487,7 @@ def acrescentar_pergunta_do_desbloqueio(
     grava (`RN-09-44`). A pergunta nasce com id próprio, e é por ele que a
     imagem dela passa a ser endereçável, sem declaração prévia do desafio
     inteiro (`RF-09-119`)."""
-    if missao is None:
+    if missao is None or missao.removida_em is not None:
         raise NaoEncontrado(mensagem="Missão não encontrada.")
     conferir_posse_da_trilha(sessao.get(Trilha, missao.trilha_id), operador)
     conferir_pergunta_do_quiz(pergunta, campo="pergunta")
@@ -1660,6 +1772,7 @@ def submeter_desafio_de_desbloqueio(
     """
     if missao is None:
         raise NaoEncontrado(mensagem="Missão não encontrada.")
+    conferir_missao_vigente(missao)
     if missao.tipo_do_desafio_de_desbloqueio is None:
         raise ErroDeValidacao(
             mensagem="Esta missão não tem desafio de desbloqueio declarado.", campo="missao_id"
@@ -1915,6 +2028,7 @@ def _conferir_envio_da_comprovacao(
             campo="comprovacao",
         )
     missao = sessao.get(Missao, desbloqueio.missao_id)
+    conferir_missao_vigente(missao)
     forma = missao.desafio_pratico_forma_de_comprovacao
     if forma is None or forma in _FORMAS_DE_COMPROVACAO_EM_TEXTO:
         raise ErroDeValidacao(
@@ -2124,7 +2238,8 @@ def listar_desbloqueios_praticos_pendentes(
     sessao: Session, *, operador: Persona
 ) -> list[DesbloqueioDaMissao]:
     """Declarações de desafio prático ainda não julgadas, só das trilhas do
-    Mestre autor (`RF-09-26`, `RF-09-117`)."""
+    Mestre autor (`RF-09-26`, `RF-09-117`). Parte de fato gravado: a da missão
+    carimbada segue na fila, para ser julgada (`RN-09-60`)."""
     return (
         sessao.query(DesbloqueioDaMissao)
         .join(Missao, Missao.id == DesbloqueioDaMissao.missao_id)
@@ -2439,7 +2554,11 @@ def derivar_percurso(
     inscrito tem o que ler (`RF-05-08`, `RF-05-10`, `RN-05-21`)."""
     _conferir_inscricao(sessao, guerreiro_id=guerreiro_id, trilha_id=trilha_id)
 
-    missoes = sessao.query(Missao).filter_by(trilha_id=trilha_id).order_by(Missao.posicao).all()
+    missoes = (
+        missao_vigente(sessao.query(Missao).filter_by(trilha_id=trilha_id))
+        .order_by(Missao.posicao)
+        .all()
+    )
     desbloqueios = {
         d.missao_id: d
         for d in sessao.query(DesbloqueioDaMissao)
@@ -2568,6 +2687,7 @@ def retomadas_em_aberto_do_guerreiro(
             DesbloqueioDaMissao.guerreiro_id == guerreiro_id,
             DesbloqueioDaMissao.cumpriu.is_(True),
             Missao.cadencia_de_retomada.isnot(None),
+            Missao.removida_em.is_(None),
         )
         .all()
     )
@@ -2617,7 +2737,9 @@ def consultar_progresso(sessao: Session, *, guerreiro_id: uuid.UUID) -> list[Pro
     resultado = []
     for inscricao in consultar_inscricoes_do_guerreiro(sessao, guerreiro_id=guerreiro_id):
         trilha = sessao.get(Trilha, inscricao.trilha_id)
-        obrigatorias = sessao.query(Missao).filter_by(trilha_id=trilha.id, obrigatoria=True).all()
+        obrigatorias = missao_vigente(
+            sessao.query(Missao).filter_by(trilha_id=trilha.id, obrigatoria=True)
+        ).all()
         concluidas = missoes_concluidas_pelo_guerreiro(
             sessao, guerreiro_id=guerreiro_id, trilha_id=trilha.id
         )

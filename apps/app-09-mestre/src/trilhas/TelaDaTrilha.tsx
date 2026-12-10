@@ -14,6 +14,7 @@ import type { TipoDeRecurso } from "../recursos/api";
 import {
   type CorrecaoDaMissao,
   type EtapaDoCiclo,
+  type ExclusaoDaMissao,
   type MissaoDaTrilha,
   publicarTrilha,
   type TipoDeColeta,
@@ -226,6 +227,38 @@ export function TelaDaTrilha({
     onAtualizarTrilha({ ...trilha, missoes: comMissoesSobrepostas(trocadas) });
   }
 
+  // A trava que a exclusão tira da trilha publicada: a sondagem, ou o único
+  // desafio de coleta — decidido aqui, que vê todas as etapas (`RF-09-139`,
+  // design — decisão 9). Quem despublica de fato é o núcleo.
+  function travaQueAExclusaoTira(missao: MissaoDaTrilha): string | null {
+    if (trilha.situacao !== "publicada") return null;
+    if (missao.e_sondagem) return "a missão de sondagem";
+    const temColeta = (outra: MissaoDaTrilha) => (outra.desafios_de_coleta ?? []).length > 0;
+    if (
+      temColeta(missao) &&
+      !trilha.missoes.some((outra) => outra.id !== missao.id && temColeta(outra))
+    ) {
+      return "o desafio de coleta de dados reais";
+    }
+    return null;
+  }
+
+  // A excluída sai, as que subiram trazem a posição nova, e a situação vem da
+  // resposta (`RF-09-138`, `RN-09-59`).
+  function aoExcluirMissao(idDaExcluida: string, exclusao: ExclusaoDaMissao) {
+    const restantes = comMissoesSobrepostas(exclusao.missoes).filter(
+      (missao) => missao.id !== idDaExcluida,
+    );
+    onAtualizarTrilha(
+      comCoberturaRefeita({
+        ...trilha,
+        situacao: exclusao.situacao_da_trilha,
+        motivo_da_situacao: exclusao.motivo_da_situacao,
+        missoes: restantes,
+      }),
+    );
+  }
+
   async function aoPublicar() {
     if (!sessao) return;
     definirRecusaDaPublicacao(null);
@@ -381,6 +414,8 @@ export function TelaDaTrilha({
         trilhaPublicada={trilha.situacao === "publicada"}
         onCorrigirMissao={aoCorrigirMissao}
         onMoverMissoes={aoMoverMissoes}
+        travaQueAExclusaoTira={travaQueAExclusaoTira}
+        onExcluirMissao={aoExcluirMissao}
         onDeclararRecompensa={(recompensa) =>
           definirRecompensasDeMarco((atuais) => [...atuais, recompensa])
         }

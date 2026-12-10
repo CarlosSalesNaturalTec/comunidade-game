@@ -4292,7 +4292,7 @@ describe("declaração do prático (RF-09-129, RF-09-130, RF-09-131, RN-09-50, R
   });
 });
 
-describe("correção e movimento da missão (RF-09-136, RF-09-137, RF-09-139)", () => {
+describe("correção, movimento e exclusão da missão (RF-09-136 a RF-09-139)", () => {
   async function abrirTrilha(dados: TrilhaDoMestre) {
     configurarSessao();
     vi.spyOn(trilhasApi, "listarMinhasTrilhas").mockResolvedValue([dados]);
@@ -4551,6 +4551,132 @@ describe("correção e movimento da missão (RF-09-136, RF-09-137, RF-09-139)", 
 
     await waitFor(() => expect(corrigir).toHaveBeenCalledTimes(1));
     expect(screen.queryByText(/sai do ar ao gravar/i)).not.toBeInTheDocument();
+  });
+
+  function exclusao(
+    missoes: MissaoDaTrilha[] = [],
+    situacao = "rascunho",
+    motivo: string | null = null,
+  ): trilhasApi.ExclusaoDaMissao {
+    return { missoes, situacao_da_trilha: situacao, motivo_da_situacao: motivo };
+  }
+
+  it("excluir pede confirmação, e manter não chama o núcleo (RF-09-138)", async () => {
+    const excluir = vi.spyOn(trilhasApi, "excluirMissao").mockResolvedValue(exclusao());
+    const usuario = await abrirTrilha(trilha({ missoes: [missao()] }));
+
+    await usuario.click(
+      within(linhaDa("Primeira missão")).getByRole("button", { name: /excluir missão/i }),
+    );
+    expect(screen.getByRole("alert")).toHaveTextContent(/fica guardado/i);
+    expect(screen.getByRole("alert")).not.toHaveTextContent(/sai do ar/i);
+
+    await usuario.click(screen.getByRole("button", { name: /manter missão/i }));
+    expect(excluir).not.toHaveBeenCalled();
+    expect(screen.getByText("Primeira missão")).toBeInTheDocument();
+  });
+
+  it("confirmar tira a missão e sobe as seguintes (RF-09-138, RN-09-58)", async () => {
+    const primeira = missao({ id: "m1", titulo: "Primeira missão", posicao: 1 });
+    const segunda = missao({ id: "m2", titulo: "Segunda missão", posicao: 2 });
+    const terceira = missao({ id: "m3", titulo: "Terceira missão", posicao: 3 });
+    const excluir = vi
+      .spyOn(trilhasApi, "excluirMissao")
+      .mockResolvedValue(exclusao([{ ...terceira, posicao: 2 }]));
+    const usuario = await abrirTrilha(trilha({ missoes: [primeira, segunda, terceira] }));
+
+    await usuario.click(controleDaMissao("2. Segunda missão"));
+    await usuario.click(
+      within(linhaDa("Segunda missão")).getByRole("button", { name: /excluir missão/i }),
+    );
+    await usuario.click(screen.getByRole("button", { name: /confirmar exclusão/i }));
+
+    await waitFor(() => expect(excluir).toHaveBeenCalledWith("m2", "token-do-mestre"));
+    await waitFor(() => expect(screen.queryByText("Segunda missão")).not.toBeInTheDocument());
+    expect(screen.getByText("2. Terceira missão")).toBeInTheDocument();
+  });
+
+  it("avisa que a trilha sai do ar ao excluir a sondagem ou a única coleta (RF-09-139)", async () => {
+    const usuario = await abrirTrilha(
+      trilha({
+        situacao: "publicada",
+        missoes: [
+          missao({ id: "m1", titulo: "Sondagem", posicao: 1, e_sondagem: true }),
+          missao({
+            id: "m2",
+            titulo: "Coleta",
+            posicao: 2,
+            desafios_de_coleta: [desafioDeColeta()],
+          }),
+          missao({ id: "m3", titulo: "Comum", posicao: 3 }),
+        ],
+      }),
+    );
+
+    await usuario.click(controleDaMissao("1. Sondagem"));
+    await usuario.click(
+      within(linhaDa("Sondagem")).getByRole("button", { name: /excluir missão/i }),
+    );
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      /sai do ar: fica faltando a missão de sondagem/i,
+    );
+    await usuario.click(screen.getByRole("button", { name: /manter missão/i }));
+
+    await usuario.click(controleDaMissao("2. Coleta"));
+    await usuario.click(
+      within(linhaDa("Coleta")).getByRole("button", { name: /excluir missão/i }),
+    );
+    expect(screen.getByRole("alert")).toHaveTextContent(/fica faltando o desafio de coleta/i);
+    await usuario.click(screen.getByRole("button", { name: /manter missão/i }));
+
+    await usuario.click(controleDaMissao("3. Comum"));
+    await usuario.click(
+      within(linhaDa("Comum")).getByRole("button", { name: /excluir missão/i }),
+    );
+    expect(screen.getByRole("alert")).not.toHaveTextContent(/sai do ar/i);
+  });
+
+  it("a trilha despublicada pela exclusão aparece com o motivo (RN-09-59)", async () => {
+    const motivo =
+      'A exclusão da missão "Sondagem" deixou a trilha sem a missão de sondagem. Corrija e publique de novo.';
+    vi.spyOn(trilhasApi, "excluirMissao").mockResolvedValue(
+      exclusao([], "despublicada", motivo),
+    );
+    const usuario = await abrirTrilha(
+      trilha({
+        situacao: "publicada",
+        missoes: [missao({ titulo: "Sondagem", e_sondagem: true })],
+      }),
+    );
+
+    await usuario.click(
+      within(linhaDa("Sondagem")).getByRole("button", { name: /excluir missão/i }),
+    );
+    await usuario.click(screen.getByRole("button", { name: /confirmar exclusão/i }));
+
+    expect(await screen.findByText(motivo)).toBeInTheDocument();
+  });
+
+  it("a recusa por partida aberta mantém a missão e diz o motivo (RN-09-47)", async () => {
+    vi.spyOn(trilhasApi, "excluirMissao").mockRejectedValue(
+      new ErroDaApi(422, {
+        codigo: "validacao",
+        mensagem:
+          "Corre uma partida de quiz aberta sobre uma atividade desta missão. Encerre a partida antes de excluí-la.",
+        campo: "missao_id",
+      }),
+    );
+    const usuario = await abrirTrilha(trilha({ missoes: [missao()] }));
+
+    await usuario.click(
+      within(linhaDa("Primeira missão")).getByRole("button", { name: /excluir missão/i }),
+    );
+    await usuario.click(screen.getByRole("button", { name: /confirmar exclusão/i }));
+
+    expect(
+      await screen.findByText(/encerre a partida antes de excluí-la/i),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Primeira missão")).toBeInTheDocument();
   });
 });
 
