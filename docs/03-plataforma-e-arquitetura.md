@@ -220,7 +220,8 @@ comunidade-game/
 │  └─ app-04-arena/             jogo em Phaser; novo jogo entra como irmão
 ├─ dispositivos/
 │  ├─ sensor-de-temperatura/    firmware do sensor construído na trilha
-│  └─ leds-vai-e-vem/           projeto didático para Arduino UNO e Mega
+│  ├─ leds-vai-e-vem/           projeto didático para Arduino UNO e Mega
+│  └─ termometro-dht22/         projeto didático para Arduino UNO e Mega
 ├─ comum/                       o que as oito compartilham — tokens, fontes e componentes
 │  ├─ avatar/                   catálogo e renderizador do avatar paramétrico
 │  └─ trilha/                   telas do percurso da trilha, usadas por mais de uma aplicação
