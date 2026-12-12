@@ -84,3 +84,32 @@ jobs:
       # default_envs traz os dois ambientes: compila para o UNO e para o Mega.
       - name: Compilar
         run: pio run
+
+  termometro-dht22:
+    name: Termômetro DHT22 — compilação (UNO e Mega)
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: dispositivos/termometro-dht22
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Cache do PlatformIO
+        uses: actions/cache@v4
+        with:
+          path: ~/.platformio
+          key: pio-avr-dht-${{ runner.os }}-${{ hashFiles('dispositivos/termometro-dht22/platformio.ini', 'dispositivos/termometro-dht22/requirements.txt') }}
+
+      # Versão exata no requirements.txt: subir o PlatformIO é ato revisado.
+      - name: Instalar PlatformIO
+        run: pip install -r requirements.txt
+
+      # default_envs traz os dois ambientes: compila para o UNO e para o Mega.
+      - name: Compilar
+        run: pio run
