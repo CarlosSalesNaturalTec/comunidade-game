@@ -219,7 +219,8 @@ comunidade-game/
 ├─ jogos/
 │  └─ app-04-arena/             jogo em Phaser; novo jogo entra como irmão
 ├─ dispositivos/
-│  └─ sensor-de-temperatura/    firmware do sensor construído na trilha
+│  ├─ sensor-de-temperatura/    firmware do sensor construído na trilha
+│  └─ leds-vai-e-vem/           projeto didático para Arduino UNO e Mega
 ├─ comum/                       o que as oito compartilham — tokens, fontes e componentes
 │  ├─ avatar/                   catálogo e renderizador do avatar paramétrico
 │  └─ trilha/                   telas do percurso da trilha, usadas por mais de uma aplicação
@@ -238,6 +239,8 @@ A pasta `dispositivos/` guarda o **firmware das placas construídas nas trilhas*
 **PlatformIO** por dispositivo, para **NodeMCU ESP8266** — a placa que a Batalha de Laser já
 usa (documento 07). Não é canal de acesso à plataforma: o dispositivo só grava medição, com a
 chave própria e a credencial dele (§§1, 1.1).
+Guarda também **projetos didáticos para Arduino UNO e Mega**, que o aluno altera como
+exercício e que não falam com a plataforma.
 
 Pasta de código nova nasce com a **verificação automática dela no CI**, na mesma esteira que
 já roda para a documentação; a regra de entrega está no `CONTRIBUTING.md`.
