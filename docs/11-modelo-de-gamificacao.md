@@ -189,10 +189,13 @@ Seis regras fecham o modelo:
   credita o ponto da atividade (§5), e se a entrega é **publicável**, que a leva ou não à
   vitrine. Na atividade em equipe, o cumpriu vale para **cada integrante presente**, como o
   resultado (§4): a comprovação aprovada entra no acervo de cada um e abre o kit de cada um.
-  Enquanto não julga, a missão aguarda, nunca reprovada; não passando, nada se credita, o
-  Guerreiro(a) refaz sem punição e o motivo lhe chega em linguagem simples. Quando o prático
-  apresenta um **kit recebido** como recompensa de missão, o Mestre autor declara qual: a
-  comprovação aprovada é o primeiro registro daquele kit, e abre a customização dele (§5).
+  O **prático em equipe é sempre presencial**, e a comprovação entregue pelo aparelho da
+  equipe vale pela **equipe da aula** — o Mestre a julga uma vez; on-line, o prático é
+  individual. Enquanto não julga, a missão aguarda, nunca reprovada; não passando, nada se
+  credita, o Guerreiro(a) refaz sem punição e o motivo lhe chega em linguagem simples. Quando
+  o prático apresenta um **kit recebido** como recompensa de missão, o Mestre autor declara
+  qual: a comprovação aprovada é o primeiro registro daquele kit, e abre a customização dele
+  (§5).
 - **Toda tentativa fica registrada**, com o que o Guerreiro(a) respondeu em cada pergunta e
   se acertou — na sondagem como nos desbloqueios. É desse registro que sai a medida do que a
   trilha ensinou, ao fim do ciclo (documento 10).
@@ -281,7 +284,9 @@ Regras transversais:
 - **A produção do Resultado é o comprovante**, obrigatório, numa das seis formas — texto,
   imagem, áudio, vídeo, arquivo ou link. Na atividade marcada como desafio prático, o
   lançamento é o julgamento (§2.2): o Mestre julga a entrega que aguarda ou, sem ela, declara
-  em nome do Guerreiro(a). As demais atividades da missão se lançam sem julgamento.
+  em nome do Guerreiro(a). Julgado fora da tela da aula, o resultado fica na aula em andamento
+  da comunidade ou, fora do encontro, na imediatamente anterior. As demais atividades da
+  missão se lançam sem julgamento.
 
 ## 5. Motor de pontuação
 

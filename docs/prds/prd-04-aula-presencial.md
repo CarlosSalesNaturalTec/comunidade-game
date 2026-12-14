@@ -8,7 +8,7 @@
 | Aplicação        | App 01 — Aula presencial (onboarding, trilhas e equipes)          |
 | Onda             | 2                                                                 |
 | Situação         | aprovado                                                          |
-| Versão e data    | v5 — 2026-08-17                                                   |
+| Versão e data    | v6 — 2026-12-14                                                   |
 | Depende de       | PRD-01, PRD-02; o caminho das equipes depende também do PRD-09    |
 | Documentos-fonte | 02 §§1, 5, 9, 03 §§1.1, 3, 4, 12, 05 §§4, 5, 06 §3, 11 §§4, 5, 15 |
 
@@ -314,8 +314,8 @@ dentro da mesma sessão de trabalho do aparelho.
 4. Quem acabou de se inscrever cai na **missão de sondagem**, que é a próxima do percurso, e pode
    **respondê-la ali**: respondida, a trilha abre, independentemente de quantas acertou.
 5. Na missão liberada, ela pode **submeter o desafio de desbloqueio**: no quiz, o núcleo afere e
-   diz quantas acertou; no prático, ela declara que cumpriu e a missão **aguarda o Mestre autor**,
-   nunca reprovada.
+   diz quantas acertou; no prático individual, ela declara que cumpriu e a missão **aguarda o
+   Mestre autor**, nunca reprovada. O prático em equipe se entrega no caminho das equipes.
 6. Junto do percurso aparecem as **atividades da aula** das equipes de que ela é integrante no
    encontro. Quem não integra equipe lê isso, com enunciado distinto do de encontro sem
    programação declarada.
@@ -431,6 +431,7 @@ dentro da mesma sessão de trabalho do aparelho.
 | `RF-04-73` | Guerreiro(a) responde à missão de sondagem, que abre a trilha, e submete o desafio de desbloqueio da missão no aparelho do encontro                                                                                                 | essencial  |
 | `RF-04-74` | Guerreiro(a) escolhe o poder no catálogo do ciclo e inscreve-se na trilha pelo aparelho do encontro, sem teto de quantas e sem desinscrição                                                                                         | essencial  |
 | `RF-04-76` | Guerreiro(a) entrega a comprovação do desafio prático pelo aparelho do encontro, com o critério de aceite e o aviso da mídia guardada, sem divergir da App 05                                                                       | essencial  |
+| `RF-04-85` | No caminho das equipes, a comprovação do prático em equipe é entregue uma vez pelo aparelho da equipe e vale pela equipe da aula; o cumpriu vale para cada integrante presente (`RF-09-156`)                                        | essencial  |
 | `RF-04-77` | Com o áudio ligado, a sondagem no aparelho do encontro é respondida por voz como na App 05 (`RF-05-97`, `RF-05-98`), sem divergir dela                                                                                              | essencial  |
 | `RF-04-78` | A sondagem no aparelho do encontro tem o retorno por pergunta, a tela final e o refazer da App 05 (`RF-05-99` a `RF-05-101`), sem divergir dela                                                                                     | essencial  |
 | `RF-04-79` | A programação do encontro mostra, junto da missão, os materiais que o Mestre autor declarou para a aula (`RF-09-140`)                                                                                                               | essencial  |
@@ -500,6 +501,7 @@ dentro da mesma sessão de trabalho do aparelho.
 | `RN-04-40` | Formar ou entrar em equipe, jogar o Quiz ao Vivo, trocar pontos extras e ver as próprias trilhas e missões exigem presença registrada no encontro                                                                                             | 15         | 02 §5, 03 §3  |
 | `RN-04-41` | O PIN de quem abriu o aparelho é exigido também para encerrar a sessão de trabalho e para abrir a bancada de medição, conferido no aparelho, com um único contador de cinco erros para os três atos                                           | —          | 03 §§1.1, 3   |
 | `RN-04-42` | A pré-carga dos modelos carrega **apenas os modelos** e nunca abre a câmera do aparelho; falha dela nunca bloqueia caminho algum nem substitui o aviso de preparo da captura                                                                  | —          | 03 §§3.3, 3.4 |
+| `RN-04-43` | Prático em equipe só se entrega pela equipe da aula, no caminho das equipes; o individual, pelo percurso de cada um                                                                                                                           | —          | 11 §2.2       |
 
 ## 8. Modelo de dados
 
@@ -895,6 +897,13 @@ presencial — a App 09 não tem essa fila. Na mesma decisão, a validação da 
 recebido (`RF-09-113`) passa da App 09 para essa fila (`RF-04-84`): o Mestre escolhe ali, por
 item, conservação ou customização.
 
+### Decisões de 2026-12-14
+
+Decisão do fundador de 2026-12-14, em `/opsx:explore` (linha "O desafio prático é uma atividade
+da missão" do documento 09): o prático passa a ser uma atividade da missão e, em equipe, é
+sempre presencial; a comprovação entregue pelo aparelho da equipe vale pela equipe da aula, e o
+cumpriu, para cada integrante presente (`RF-04-85`, `RN-04-43`).
+
 ## 14. Pendências que permanecem
 
 - **Roteiro final da conversa**: este PRD fixa os dados obrigatórios, a ordem livre e as
@@ -929,6 +938,7 @@ janela da aula agendada; e a **forma do aviso** da exclusão do _template_, que 
 | `RF-04-04` e `RF-04-05` | 03 §3.2 (condição de funcionamento)                                |
 | `RF-04-75`              | 03 §§3.2, 3.4 (aparelho modesto, poucos segundos)                  |
 | `RF-04-76`              | 02 §4 (as seis formas de entrega), servindo o `RF-05-91`           |
+| `RF-04-85`, `RN-04-43`  | 11 §2.2 (o prático em equipe, entregue pela equipe da aula)        |
 | `RF-04-77`              | 03 §4 (a janela da sondagem), servindo o `RF-05-97` e o `RF-05-98` |
 | `RF-04-78`              | 11 §2.2, servindo o `RF-05-99`, o `RF-05-100` e o `RF-05-101`      |
 | `RF-04-79`              | 11 §2.2 (os materiais da missão), servindo o `RF-09-140`           |

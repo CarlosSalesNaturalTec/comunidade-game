@@ -516,6 +516,8 @@ outras duas frentes já entregues — tombamento (PRD-07) e ficha de vida —, s
 | `RN-09-67` | O segredo da credencial de dispositivo aparece uma única vez, no arquivo entregue; a aplicação não o guarda nem o mostra de novo                                                                                                       | —                      | 03 §1.1        |
 | `RN-09-68` | O prático vale a tabela da atividade, pela modalidade e pelo desfecho; o desbloqueio não credita nada à parte, e o julgado antes desta regra não muda                                                                                  | —                      | 11 §5          |
 | `RN-09-69` | Missão com o prático declarado à parte das atividades migra à mão: o Mestre autor marca a atividade e declara nela o prático                                                                                                           | —                      | 11 §2.2        |
+| `RN-09-70` | A marca de prático em atividade em equipe exige formato presencial; on-line, o prático é individual                                                                                                                                    | —                      | 11 §2.2        |
+| `RN-09-71` | Julgado fora da tela da aula, o resultado do prático fica na aula em andamento da comunidade ou, fora do encontro, na imediatamente anterior                                                                                           | —                      | 11 §4          |
 
 ## 8. Modelo de dados
 
@@ -870,7 +872,9 @@ da missão" do documento 09): o prático passa a ser uma atividade da missão, m
 autor, e lançar o resultado dela é o julgamento (`RF-09-26`, `RF-09-117`, `RF-09-133`,
 `RF-09-150`, `RF-09-155`, `RN-09-65`); vale a tabela da atividade e saem os 5 pontos do prático
 — saem `RF-09-135` e `RN-09-55` (`RN-09-68`); em equipe, o cumpriu vale para cada integrante
-presente, com acervo e kit (`RF-09-156`); e a missão antiga migra à mão (`RN-09-69`).
+presente, com acervo e kit (`RF-09-156`); a missão antiga migra à mão (`RN-09-69`); e o
+prático em equipe é sempre presencial (`RN-09-70`). Julgado fora da tela da aula, o resultado fica
+na aula em andamento ou na imediatamente anterior (`RN-09-71`).
 
 ## 14. Pendências que permanecem
 
@@ -947,7 +951,7 @@ a que alguma submissão já respondeu (documento 03 §11).
 | `RF-09-127`, `RF-09-128` e `RN-09-47` a `RN-09-49` | 03 §11 (a atividade da missão se corrige e se remove)                 |
 | `RF-09-129` a `RF-09-131`, `RN-09-50` e `RN-09-51` | 02 §4 e 11 §§2.2, 8.2 (o acervo: forma, critério e título do prático) |
 | `RF-09-132` a `RF-09-134`, `RN-09-52` a `RN-09-54` | 02 §4 e 11 §§2.2, 5 (os dois vereditos e o motivo do prático)         |
-| `RF-09-155`, `RF-09-156`, `RN-09-68`, `RN-09-69`   | 11 §§2.2, 4, 5 (o prático é uma atividade da missão)                  |
+| `RF-09-155`, `RF-09-156`, `RN-09-68` a `RN-09-71`  | 11 §§2.2, 4, 5 (o prático é uma atividade da missão)                  |
 | `RF-09-146`, `RN-09-63`                            | 02 §8.1 e 04 §1 (aprovação do prático como entrega)                   |
 | `RF-09-136` a `RF-09-139`, `RN-09-56` a `RN-09-60` | 03 §11 (a missão se corrige, se move e se exclui)                     |
 | `RF-09-140` e `RN-09-61`                           | 11 §2.2 (os materiais da missão)                                      |
