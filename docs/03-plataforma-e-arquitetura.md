@@ -1065,9 +1065,9 @@ ensina: o que o Mestre cria e o que ele conduz nas suas atividades.
   pergunta** isoladamente — na sondagem como no desbloqueio —, sem regravar o quiz inteiro, e
   anexa a imagem dela assim que ela existe. Gravar uma pergunta exige que ela esteja
   **completa**: enunciado, quatro alternativas e a correta. A declaração do desafio inteiro
-  **continua** ao lado, e é ela que fixa o tipo, o enunciado do prático e a ordem das
-  perguntas. Remover a última pergunta de um quiz é recusado, porque quiz sem pergunta já é
-  recusado na declaração.
+  **continua** ao lado, e é ela que fixa o tipo e a ordem das perguntas; o prático é uma das
+  atividades da missão, marcada como tal. Remover a última pergunta de um quiz é recusado,
+  porque quiz sem pergunta já é recusado na declaração.
 - **Os bytes do arquivo enviado são servidos pelo núcleo** — a imagem da pergunta e também o
   conteúdo da missão —, ao Mestre autor da trilha e ao Guerreiro(a) inscrito nela, e a mais
   ninguém. O que a arquitetura mantém fora do núcleo é o **envio**, que vai direto ao
