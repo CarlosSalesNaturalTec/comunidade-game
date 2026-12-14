@@ -1,4 +1,5 @@
 import { chamarNucleo } from "comum/api";
+import type { FormaDeComprovacao } from "comum/trilha/api";
 
 export interface AtividadeDoEncontro {
   id: string;
@@ -49,6 +50,15 @@ export interface ItemDaProgramacao {
   conteudos: ConteudoDaMissao[];
   bibliografia: BibliografiaDaMissao[];
   corrente: boolean;
+  // Presente quando esta atividade é o desafio prático em equipe da missão:
+  // a forma e o critério sob os quais a equipe entrega (`RF-04-85`).
+  pratico_da_equipe?: PraticoDaEquipe | null;
+}
+
+export interface PraticoDaEquipe {
+  forma_de_comprovacao: FormaDeComprovacao | null;
+  criterio_de_aceite: string | null;
+  titulo_curto: string | null;
 }
 
 // A programação do encontro da aula da equipe — missão, conteúdo e

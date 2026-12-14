@@ -1198,19 +1198,26 @@ def test_minhas_trilhas_nao_devolvem_pergunta_substituida(
 
 
 def test_minhas_trilhas_devolvem_o_enunciado_do_desafio_pratico(
-    cliente, criar_chave, criar_persona, criar_sessao_de_teste, criar_trilha, criar_missao
+    cliente,
+    criar_chave,
+    criar_persona,
+    criar_sessao_de_teste,
+    criar_trilha,
+    criar_missao,
+    criar_atividade,
 ):
     chave, _ = criar_chave()
     mestre = criar_persona(Papel.mestre)
     trilha = criar_trilha(mestre)
     missao = criar_missao(trilha, mestre)
+    marcada = criar_atividade(missao, mestre, titulo="Monte o robô e mostre ao Mestre.")
     token, _ = criar_sessao_de_teste(mestre)
     cabecalhos = {"X-Chave-Aplicacao": chave, "Authorization": f"Bearer {token}"}
     resposta = cliente.post(
         f"/v1/missoes/{missao.id}/desbloqueio",
         json={
             "tipo": "pratico",
-            "enunciado": "Monte o robô e mostre ao Mestre.",
+            "atividade_do_pratico_id": str(marcada.id),
             "forma_de_comprovacao": "video",
             "criterio_de_aceite": "No vídeo aparece só o robô, nunca o rosto da criança.",
             "titulo_curto": "Robô de sucata",
@@ -1235,7 +1242,13 @@ def test_minhas_trilhas_devolvem_o_enunciado_do_desafio_pratico(
 
 
 def test_o_pratico_sem_os_tres_campos_e_recusado_pela_rota(
-    cliente, criar_chave, criar_persona, criar_sessao_de_teste, criar_trilha, criar_missao
+    cliente,
+    criar_chave,
+    criar_persona,
+    criar_sessao_de_teste,
+    criar_trilha,
+    criar_missao,
+    criar_atividade,
 ):
     """`RN-09-50`: a recusa é por campo e vem da regra, não do schema — é ela
     que a App 09 mostra ao Mestre no bloco do desafio."""
@@ -1243,12 +1256,13 @@ def test_o_pratico_sem_os_tres_campos_e_recusado_pela_rota(
     mestre = criar_persona(Papel.mestre)
     trilha = criar_trilha(mestre)
     missao = criar_missao(trilha, mestre)
+    marcada = criar_atividade(missao, mestre)
     token, _ = criar_sessao_de_teste(mestre)
     cabecalhos = {"X-Chave-Aplicacao": chave, "Authorization": f"Bearer {token}"}
 
     resposta = cliente.post(
         f"/v1/missoes/{missao.id}/desbloqueio",
-        json={"tipo": "pratico", "enunciado": "Monte o robô."},
+        json={"tipo": "pratico", "atividade_do_pratico_id": str(marcada.id)},
         headers=cabecalhos,
     )
 
@@ -1292,6 +1306,7 @@ def test_o_guerreiro_inscrito_le_a_forma_e_o_criterio_do_pratico(
     criar_sessao_de_teste,
     criar_trilha,
     criar_missao,
+    criar_atividade,
 ):
     """É da leitura do percurso que o Guerreiro(a) sabe o que entregar e sob
     que critério será julgado (`RF-09-129`, `RF-09-130`)."""
@@ -1299,6 +1314,7 @@ def test_o_guerreiro_inscrito_le_a_forma_e_o_criterio_do_pratico(
     mestre = criar_persona(Papel.mestre)
     trilha = criar_trilha(mestre, situacao=SituacaoDaTrilha.publicada)
     missao = criar_missao(trilha, mestre)
+    marcada = criar_atividade(missao, mestre, titulo="Monte o robô e mostre ao Mestre.")
     token_do_mestre, _ = criar_sessao_de_teste(mestre)
     cabecalhos_do_mestre = {
         "X-Chave-Aplicacao": chave,
@@ -1309,7 +1325,7 @@ def test_o_guerreiro_inscrito_le_a_forma_e_o_criterio_do_pratico(
             f"/v1/missoes/{missao.id}/desbloqueio",
             json={
                 "tipo": "pratico",
-                "enunciado": "Monte o robô e mostre ao Mestre.",
+                "atividade_do_pratico_id": str(marcada.id),
                 "forma_de_comprovacao": "imagem",
                 "criterio_de_aceite": "Na foto aparece só o robô, nunca o rosto da criança.",
                 "titulo_curto": "Robô de sucata",

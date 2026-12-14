@@ -6,8 +6,8 @@ import pytest
 from nucleo.equipes.regra import declarar_escolha_da_equipe, programacao_do_encontro
 from nucleo.erros import ErroDeValidacao, PermissaoNegada
 from nucleo.personas.modelo import Papel
-from nucleo.trilhas.modelo import SituacaoDaTrilha
-from nucleo.trilhas.regra import remover_atividade
+from nucleo.trilhas.modelo import ModalidadeDeAtividade, SituacaoDaTrilha
+from nucleo.trilhas.regra import declarar_desafio_de_desbloqueio, remover_atividade
 
 
 def _cabecalhos(chave, token):
@@ -337,3 +337,53 @@ def test_a_remocao_zera_a_escolha_ja_declarada(
     sessao.refresh(equipe)
 
     assert equipe.atividade_corrente_id is None
+
+
+def test_a_programacao_traz_o_pratico_da_equipe_na_atividade_marcada(
+    cliente,
+    sessao,
+    criar_chave,
+    criar_persona,
+    criar_comunidade,
+    criar_aula,
+    criar_equipe,
+    criar_sessao_de_teste,
+    criar_trilha,
+    criar_missao,
+    criar_atividade,
+):
+    """`RF-04-85`: a atividade em equipe marcada como prático traz a forma e o
+    critério, para a equipe entregar pelo aparelho dela; a outra não traz."""
+    chave, _ = criar_chave()
+    admin = criar_persona(Papel.admin)
+    mestre = criar_persona(Papel.mestre)
+    comunidade = criar_comunidade()
+    guerreiro = criar_persona(Papel.guerreiro, comunidade=comunidade)
+    aula = criar_aula(admin, comunidade)
+    trilha = criar_trilha(mestre, situacao=SituacaoDaTrilha.publicada)
+    missao = criar_missao(trilha, mestre)
+    marcada = criar_atividade(missao, mestre, aula=aula, modalidade=ModalidadeDeAtividade.em_equipe)
+    criar_atividade(missao, mestre, aula=aula, titulo="Roda de conversa")
+    declarar_desafio_de_desbloqueio(
+        sessao,
+        operador=mestre,
+        missao=missao,
+        tipo="pratico",
+        atividade_do_pratico_id=marcada.id,
+        forma_de_comprovacao="texto",
+        criterio_de_aceite="Contem como montaram.",
+        titulo_curto="Robô da equipe",
+    )
+    sessao.commit()
+    equipe = criar_equipe(guerreiro, aula=aula)
+    token, _ = criar_sessao_de_teste(guerreiro)
+
+    corpo = cliente.get(f"/v1/equipes/{equipe.id}/missao", headers=_cabecalhos(chave, token)).json()
+
+    por_atividade = {item["atividade"]["id"]: item["pratico_da_equipe"] for item in corpo}
+    assert por_atividade.pop(str(marcada.id)) == {
+        "forma_de_comprovacao": "texto",
+        "criterio_de_aceite": "Contem como montaram.",
+        "titulo_curto": "Robô da equipe",
+    }
+    assert list(por_atividade.values()) == [None]

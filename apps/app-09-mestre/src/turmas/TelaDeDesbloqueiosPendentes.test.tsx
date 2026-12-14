@@ -197,7 +197,8 @@ describe("os dois vereditos e o motivo (RF-09-133, RF-09-134, RN-09-52, RN-09-53
 
     render(<TelaDeDesbloqueiosPendentes />);
 
-    expect(await screen.findByText(/credita 5\s*pontos/i)).toBeInTheDocument();
+    expect(await screen.findByText(/resultado da atividade do desafio/i)).toBeInTheDocument();
+    expect(screen.queryByText(/5\s*pontos/i)).not.toBeInTheDocument();
     expect(screen.getByText(/portfólio público/i)).toBeInTheDocument();
   });
 
@@ -218,11 +219,70 @@ describe("os dois vereditos e o motivo (RF-09-133, RF-09-134, RN-09-52, RN-09-53
       expect(julgarEspiado).toHaveBeenCalledWith(
         "missao-1",
         "guerreiro-1",
-        { cumpriu: true, publicavel: true, motivo: null },
+        { cumpriu: true, publicavel: true, motivo: null, desfecho: "realizada" },
         "token-do-mestre",
       ),
     );
     expect(screen.queryByText("Guerreira Ana")).not.toBeInTheDocument();
+  });
+
+  it("o cumpriu leva o desfecho escolhido; o não cumpriu não leva (RN-09-68)", async () => {
+    configurarSessao();
+    vi.spyOn(trilhasApi, "listarDesbloqueiosPendentes").mockResolvedValue([pendente()]);
+    const julgarEspiado = vi
+      .spyOn(trilhasApi, "julgarDesafioPratico")
+      .mockResolvedValue(JULGADO);
+
+    render(<TelaDeDesbloqueiosPendentes />);
+    const usuario = userEvent.setup();
+
+    await usuario.selectOptions(
+      await screen.findByLabelText(/desfecho da atividade/i),
+      "realizada_com_merito",
+    );
+    await usuario.click(screen.getByLabelText(/pode ir à vitrine/i));
+    await usuario.click(screen.getByRole("button", { name: /^julgar$/i }));
+
+    await waitFor(() =>
+      expect(julgarEspiado).toHaveBeenCalledWith(
+        "missao-1",
+        "guerreiro-1",
+        expect.objectContaining({ cumpriu: true, desfecho: "realizada_com_merito" }),
+        "token-do-mestre",
+      ),
+    );
+  });
+
+  it("a entrega da equipe aparece com os integrantes, num item só (RF-09-156)", async () => {
+    configurarSessao();
+    vi.spyOn(trilhasApi, "listarDesbloqueiosPendentes").mockResolvedValue([
+      pendente({
+        equipe_id: "equipe-1",
+        atividade_titulo: "Robô em grupo",
+        integrantes: [
+          { guerreiro_id: "guerreiro-1", guerreiro_nome: "Guerreira Ana" },
+          { guerreiro_id: "guerreiro-2", guerreiro_nome: "Guerreiro Beto" },
+        ],
+      }),
+    ]);
+
+    render(<TelaDeDesbloqueiosPendentes />);
+
+    expect(await screen.findByText("Guerreira Ana, Guerreiro Beto")).toBeInTheDocument();
+    expect(screen.getByText(/atividade: robô em grupo/i)).toBeInTheDocument();
+    expect(screen.getByText(/vale para cada integrante declarado/i)).toBeInTheDocument();
+  });
+
+  it("o prático legado não se julga até a marca (RN-09-69)", async () => {
+    configurarSessao();
+    vi.spyOn(trilhasApi, "listarDesbloqueiosPendentes").mockResolvedValue([
+      pendente({ legado: true }),
+    ]);
+
+    render(<TelaDeDesbloqueiosPendentes />);
+
+    expect(await screen.findByText(/anterior à regra nova/i)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^julgar$/i })).toBeDisabled();
   });
 
   it("a aprovação que entregou a recompensa avisa", async () => {

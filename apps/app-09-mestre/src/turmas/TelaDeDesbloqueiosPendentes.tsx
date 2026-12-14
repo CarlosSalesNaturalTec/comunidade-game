@@ -17,6 +17,16 @@ import {
   lerComprovacaoDoPratico,
   listarDesbloqueiosPendentes,
 } from "../trilhas/api";
+import type { DesfechoDoResultado } from "./api";
+
+// Na equipe, os nomes dos integrantes declarados; no individual, o nome dele.
+function quemDeclarou(pendente: DesbloqueioPendente): string {
+  const integrantes = pendente.integrantes ?? [];
+  if (pendente.equipe_id && integrantes.length > 0) {
+    return integrantes.map((item) => item.guerreiro_nome ?? "Guerreiro(a)").join(", ");
+  }
+  return pendente.guerreiro_nome ?? "Guerreiro(a)";
+}
 
 function formatarMomento(momento: string): string {
   return new Intl.DateTimeFormat("pt-BR", { dateStyle: "short", timeStyle: "short" }).format(
@@ -106,8 +116,21 @@ function ProducaoEntregue({
   );
 }
 
-// Os dois vereditos e o motivo de **uma** pendência, enviados num ato só
-// (`RF-09-133`, `RF-09-134`).
+type Veredito = {
+  cumpriu: boolean;
+  publicavel: boolean;
+  motivo: string | null;
+  desfecho: DesfechoDoResultado | null;
+};
+
+const ROTULO_DO_DESFECHO: Record<DesfechoDoResultado, string> = {
+  realizada: "Realizada",
+  realizada_com_merito: "Realizada com mérito",
+  merito_extra_por_auxilio: "Mérito extra por auxílio aos colegas",
+};
+
+// Os dois vereditos, o motivo e, no cumpriu, o desfecho da atividade marcada
+// de **uma** pendência, enviados num ato só (`RF-09-133`, `RN-09-68`).
 function Julgamento({
   pendente,
   julgando,
@@ -115,17 +138,15 @@ function Julgamento({
 }: {
   pendente: DesbloqueioPendente;
   julgando: boolean;
-  aoJulgar: (veredito: {
-    cumpriu: boolean;
-    publicavel: boolean;
-    motivo: string | null;
-  }) => void;
+  aoJulgar: (veredito: Veredito) => void;
 }) {
   const [cumpriu, definirCumpriu] = useState(true);
   const [publicavel, definirPublicavel] = useState(false);
   const [motivo, definirMotivo] = useState("");
+  const [desfecho, definirDesfecho] = useState<DesfechoDoResultado>("realizada");
   const idDoCumpriu = useId();
   const idDoPublicavel = useId();
+  const idDoDesfecho = useId();
 
   // `publicavel` só vale sobre entrega cumprida e com comprovação gravada: o
   // inválido se impede antes do toque, não se explica depois dele (`RN-09-52`).
@@ -145,9 +166,29 @@ function Julgamento({
             checked={cumpriu}
             onChange={(evento) => definirCumpriu(evento.target.checked)}
           />{" "}
-          Cumpriu o desafio — abre a missão seguinte e credita 5 pontos
+          Cumpriu o desafio — abre a missão seguinte e lança o resultado da atividade
         </label>
       </div>
+
+      {cumpriu && (
+        <div className="cg-campo">
+          <label htmlFor={idDoDesfecho}>Desfecho da atividade</label>
+          <select
+            id={idDoDesfecho}
+            value={desfecho}
+            onChange={(evento) => definirDesfecho(evento.target.value as DesfechoDoResultado)}
+          >
+            {Object.entries(ROTULO_DO_DESFECHO).map(([valor, rotulo]) => (
+              <option key={valor} value={valor}>
+                {rotulo}
+              </option>
+            ))}
+          </select>
+          <p className="cg-bancada__nota">
+            O ponto é o da tabela da atividade, pelo desfecho que você escolher.
+          </p>
+        </div>
+      )}
 
       <div className="cg-campo">
         <label htmlFor={idDoPublicavel}>
@@ -187,9 +228,10 @@ function Julgamento({
             cumpriu,
             publicavel: publicavel && podePublicar,
             motivo: motivo.trim() === "" ? null : motivo.trim(),
+            desfecho: cumpriu ? desfecho : null,
           })
         }
-        desabilitado={julgando || faltaMotivo}
+        desabilitado={julgando || faltaMotivo || Boolean(pendente.legado)}
       >
         Julgar
       </Botao>
@@ -199,10 +241,11 @@ function Julgamento({
 
 // A bancada dos desafios práticos declarados como cumpridos, ainda não
 // julgados, das próprias trilhas — com a **produção à vista** e os **dois
-// vereditos**: cumprir abre a missão seguinte e credita os 5 pontos, e
-// publicável leva a entrega à vitrine. Não passar nunca elimina ninguém
-// (`RF-09-26`, `RF-09-117`, `RF-09-132` a `RF-09-135`, `RF-05-13`,
-// `RF-05-14`).
+// vereditos**: cumprir abre a missão seguinte e lança o Resultado da
+// atividade marcada, e publicável leva a entrega à vitrine. A declaração da
+// equipe é julgada num ato. Não passar nunca elimina ninguém (`RF-09-26`,
+// `RF-09-117`, `RF-09-132`, `RF-09-133`, `RF-09-156`, `RN-09-68`,
+// `RF-05-13`, `RF-05-14`).
 export function TelaDeDesbloqueiosPendentes() {
   const { sessao, tratarRecusaDeSessao } = useSessao();
   const [pendentes, definirPendentes] = useState<DesbloqueioPendente[] | null>(null);
@@ -228,10 +271,7 @@ export function TelaDeDesbloqueiosPendentes() {
     carregar();
   }, [carregar]);
 
-  async function julgar(
-    pendente: DesbloqueioPendente,
-    veredito: { cumpriu: boolean; publicavel: boolean; motivo: string | null },
-  ) {
+  async function julgar(pendente: DesbloqueioPendente, veredito: Veredito) {
     if (!sessao) return;
     definirJulgando(pendente.id);
     definirErro(null);
@@ -272,9 +312,10 @@ export function TelaDeDesbloqueiosPendentes() {
     <Moldura>
       <Cabecalho titulo="Desafios práticos a julgar" />
       <p>
-        <strong>Cumpriu</strong> abre a missão seguinte para aquele Guerreiro(a) e credita 5
-        pontos. <strong>Pode ir à vitrine</strong> é o que leva a produção ao portfólio público
-        — e só isso. Não passar não o elimina: ele entrega de novo, sem limite.
+        <strong>Cumpriu</strong> abre a missão seguinte para aquele Guerreiro(a) e lança o
+        resultado da atividade do desafio, com o ponto dela. <strong>Pode ir à vitrine</strong>{" "}
+        é o que leva a produção ao portfólio público — e só isso. Não passar não o elimina: ele
+        entrega de novo, sem limite.
       </p>
 
       {erro && <Aviso tipo="erro">{erro}</Aviso>}
@@ -292,10 +333,21 @@ export function TelaDeDesbloqueiosPendentes() {
           {pendentes.map((pendente) => (
             <li key={pendente.id} className="lista-de-desbloqueios-pendentes__item">
               <p>
-                <strong>{pendente.guerreiro_nome ?? "Guerreiro(a)"}</strong> —{" "}
-                {pendente.missao_titulo}
+                <strong>{quemDeclarou(pendente)}</strong> — {pendente.missao_titulo}
               </p>
+              {pendente.atividade_titulo && <p>Atividade: {pendente.atividade_titulo}</p>}
               <p>Declarado em {formatarMomento(pendente.momento)}</p>
+              {pendente.equipe_id && (
+                <p className="cg-bancada__nota">
+                  Entrega da equipe: o julgamento vale para cada integrante declarado.
+                </p>
+              )}
+              {pendente.legado && (
+                <Aviso tipo="erro">
+                  Este desafio prático é anterior à regra nova. Marque a atividade dele na
+                  missão, em Minhas trilhas, para poder julgar.
+                </Aviso>
+              )}
 
               {pendente.criterio_de_aceite !== null && (
                 <p className="cg-bancada__criterio">

@@ -69,8 +69,8 @@ TRILHA (autoria de um Mestre, vinculada a um Poder)
 │           ├── CONTEÚDO — próprio do Mestre, de terceiros (curado) e
 │           │   bibliografia de apoio (título/capítulo do acervo)
 │           ├── ATIVIDADES — o que o Guerreiro(a) produz para aprender
-│           ├── DESAFIO DE DESBLOQUEIO — quiz ou desafio que abre a
-│           │   próxima missão e os níveis do poder
+│           ├── DESAFIO DE DESBLOQUEIO — quiz, ou uma das atividades
+│           │   marcada como prático; abre a próxima missão e os níveis
 │           └── RETOMADA — revisão espaçada, na cadência que o Mestre
 │               declarar (§2.2)
 │
@@ -87,20 +87,20 @@ TRILHA (autoria de um Mestre, vinculada a um Poder)
           é o encerramento de toda trilha
 ```
 
-| Componente                 | O que é                                                                                   |
-| -------------------------- | ----------------------------------------------------------------------------------------- |
-| **Etiqueta ODS**           | Objetivos da Agenda 2030 que a trilha toca; opcional no Ciclo 01, obrigatória do Ciclo 02 |
-| **Missão**                 | Menor unidade de progressão: conteúdo + atividades + desafio de desbloqueio               |
-| **Missão de sondagem**     | Primeira missão de toda trilha; quiz que mede o nível de partida no poder                 |
-| **Conteúdo**               | Material do Mestre, conteúdo de terceiros curado e bibliografia de apoio por missão       |
-| **Atividade**              | O que o Guerreiro(a) realiza, classificado pela taxonomia da §4                           |
-| **Desafio de desbloqueio** | Quiz ou desafio que abre a próxima missão e ativa níveis do poder                         |
-| **Retomada**               | Revisão espaçada de missão já cumprida, na cadência declarada pelo Mestre                 |
-| **Desafio de coleta**      | Série temporal de dados reais do território; requisito de **toda** trilha                 |
-| **Desafio extra**          | Proposto por Apoiador ou Mestre, aprovado por Admin; até 10 pontos extras isolados        |
-| **Encontro presencial**    | Marco recorrente; roteiro assíncrono com momentos coletivos âncora                        |
-| **Batalha**                | Disputa de ideias e realizações; marco opcional, previsto pela trilha                     |
-| **Culminância**            | Apresentação pública da criação original; **encerramento de toda trilha**                 |
+| Componente                 | O que é                                                                                    |
+| -------------------------- | ------------------------------------------------------------------------------------------ |
+| **Etiqueta ODS**           | Objetivos da Agenda 2030 que a trilha toca; opcional no Ciclo 01, obrigatória do Ciclo 02  |
+| **Missão**                 | Menor unidade de progressão: conteúdo + atividades + desafio de desbloqueio                |
+| **Missão de sondagem**     | Primeira missão de toda trilha; quiz que mede o nível de partida no poder                  |
+| **Conteúdo**               | Material do Mestre, conteúdo de terceiros curado e bibliografia de apoio por missão        |
+| **Atividade**              | O que o Guerreiro(a) realiza, classificado pela taxonomia da §4                            |
+| **Desafio de desbloqueio** | Quiz, ou atividade marcada como prático, que abre a próxima missão e ativa níveis do poder |
+| **Retomada**               | Revisão espaçada de missão já cumprida, na cadência declarada pelo Mestre                  |
+| **Desafio de coleta**      | Série temporal de dados reais do território; requisito de **toda** trilha                  |
+| **Desafio extra**          | Proposto por Apoiador ou Mestre, aprovado por Admin; até 10 pontos extras isolados         |
+| **Encontro presencial**    | Marco recorrente; roteiro assíncrono com momentos coletivos âncora                         |
+| **Batalha**                | Disputa de ideias e realizações; marco opcional, previsto pela trilha                      |
+| **Culminância**            | Apresentação pública da criação original; **encerramento de toda trilha**                  |
 
 **Marco concede recompensa.** Desbloqueio de missão, conclusão de etapa, batalha e culminância
 são os momentos em que a recompensa é entregue — o Mestre autor declara qual marco concede o
@@ -154,7 +154,7 @@ Toda missão declara:
 | **Obrigatória ou opcional** | Declarado pelo Mestre. Só as obrigatórias contam no percurso do nível (§6)                           |
 | **Conteúdo**                | O que se ensina, com a bibliografia de apoio                                                         |
 | **Ao menos uma atividade**  | E toda atividade exige **produção** do Guerreiro(a): escrever, falar ou construir                    |
-| **Desafio de desbloqueio**  | Quiz ou desafio prático que abre a missão seguinte — fato do Guerreiro(a) na trilha                  |
+| **Desafio de desbloqueio**  | Quiz, ou uma das atividades marcada como prático, que abre a missão seguinte                         |
 | **Retomada**                | Cadência da revisão espaçada, quando o Mestre a declara                                              |
 | **Recompensa**              | Quando o Mestre declara que aquele desbloqueio libera algo concreto                                  |
 | **Etiqueta ODS**            | Opcional em qualquer ciclo; só quando a missão toca objetivo diferente do da trilha (§2.1)           |
@@ -178,20 +178,30 @@ Seis regras fecham o modelo:
 - **Poder técnico começa desplugado.** Em trilha de tecnologia, o modelo pede ao menos uma
   atividade desplugada: lógica e algoritmo com papel e corpo abrem a porta para quem ainda não
   pegou um aparelho.
-- **O desbloqueio é do Guerreiro(a) na trilha, nunca da equipe.** O quiz tem **quantas
-  perguntas o Mestre quiser**, cada uma com quatro alternativas e uma correta, e o núcleo
-  afere a submissão sozinho: **passa quem acerta ao menos 60%** delas. No desafio prático,
-  sem critério que o núcleo possa aferir, o Mestre autor declara **que forma de comprovação
-  aceita, sob que critério e com que título curto**; o Guerreiro(a) entrega a comprovação ao
-  declarar que cumpriu, e o **Mestre autor julga** em **dois vereditos**: se **cumpriu**, que
-  abre a missão seguinte e credita o ponto (§5), e se a entrega é **publicável**, que a leva
-  ou não à vitrine. Enquanto não julga, a missão aguarda, nunca reprovada; não passando, o
-  Guerreiro(a) refaz sem punição, e o motivo lhe chega em linguagem simples. Quando o prático
-  apresenta um **kit recebido** como recompensa de missão, o Mestre autor declara qual: a
-  comprovação aprovada é o primeiro registro daquele kit, e abre a customização dele (§5).
+- **O desbloqueio é do Guerreiro(a) na trilha.** O quiz é de cada um, nunca da equipe: tem
+  **quantas perguntas o Mestre quiser**, cada uma com quatro alternativas e uma correta, e o
+  núcleo afere a submissão sozinho — **passa quem acerta ao menos 60%** delas.
+- **O desafio prático é uma atividade da missão**, marcada como tal pelo Mestre autor — uma
+  por missão, que então não tem quiz. Sem critério que o núcleo possa aferir, ele declara
+  **que forma de comprovação aceita, sob que critério e com que título curto**; o
+  Guerreiro(a) entrega a comprovação ao declarar que cumpriu. **Lançar o resultado dessa
+  atividade é julgá-la**, em **dois vereditos**: se **cumpriu**, que abre a missão seguinte e
+  credita o ponto da atividade (§5), e se a entrega é **publicável**, que a leva ou não à
+  vitrine. Na atividade em equipe, o cumpriu vale para **cada integrante presente**, como o
+  resultado (§4): a comprovação aprovada entra no acervo de cada um e abre o kit de cada um.
+  O **prático em equipe é sempre presencial**, e a comprovação entregue pelo aparelho da
+  equipe vale pela **equipe da aula** — o Mestre a julga uma vez; on-line, o prático é
+  individual. Enquanto não julga, a missão aguarda, nunca reprovada; não passando, nada se
+  credita, o Guerreiro(a) refaz sem punição e o motivo lhe chega em linguagem simples. Quando
+  o prático apresenta um **kit recebido** como recompensa de missão, o Mestre autor declara
+  qual: a comprovação aprovada é o primeiro registro daquele kit, e abre a customização dele
+  (§5).
 - **Toda tentativa fica registrada**, com o que o Guerreiro(a) respondeu em cada pergunta e
   se acertou — na sondagem como nos desbloqueios. É desse registro que sai a medida do que a
   trilha ensinou, ao fim do ciclo (documento 10).
+
+A missão que já tinha o prático declarado à parte das atividades **migra à mão**: o Mestre
+autor marca a atividade e declara nela o prático.
 
 ### 2.3 O modelo aplicado — três exemplos
 
@@ -272,9 +282,11 @@ Regras transversais:
   auxílio aos colegas. O lançamento é **por Guerreiro(a) ou por equipe**; na equipe, o desfecho
   e a produção são dela e valem **igualmente a cada Guerreiro(a) integrante presente**.
 - **A produção do Resultado é o comprovante**, obrigatório, numa das seis formas — texto,
-  imagem, áudio, vídeo, arquivo ou link. Na missão com desafio prático ainda não cumprido, o
-  Mestre o julga no mesmo lançamento, declarando-o em nome do Guerreiro(a) quando ele não o
-  declarou.
+  imagem, áudio, vídeo, arquivo ou link. Na atividade marcada como desafio prático, o
+  lançamento é o julgamento (§2.2): o Mestre julga a entrega que aguarda ou, sem ela, declara
+  em nome do Guerreiro(a). Julgado fora da tela da aula, o resultado fica na aula em andamento
+  da comunidade ou, fora do encontro, na imediatamente anterior. As demais atividades da
+  missão se lançam sem julgamento.
 
 ## 5. Motor de pontuação
 
@@ -290,7 +302,6 @@ Tabela única das fontes de pontos da plataforma:
 | **Mérito extra por auxílio aos colegas**                    | +10 sobre o valor da atividade **e +10 extras**                                | Regular **e Extra**                                                                         | Mestre/gestão                              |
 | **Coleta de dados do território**                           | 5 por registro válido                                                          | **Recorrente** — pontua enquanto a série está ativa, sem teto; interrompeu, parou de render | Automático (registro do Guerreiro(a))      |
 | **Quiz ao Vivo**                                            | 1 por acerto da equipe, +1 à primeira a acertar; teto de 10 por partida        | Regular                                                                                     | Automático (partida)                       |
-| **Comprovação do desafio prático** de desbloqueio           | 5                                                                              | Regular                                                                                     | Mestre autor, ao julgar                    |
 | **Criação original** — culminância da trilha                | 50, integrais a cada integrante                                                | Regular                                                                                     | Mestre autor, ao validar                   |
 | **Batalha**                                                 | 10 por disputar, +10 à equipe vencedora, +5 ao melhor desempenho na telemetria | Regular                                                                                     | Automático (ponte Nexus → API) ou gestão   |
 | Badge de conduta (ex.: Guardião do Acervo)                  | 20 + **20 extras** + badge, uma vez por ciclo                                  | Regular **e Extra**                                                                         | Mestre/gestão                              |
@@ -389,10 +400,12 @@ aula, ao escolher o kit que o representa; **no mesmo encontro o item pontua pela
 pela customização, nunca pelas duas** — o teto do encontro não muda. Registro não apresentado
 expira no fim do ciclo, e o Guerreiro(a) pode cancelá-lo antes.
 
-**Sondagem e retomada valem como qualquer atividade** do seu formato — não têm tabela própria.
-A retomada pontua **uma vez por agendamento**; refazer por conta própria não rende ponto novo.
-O resultado da sondagem não credita nem define nível: ela mede o ponto de partida, e a
-devolutiva automática da produção **nunca pontua sozinha** — quem lança o resultado é o Mestre.
+**Sondagem, retomada e desafio prático valem como qualquer atividade** do seu formato — não têm
+tabela própria. O desbloqueio não credita nada à parte: nem o quiz, nem o prático, cujo ponto é
+o da atividade que ele é. A retomada pontua **uma vez por agendamento**; refazer por conta
+própria não rende ponto novo. O resultado da sondagem não credita nem define nível: ela mede o
+ponto de partida, e a devolutiva automática da produção **nunca pontua sozinha** — quem lança o
+resultado é o Mestre.
 
 **O débito não desfaz percurso.** O saldo da trilha **nunca fica negativo**, nível e badge já
 conquistados **não regridem**, e a ocorrência de conduta **sai do ranking ao fim do ciclo**,

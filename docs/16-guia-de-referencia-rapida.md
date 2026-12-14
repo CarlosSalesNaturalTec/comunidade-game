@@ -99,7 +99,7 @@ dados.
 | 3   | Missão de sondagem      | trilha → nova missão, marcada como sondagem | **trava de publicação**                     |
 | 4   | Demais missões          | trilha → nova missão                        | ordem, dificuldade, obrigatória ou opcional |
 | 5   | Conteúdo e bibliografia | missão → conteúdo                           | opcional                                    |
-| 6   | Desafio de desbloqueio  | missão → desbloqueio                        | quiz ou prático; o prático o Mestre julga   |
+| 6   | Desafio de desbloqueio  | missão → desbloqueio                        | quiz, ou uma atividade marcada como prático |
 | 7   | Desafio de coleta       | missão → novo desafio de coleta             | **trava de publicação** — ver §8            |
 | 8   | Culminância             | trilha → culminância                        | **trava de publicação**                     |
 | 9   | Publicar                | trilha → publicar                           | as três travas conferidas de uma vez        |

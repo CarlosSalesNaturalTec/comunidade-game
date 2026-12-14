@@ -770,6 +770,29 @@ export function DesafioDeDesbloqueio({
     );
   }
 
+  // O prático em equipe se entrega pela equipe da aula, no aparelho dela: o
+  // percurso individual encaminha, sem oferecer envio (`RF-04-85`, `RN-04-43`).
+  if (!ehQuiz && desafio.em_equipe) {
+    return (
+      <section aria-label="Desafio de desbloqueio" className="cg-trilha__desafio">
+        <h3>Desafio de desbloqueio</h3>
+        {desafio.enunciado && <p>{desafio.enunciado}</p>}
+        {vereditoDoMestre !== null ? (
+          <VereditoDoMestre julgamento={vereditoDoMestre} />
+        ) : aguardandoMestre || entregue !== null ? (
+          <Aviso tipo="andamento">
+            A sua equipe entregou! Agora é só esperar o Mestre conferir.
+          </Aviso>
+        ) : (
+          <Aviso tipo="atencao">
+            Este desafio é feito em equipe, no encontro. A equipe entrega a comprovação pelo
+            aparelho dela, na atividade do desafio — vale para cada integrante presente.
+          </Aviso>
+        )}
+      </section>
+    );
+  }
+
   if (aguardandoMestre || entregue !== null) {
     // Sem entrega a reapresentar — prático antigo, que não guardou
     // comprovação — o aviso nu segue sendo a resposta certa.

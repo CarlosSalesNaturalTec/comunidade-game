@@ -121,6 +121,10 @@ function missao(sobrescreve: Partial<MissaoDaTrilha> = {}): MissaoDaTrilha {
   };
 }
 
+// A atividade da missão marcada como prático: o título é o enunciado que o
+// Guerreiro(a) lê (`RF-09-155`).
+const ATIVIDADE_DO_PRATICO = atividade({ titulo: "Monte o robô e mostre ao Mestre." });
+
 function trilha(sobrescreve: Partial<TrilhaDoMestre> = {}): TrilhaDoMestre {
   return {
     id: "trilha-1",
@@ -1001,6 +1005,7 @@ describe("desafio de desbloqueio da missão (RF-09-26, RF-09-117, RF-09-118, RN-
       trilha({
         missoes: [
           missao({
+            atividades: [ATIVIDADE_DO_PRATICO],
             tipo_do_desafio_de_desbloqueio: "quiz",
             perguntas_do_desbloqueio: [
               {
@@ -1023,6 +1028,8 @@ describe("desafio de desbloqueio da missão (RF-09-26, RF-09-117, RF-09-118, RN-
       missao({
         tipo_do_desafio_de_desbloqueio: "pratico",
         desafio_de_desbloqueio_enunciado: "Monte o robô e mostre ao Mestre.",
+        desafio_pratico_atividade_id: "atividade-1",
+        atividades: [ATIVIDADE_DO_PRATICO],
         perguntas_do_desbloqueio: [],
       }),
     );
@@ -1034,9 +1041,9 @@ describe("desafio de desbloqueio da missão (RF-09-26, RF-09-117, RF-09-118, RN-
     await usuario.click(await screen.findByText("Desafio de desbloqueio"));
 
     await usuario.click(await screen.findByRole("radio", { name: /desafio prático/i }));
-    await usuario.type(
-      screen.getByLabelText(/^enunciado$/i),
-      "Monte o robô e mostre ao Mestre.",
+    await usuario.selectOptions(
+      screen.getByLabelText(/atividade que é o desafio prático/i),
+      "atividade-1",
     );
     await usuario.click(screen.getByRole("button", { name: /declarar desafio/i }));
 
@@ -3102,11 +3109,13 @@ describe("o desafio declarado reabre na Área do Mestre (RF-09-26, RF-09-118)", 
     expect(screen.queryByText(/ainda sem desafio de desbloqueio/i)).not.toBeInTheDocument();
   });
 
-  it("o desafio prático reabre com o enunciado declarado", async () => {
+  it("o desafio prático reabre com a atividade marcada", async () => {
     await abrirBloco(
       missao({
         tipo_do_desafio_de_desbloqueio: "pratico",
         desafio_de_desbloqueio_enunciado: "Monte o robô e mostre ao Mestre.",
+        desafio_pratico_atividade_id: "atividade-1",
+        atividades: [ATIVIDADE_DO_PRATICO],
         perguntas_do_desbloqueio: [],
       }),
     );
@@ -4071,6 +4080,8 @@ function missaoComPratico(sobrescreve: Partial<MissaoDaTrilha> = {}): MissaoDaTr
   return missao({
     tipo_do_desafio_de_desbloqueio: "pratico",
     desafio_de_desbloqueio_enunciado: "Monte o robô e mostre ao Mestre.",
+    desafio_pratico_atividade_id: "atividade-1",
+    atividades: [ATIVIDADE_DO_PRATICO],
     perguntas_do_desbloqueio: [],
     desafio_pratico_forma_de_comprovacao: "video",
     desafio_pratico_criterio_de_aceite: CRITERIO_DE_ACEITE,
@@ -4134,12 +4145,12 @@ describe("declaração do prático (RF-09-129, RF-09-130, RF-09-131, RN-09-50, R
     const declararEspiado = vi
       .spyOn(trilhasApi, "declararDesafioDeDesbloqueio")
       .mockResolvedValue(missaoComPratico());
-    const usuario = await abrirDesafio(missao());
+    const usuario = await abrirDesafio(missao({ atividades: [ATIVIDADE_DO_PRATICO] }));
 
     await usuario.click(await screen.findByRole("radio", { name: /desafio prático/i }));
-    await usuario.type(
-      screen.getByLabelText(/^enunciado$/i),
-      "Monte o robô e mostre ao Mestre.",
+    await usuario.selectOptions(
+      screen.getByLabelText(/atividade que é o desafio prático/i),
+      "atividade-1",
     );
     await usuario.selectOptions(
       screen.getByLabelText(/forma de comprovação aceita/i),
@@ -4154,7 +4165,7 @@ describe("declaração do prático (RF-09-129, RF-09-130, RF-09-131, RN-09-50, R
       "missao-1",
       expect.objectContaining({
         tipo: "pratico",
-        enunciado: "Monte o robô e mostre ao Mestre.",
+        atividade_do_pratico_id: "atividade-1",
         forma_de_comprovacao: "video",
         criterio_de_aceite: CRITERIO_DE_ACEITE,
         titulo_curto: "Robô de sucata",
@@ -4258,16 +4269,67 @@ describe("declaração do prático (RF-09-129, RF-09-130, RF-09-131, RN-09-50, R
         campo: "criterio_de_aceite",
       }),
     );
-    const usuario = await abrirDesafio(missao());
+    const usuario = await abrirDesafio(missao({ atividades: [ATIVIDADE_DO_PRATICO] }));
 
     await usuario.click(await screen.findByRole("radio", { name: /desafio prático/i }));
-    await usuario.type(screen.getByLabelText(/^enunciado$/i), "Monte o robô.");
+    await usuario.selectOptions(
+      screen.getByLabelText(/atividade que é o desafio prático/i),
+      "atividade-1",
+    );
     await usuario.type(screen.getByLabelText(/título curto/i), "Robô de sucata");
     await usuario.click(screen.getByRole("button", { name: /declarar desafio/i }));
 
     expect(await screen.findByText(/exige o critério de aceite/i)).toBeInTheDocument();
-    expect(screen.getByLabelText(/^enunciado$/i)).toHaveValue("Monte o robô.");
+    expect(screen.getByLabelText(/atividade que é o desafio prático/i)).toHaveValue(
+      "atividade-1",
+    );
     expect(screen.getByLabelText(/título curto/i)).toHaveValue("Robô de sucata");
+  });
+
+  it("o prático marca uma atividade da missão, sem a em equipe on-line (RF-09-155, RN-09-70)", async () => {
+    const usuario = await abrirDesafio(
+      missao({
+        atividades: [
+          ATIVIDADE_DO_PRATICO,
+          atividade({
+            id: "atividade-2",
+            titulo: "Robô em grupo pela internet",
+            modalidade: "em_equipe",
+            formato: "on_line_assincrona",
+          }),
+        ],
+      }),
+    );
+
+    await usuario.click(await screen.findByRole("radio", { name: /desafio prático/i }));
+    const escolha = screen.getByLabelText(/atividade que é o desafio prático/i);
+    expect(
+      Array.from(escolha.querySelectorAll("option")).map((opcao) => opcao.textContent),
+    ).toEqual(["Escolha a atividade", "Monte o robô e mostre ao Mestre."]);
+    expect(screen.getByText(/o ponto é o da atividade/i)).toBeInTheDocument();
+  });
+
+  it("sem atividade escolhida o prático não é declarado", async () => {
+    const declararEspiado = vi.spyOn(trilhasApi, "declararDesafioDeDesbloqueio");
+    const usuario = await abrirDesafio(missao({ atividades: [ATIVIDADE_DO_PRATICO] }));
+
+    await usuario.click(await screen.findByRole("radio", { name: /desafio prático/i }));
+    await usuario.click(screen.getByRole("button", { name: /declarar desafio/i }));
+
+    expect(await screen.findByText(/escolha a atividade da missão/i)).toBeInTheDocument();
+    expect(declararEspiado).not.toHaveBeenCalled();
+  });
+
+  it("o prático legado, sem atividade marcada, é sinalizado (RN-09-69)", async () => {
+    await abrirDesafio(
+      missaoComPratico({
+        desafio_pratico_atividade_id: null,
+        atividades: [ATIVIDADE_DO_PRATICO],
+      }),
+    );
+
+    expect(await screen.findByText(/anterior à regra nova/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/atividade que é o desafio prático/i)).toHaveValue("");
   });
 
   it("a pré-visualização mostra a forma e o critério do prático (RF-09-25)", async () => {

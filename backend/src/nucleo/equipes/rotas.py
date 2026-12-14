@@ -12,11 +12,13 @@ from ..banco import obter_sessao
 from ..bibliografias.regra import consultar_bibliografia_da_missao
 from ..conteudos.regra import consultar_conteudos_da_missao
 from ..conteudos.rotas import ConteudoSaida, saida_do_conteudo
+from ..criacoes_originais.modelo import TipoDeProducaoDaCriacaoOriginal
 from ..erros import NaoEncontrado
 from ..paginacao import PaginaDeResultado, ParametrosDeListagem, contrato_de_listagem
 from ..permissoes import Operacao, exigir_permissao
 from ..personas.modelo import Persona
 from ..trilhas.modelo import Atividade, Missao, Trilha
+from ..trilhas.regra import pratico_em_equipe
 from ..trilhas.rotas import (
     AtividadeSaida,
     BibliografiaPublicaSaida,
@@ -275,6 +277,16 @@ def homologar_equipe_da_trilha_rota(
     )
 
 
+class PraticoDaEquipeSaida(BaseModel):
+    """A atividade é o desafio prático em equipe da missão: a equipe entrega a
+    comprovação pelo aparelho dela, na forma e sob o critério do Mestre
+    (`RF-04-85`, `RN-04-43`)."""
+
+    forma_de_comprovacao: TipoDeProducaoDaCriacaoOriginal | None
+    criterio_de_aceite: str | None
+    titulo_curto: str | None
+
+
 class ItemDaProgramacaoSaida(BaseModel):
     atividade: AtividadeSaida
     missao_id: uuid.UUID
@@ -285,6 +297,7 @@ class ItemDaProgramacaoSaida(BaseModel):
     conteudos: list[ConteudoSaida] = Field(default_factory=list)
     bibliografia: list[BibliografiaPublicaSaida] = Field(default_factory=list)
     corrente: bool
+    pratico_da_equipe: PraticoDaEquipeSaida | None = None
 
 
 def _saida_do_item_da_programacao(
@@ -315,6 +328,13 @@ def _saida_do_item_da_programacao(
             for bibliografia in consultar_bibliografia_da_missao(sessao_bd, missao.id)
         ],
         corrente=atividade.id == atividade_corrente_id,
+        pratico_da_equipe=PraticoDaEquipeSaida(
+            forma_de_comprovacao=missao.desafio_pratico_forma_de_comprovacao,
+            criterio_de_aceite=missao.desafio_pratico_criterio_de_aceite,
+            titulo_curto=missao.desafio_pratico_titulo_curto,
+        )
+        if missao.atividade_do_pratico_id == atividade.id and pratico_em_equipe(sessao_bd, missao)
+        else None,
     )
 
 

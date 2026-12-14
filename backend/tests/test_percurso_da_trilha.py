@@ -11,6 +11,7 @@ from nucleo.trilhas.regra import (
     perguntas_do_desbloqueio,
     submeter_desafio_de_desbloqueio,
 )
+from tests.conftest import atividade_para_o_pratico
 
 ALTERNATIVAS = ["Um", "Dois", "Três", "Quatro"]
 
@@ -204,7 +205,7 @@ def test_aguardando_o_mestre_enquanto_o_pratico_nao_e_julgado(
         operador=mestre,
         missao=missao,
         tipo="pratico",
-        enunciado="Mostre o que fez.",
+        atividade_do_pratico_id=atividade_para_o_pratico(sessao, missao, mestre).id,
         forma_de_comprovacao="imagem",
         criterio_de_aceite="Só a produção na foto, sem o rosto da criança.",
         titulo_curto="Mostra do que fez",

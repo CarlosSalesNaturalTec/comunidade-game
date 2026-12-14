@@ -424,6 +424,7 @@ describe("lançamento do resultado na tela da aula (RF-09-148 a RF-09-151)", () 
         "missao-1",
         "guerreiro-1",
         "token-do-mestre",
+        "atividade-1",
       ),
     );
     expect(screen.queryByRole("group", { name: /julgamento do desafio prático/i })).toBeNull();

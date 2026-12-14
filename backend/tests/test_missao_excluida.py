@@ -43,6 +43,7 @@ from nucleo.trilhas.regra import (
     submeter_desafio_de_desbloqueio,
 )
 from nucleo.trilhas.regra import criar_missao as criar_missao_pela_regra
+from tests.conftest import atividade_para_o_pratico, aula_na_comunidade_do_guerreiro
 
 
 def _cabecalhos(criar_chave, criar_sessao_de_teste, persona):
@@ -83,7 +84,7 @@ def _declarar_pratico(sessao, mestre, missao):
         operador=mestre,
         missao=missao,
         tipo="pratico",
-        enunciado="Monte o robô e mostre ao Mestre.",
+        atividade_do_pratico_id=atividade_para_o_pratico(sessao, missao, mestre).id,
         forma_de_comprovacao="texto",
         criterio_de_aceite="Conte em poucas linhas o que montou.",
         titulo_curto="Robô de sucata",
@@ -520,8 +521,14 @@ def test_o_pratico_pendente_segue_julgavel_e_credita(
 
     pendentes = listar_desbloqueios_praticos_pendentes(sessao, operador=mestre)
     assert [pendente.missao_id for pendente in pendentes] == [missao.id]
+    aula_na_comunidade_do_guerreiro(sessao, guerreiro, mestre)
     julgar_desafio_pratico(
-        sessao, operador=mestre, desbloqueio=pendentes[0], cumpriu=True, publicavel=True
+        sessao,
+        operador=mestre,
+        desbloqueio=pendentes[0],
+        cumpriu=True,
+        publicavel=True,
+        desfecho="realizada",
     )
     sessao.commit()
     assert (

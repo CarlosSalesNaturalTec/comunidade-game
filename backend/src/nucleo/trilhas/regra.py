@@ -16,12 +16,12 @@ from ..aulas.modelo import Aula
 from ..coletas.modelo import DesafioDeColeta
 from ..criacoes_originais.modelo import TipoDeProducaoDaCriacaoOriginal
 from ..culminancias.modelo import Culminancia
+from ..equipes.modelo import Equipe, IntegranteDaEquipe
 from ..erros import ArquivoAcimaDoTeto, ErroDeValidacao, NaoEncontrado, PermissaoNegada
 from ..personas.modelo import Papel, Persona
 from ..poderes.modelo import NaturezaDoPoder, Poder
 from ..pontuacao.regra import (
     avaliar_niveis,
-    creditar_pontuacao_do_desbloqueio_pratico,
     missoes_concluidas_pelo_guerreiro,
 )
 from ..recompensas_de_marco.modelo import RecompensaDeMarco
@@ -418,20 +418,23 @@ def duplicar_trilha(
             sessao.query(Atividade).filter_by(missao_id=missao_de_origem.id)
         ).all()
         for atividade_de_origem in atividades_da_origem:
-            sessao.add(
-                Atividade(
-                    missao_id=missao_copiada.id,
-                    titulo=atividade_de_origem.titulo,
-                    descricao=atividade_de_origem.descricao,
-                    modalidade=atividade_de_origem.modalidade,
-                    formato=atividade_de_origem.formato,
-                    natureza=atividade_de_origem.natureza,
-                    producao_esperada=atividade_de_origem.producao_esperada,
-                    aula_id=None,
-                    autor_id=operador.id,
-                    papel_do_autor=operador.papel.value,
-                )
+            atividade_copiada = Atividade(
+                missao_id=missao_copiada.id,
+                titulo=atividade_de_origem.titulo,
+                descricao=atividade_de_origem.descricao,
+                modalidade=atividade_de_origem.modalidade,
+                formato=atividade_de_origem.formato,
+                natureza=atividade_de_origem.natureza,
+                producao_esperada=atividade_de_origem.producao_esperada,
+                aula_id=None,
+                autor_id=operador.id,
+                papel_do_autor=operador.papel.value,
             )
+            sessao.add(atividade_copiada)
+            # A marca de prático acompanha a atividade copiada (`RF-09-155`).
+            if atividade_de_origem.id == missao_de_origem.atividade_do_pratico_id:
+                sessao.flush()
+                missao_copiada.atividade_do_pratico_id = atividade_copiada.id
 
     sessao.flush()
     return copia
@@ -964,6 +967,21 @@ def corrigir_atividade(
     if alvo.formato != FormatoDeAtividade.presencial:
         alvo.aula_id = None
 
+    # A atividade marcada como prático em equipe não vai ao on-line: o
+    # prático em equipe é sempre presencial (`RN-09-70`).
+    missao = sessao.get(Missao, alvo.missao_id)
+    if (
+        missao is not None
+        and missao.atividade_do_pratico_id == alvo.id
+        and pratico_em_equipe_on_line_proibido(alvo)
+    ):
+        raise ErroDeValidacao(
+            mensagem=(
+                "Esta atividade é o prático da missão, e o prático em equipe é sempre presencial."
+            ),
+            campo="formato",
+        )
+
     sessao.flush()
     return alvo
 
@@ -999,8 +1017,23 @@ def remover_atividade(
         campo="atividade_id",
     )
     _carimbar_atividades(sessao, [alvo])
+    # Removida a atividade marcada, a marca se desfaz e a missão fica sem
+    # desafio declarado (`RF-09-155`).
+    missao = sessao.get(Missao, alvo.missao_id)
+    if missao is not None and missao.atividade_do_pratico_id == alvo.id:
+        _desfazer_pratico(missao)
     sessao.flush()
     return alvo
+
+
+def _desfazer_pratico(missao: Missao) -> None:
+    missao.tipo_do_desafio_de_desbloqueio = None
+    missao.atividade_do_pratico_id = None
+    missao.desafio_de_desbloqueio_enunciado = None
+    missao.desafio_pratico_forma_de_comprovacao = None
+    missao.desafio_pratico_criterio_de_aceite = None
+    missao.desafio_pratico_titulo_curto = None
+    missao.desafio_pratico_kit_id = None
 
 
 def _recusar_partida_aberta(
@@ -1143,6 +1176,7 @@ def declarar_desafio_de_desbloqueio(
     criterio_de_aceite: str | None = None,
     titulo_curto: str | None = None,
     kit_apresentado_id: uuid.UUID | None = None,
+    atividade_do_pratico_id: uuid.UUID | None = None,
 ) -> Missao:
     """Só o Mestre autor da trilha declara — declarar de novo substitui o
     anterior, com as perguntas dele, como `declarar_cadencia_de_retomada` já
@@ -1158,6 +1192,11 @@ def declarar_desafio_de_desbloqueio(
     Desde 2026-11-12 o prático declara, opcional, o **kit que apresenta** — uma
     recompensa de marco da mesma trilha; declarar de novo o substitui, e o quiz
     nunca o tem (`RF-09-141`).
+
+    Desde 2026-12-14 o prático é a **marca numa atividade da missão**: o
+    enunciado passa a ser o título e a descrição dela, e por isso o prático
+    não recebe enunciado à parte (`RF-09-155`). Atividade em equipe só
+    recebe a marca no formato presencial (`RN-09-70`).
     """
     if missao is None or missao.removida_em is not None:
         raise NaoEncontrado(mensagem="Missão não encontrada.")
@@ -1183,9 +1222,21 @@ def declarar_desafio_de_desbloqueio(
                 mensagem="O quiz não declara o kit apresentado: o campo é só do prático.",
                 campo="kit_apresentado_id",
             )
+        if atividade_do_pratico_id is not None:
+            raise ErroDeValidacao(
+                mensagem="O quiz não marca atividade: a marca é só do prático.",
+                campo="atividade_do_pratico_id",
+            )
     else:
-        if not enunciado or not enunciado.strip():
-            raise ErroDeValidacao(mensagem="Desafio prático exige um enunciado.", campo="enunciado")
+        if enunciado is not None:
+            raise ErroDeValidacao(
+                mensagem=(
+                    "O prático não declara enunciado: ele é o título e a descrição da "
+                    "atividade marcada."
+                ),
+                campo="enunciado",
+            )
+        atividade_marcada = _conferir_atividade_do_pratico(sessao, missao, atividade_do_pratico_id)
         forma_valida = _conferir_forma_de_comprovacao(forma_de_comprovacao)
         criterio_valido = _conferir_criterio_de_aceite(criterio_de_aceite)
         titulo_valido = _conferir_titulo_curto(titulo_curto)
@@ -1213,6 +1264,7 @@ def declarar_desafio_de_desbloqueio(
         missao.desafio_pratico_criterio_de_aceite = None
         missao.desafio_pratico_titulo_curto = None
         missao.desafio_pratico_kit_id = None
+        missao.atividade_do_pratico_id = None
         for ordem, (pergunta, imagem) in enumerate(
             zip(perguntas_validas, imagens, strict=True), start=1
         ):
@@ -1232,7 +1284,8 @@ def declarar_desafio_de_desbloqueio(
                 )
             )
     else:
-        missao.desafio_de_desbloqueio_enunciado = enunciado
+        missao.desafio_de_desbloqueio_enunciado = None
+        missao.atividade_do_pratico_id = atividade_marcada.id
         missao.desafio_pratico_forma_de_comprovacao = forma_valida
         missao.desafio_pratico_criterio_de_aceite = criterio_valido
         missao.desafio_pratico_titulo_curto = titulo_valido
@@ -1240,6 +1293,75 @@ def declarar_desafio_de_desbloqueio(
 
     sessao.flush()
     return missao
+
+
+MODALIDADES_EM_EQUIPE = frozenset(
+    {ModalidadeDeAtividade.em_equipe, ModalidadeDeAtividade.em_equipe_com_familiar}
+)
+
+
+def pratico_em_equipe_on_line_proibido(atividade: Atividade) -> bool:
+    """O prático em equipe é sempre presencial (`RN-09-70`)."""
+    return (
+        atividade.modalidade in MODALIDADES_EM_EQUIPE
+        and atividade.formato != FormatoDeAtividade.presencial
+    )
+
+
+def _conferir_atividade_do_pratico(
+    sessao: Session, missao: Missao, atividade_do_pratico_id: uuid.UUID | None
+) -> Atividade:
+    """A marca recai numa atividade vigente **desta** missão (`RF-09-155`)."""
+    if atividade_do_pratico_id is None:
+        raise ErroDeValidacao(
+            mensagem="Desafio prático exige a atividade da missão marcada como prático.",
+            campo="atividade_do_pratico_id",
+        )
+    atividade = sessao.get(Atividade, atividade_do_pratico_id)
+    if atividade is None or atividade.missao_id != missao.id or atividade.removida_em is not None:
+        raise ErroDeValidacao(
+            mensagem="A atividade do prático precisa ser uma atividade vigente desta missão.",
+            campo="atividade_do_pratico_id",
+        )
+    if pratico_em_equipe_on_line_proibido(atividade):
+        raise ErroDeValidacao(
+            mensagem="O prático em equipe é sempre presencial: a atividade é on-line.",
+            campo="atividade_do_pratico_id",
+        )
+    return atividade
+
+
+def atividade_do_pratico(sessao: Session, missao: Missao) -> Atividade | None:
+    """A atividade marcada como prático, ou `None` no quiz e no legado."""
+    if missao.atividade_do_pratico_id is None:
+        return None
+    return sessao.get(Atividade, missao.atividade_do_pratico_id)
+
+
+def enunciado_do_pratico(sessao: Session, missao: Missao) -> str | None:
+    """O enunciado que o Guerreiro(a) lê: título e descrição da atividade
+    marcada (`RF-09-155`); no legado, o texto declarado à parte."""
+    atividade = atividade_do_pratico(sessao, missao)
+    if atividade is None:
+        return missao.desafio_de_desbloqueio_enunciado
+    if atividade.descricao and atividade.descricao.strip():
+        return f"{atividade.titulo} — {atividade.descricao}"
+    return atividade.titulo
+
+
+def pratico_em_equipe(sessao: Session, missao: Missao) -> bool:
+    """Prático cuja atividade marcada é em equipe: entrega da equipe da aula
+    (`RF-09-156`, `RN-04-43`)."""
+    atividade = atividade_do_pratico(sessao, missao)
+    return atividade is not None and atividade.modalidade in MODALIDADES_EM_EQUIPE
+
+
+def pratico_e_legado(missao: Missao) -> bool:
+    """Prático declarado antes da marca: migra à mão (`RN-09-69`)."""
+    return (
+        missao.tipo_do_desafio_de_desbloqueio == TipoDeDesafioDeDesbloqueio.pratico
+        and missao.atividade_do_pratico_id is None
+    )
 
 
 def _conferir_kit_apresentado(
@@ -1778,6 +1900,14 @@ def submeter_desafio_de_desbloqueio(
             mensagem="Esta missão não tem desafio de desbloqueio declarado.", campo="missao_id"
         )
     _conferir_inscricao(sessao, guerreiro_id=guerreiro.id, trilha_id=missao.trilha_id)
+    if missao.tipo_do_desafio_de_desbloqueio == TipoDeDesafioDeDesbloqueio.pratico:
+        _recusar_pratico_legado(missao)
+        if pratico_em_equipe(sessao, missao):
+            raise ErroDeValidacao(
+                mensagem="Este prático é em equipe: a entrega é da equipe da aula, no caminho "
+                "das equipes.",
+                campo="missao_id",
+            )
 
     existente = (
         sessao.query(DesbloqueioDaMissao)
@@ -1869,6 +1999,114 @@ def submeter_desafio_de_desbloqueio(
     sessao.add(desbloqueio)
     sessao.flush()
     return ResultadoDaSubmissaoDoDesbloqueio(aprovado=None, desbloqueio=desbloqueio)
+
+
+def _recusar_pratico_legado(missao: Missao) -> None:
+    """O prático declarado antes da marca migra à mão: até o Mestre autor
+    marcar a atividade, nem se declara nem se julga (`RN-09-69`)."""
+    if pratico_e_legado(missao):
+        raise ErroDeValidacao(
+            mensagem="O Mestre autor ainda precisa marcar a atividade deste desafio prático.",
+            campo="missao_id",
+        )
+
+
+def submeter_pratico_da_equipe(
+    sessao: Session,
+    *,
+    operador: Persona,
+    equipe: Equipe | None,
+    missao: Missao | None,
+    comprovacao: str | None = None,
+    entrega_presencial: bool = False,
+) -> list[DesbloqueioDaMissao]:
+    """A equipe da aula declara **uma vez** o prático em equipe, pelo
+    aparelho dela, e a declaração vale para **cada integrante Guerreiro(a)
+    com presença vigente** na aula: uma linha por integrante, com a mesma
+    comprovação, sem duplicar a mídia, que sobe uma vez e se propaga na
+    confirmação (`RF-04-85`, `RF-09-156`, `RN-04-43`). Integrante que já
+    cumpriu fica como está; o que aguardava ou foi recusado tem a entrega
+    substituída e o julgamento reaberto, como na declaração individual."""
+    from ..aulas.regra import presenca_vigente
+
+    if operador.papel != Papel.guerreiro:
+        raise PermissaoNegada(mensagem="Só o Guerreiro(a) entrega o prático pela equipe.")
+    if equipe is None:
+        raise NaoEncontrado(mensagem="Equipe não encontrada.")
+    if missao is None:
+        raise NaoEncontrado(mensagem="Missão não encontrada.")
+    conferir_missao_vigente(missao)
+    integrantes = sessao.query(IntegranteDaEquipe).filter_by(equipe_id=equipe.id).all()
+    if operador.id not in {integrante.persona_id for integrante in integrantes}:
+        raise PermissaoNegada(mensagem="Só integrante da equipe entrega o prático pela equipe.")
+    if equipe.aula_id is None:
+        raise ErroDeValidacao(
+            mensagem="O prático em equipe se entrega pela equipe da aula.", campo="equipe_id"
+        )
+    aula = sessao.get(Aula, equipe.aula_id)
+    if aula.fim_em <= agora():
+        raise ErroDeValidacao(mensagem="Esta aula já encerrou.", campo="equipe_id")
+    if missao.tipo_do_desafio_de_desbloqueio != TipoDeDesafioDeDesbloqueio.pratico:
+        raise ErroDeValidacao(mensagem="Esta missão não tem desafio prático.", campo="missao_id")
+    _recusar_pratico_legado(missao)
+    if not pratico_em_equipe(sessao, missao):
+        raise ErroDeValidacao(
+            mensagem="Este prático é individual: cada um entrega pelo próprio percurso.",
+            campo="missao_id",
+        )
+    texto, presencial = _conferir_comprovacao_do_pratico(
+        missao, comprovacao=comprovacao, entrega_presencial=entrega_presencial
+    )
+
+    declarados: list[DesbloqueioDaMissao] = []
+    for integrante in integrantes:
+        persona = sessao.get(Persona, integrante.persona_id)
+        if persona is None or persona.papel != Papel.guerreiro:
+            continue
+        if presenca_vigente(sessao, aula_id=aula.id, guerreiro_id=persona.id) is None:
+            continue
+        existente = (
+            sessao.query(DesbloqueioDaMissao)
+            .filter_by(guerreiro_id=persona.id, missao_id=missao.id)
+            .first()
+        )
+        if existente is not None and existente.cumpriu is True:
+            continue
+        if existente is None:
+            existente = DesbloqueioDaMissao(guerreiro_id=persona.id, missao_id=missao.id)
+            sessao.add(existente)
+        else:
+            _reabrir_julgamento(existente)
+        _substituir_comprovacao(existente, texto=texto, presencial=presencial)
+        existente.equipe_id = equipe.id
+        existente.aula_id = aula.id
+        declarados.append(existente)
+    if not declarados:
+        raise ErroDeValidacao(
+            mensagem="Nenhum integrante presente tem este prático a entregar.", campo="equipe_id"
+        )
+    sessao.flush()
+    return declarados
+
+
+def declaracoes_da_mesma_equipe(
+    sessao: Session, desbloqueio: DesbloqueioDaMissao
+) -> list[DesbloqueioDaMissao]:
+    """As linhas da mesma declaração em equipe, a própria inclusa; no
+    individual, só ela."""
+    if desbloqueio.equipe_id is None:
+        return [desbloqueio]
+    return (
+        sessao.query(DesbloqueioDaMissao)
+        .filter_by(
+            missao_id=desbloqueio.missao_id,
+            equipe_id=desbloqueio.equipe_id,
+            aula_id=desbloqueio.aula_id,
+        )
+        .filter(DesbloqueioDaMissao.julgado_em.is_(None))
+        .filter(DesbloqueioDaMissao.cumpriu.is_(None))
+        .all()
+    ) or [desbloqueio]
 
 
 def _aferir_quiz(
@@ -2104,9 +2342,13 @@ def confirmar_envio_da_comprovacao(
             f"tipo de comprovação é {formatar_mb(teto)}."
         )
 
-    desbloqueio.comprovacao_referencia = _referencia_da_comprovacao(desbloqueio)
-    desbloqueio.comprovacao_tamanho = envio.tamanho
-    desbloqueio.comprovacao_tipo_do_arquivo = envio.tipo_mime
+    referencia = _referencia_da_comprovacao(desbloqueio)
+    # Na declaração da equipe a mídia sobe uma vez e vale para todos os
+    # integrantes declarados, sem cópia de bytes (`RF-09-156`).
+    for linha in declaracoes_da_mesma_equipe(sessao, desbloqueio):
+        linha.comprovacao_referencia = referencia
+        linha.comprovacao_tamanho = envio.tamanho
+        linha.comprovacao_tipo_do_arquivo = envio.tipo_mime
     sessao.flush()
     return desbloqueio
 
@@ -2261,24 +2503,28 @@ def julgar_desafio_pratico(
     cumpriu: bool,
     publicavel: bool = False,
     motivo: str | None = None,
+    desfecho: str | None = None,
+    gravar_resultado: bool = True,
 ) -> DesbloqueioDaMissao:
     """Só o Mestre autor da trilha julga (`RF-09-117`), e o julgamento tem
     **dois vereditos** (`RF-09-133`): `cumpriu` abre a missão seguinte e
-    credita os 5 pontos regulares do documento 11 §5 (`RF-09-135`), e
     `publicavel` diz se aquela entrega vai à vitrine pública — nenhum deriva
     do outro, e cumprir sem ser publicável é julgamento válido.
 
+    O prático **é** a atividade marcada da missão: na bancada, o cumpriu
+    exige o `desfecho` e grava o `Resultado` dela, que credita a tabela da
+    atividade — não há crédito à parte (`RN-09-68`). A aula do Resultado é a
+    da declaração da equipe ou a de referência da comunidade, em andamento ou
+    a imediatamente anterior; sem aula, recusa (`RN-09-71`). No lançamento, o
+    Resultado é o do próprio lançamento (`gravar_resultado=False`). A
+    declaração da equipe da aula é julgada num ato, para cada integrante
+    declarado (`RF-09-156`). O prático legado, sem marca, não se julga
+    (`RN-09-69`).
+
     O **motivo** é exigido em todo veredito negativo (`RN-09-53`), e é por
     causa dele que a reprovação **não apaga** a linha: ela permanece com o
-    veredito e o motivo, para que o Guerreiro(a) leia por que não passou, e
-    entregar de novo reabre a mesma declaração (`RN-09-54`). Nada aqui é
-    reprovação persistida — é a devolutiva do Mestre, como a criação original
-    devolvida (`RN-05-20`).
-
-    Julgar de novo o que já foi julgado é recusado, o que também é a
-    idempotência do crédito: a linha legada, julgada antes desta regra
-    (`julgado_em` nulo), não se rejulga e não recebe crédito retroativo
-    (`RN-09-55`)."""
+    veredito e o motivo, e entregar de novo reabre a mesma declaração
+    (`RN-09-54`). Julgar de novo o que já foi julgado é recusado."""
     if desbloqueio is None:
         raise NaoEncontrado(mensagem="Declaração de desafio prático não encontrada.")
     missao = sessao.get(Missao, desbloqueio.missao_id)
@@ -2286,6 +2532,7 @@ def julgar_desafio_pratico(
     conferir_posse_da_trilha(trilha, operador)
     if desbloqueio.cumpriu is not None:
         raise ErroDeValidacao(mensagem="Esta declaração já foi julgada.", campo="cumpriu")
+    _recusar_pratico_legado(missao)
 
     _conferir_vereditos_do_pratico(desbloqueio, cumpriu=cumpriu, publicavel=publicavel)
     motivo_limpo = (motivo or "").strip() or None
@@ -2297,23 +2544,78 @@ def julgar_desafio_pratico(
             "Guerreiro(a) lê.",
             campo="motivo",
         )
+    if cumpriu and gravar_resultado and not desfecho:
+        raise ErroDeValidacao(
+            mensagem="O julgamento que cumpriu exige o desfecho da atividade.", campo="desfecho"
+        )
 
-    desbloqueio.cumpriu = cumpriu
-    desbloqueio.publicavel = publicavel
-    desbloqueio.motivo_do_julgamento = motivo_limpo
-    desbloqueio.julgado_por_id = operador.id
-    desbloqueio.julgado_em = agora()
+    grupo = declaracoes_da_mesma_equipe(sessao, desbloqueio)
+    aula = None
+    if cumpriu and gravar_resultado:
+        aula = _aula_do_julgamento(sessao, desbloqueio)
+    for linha in grupo:
+        linha.cumpriu = cumpriu
+        linha.publicavel = publicavel
+        linha.motivo_do_julgamento = motivo_limpo
+        linha.julgado_por_id = operador.id
+        linha.julgado_em = agora()
     sessao.flush()
 
-    if cumpriu:
-        creditar_pontuacao_do_desbloqueio_pratico(
-            sessao,
-            guerreiro_id=desbloqueio.guerreiro_id,
-            trilha_id=trilha.id,
-            referencia_id=desbloqueio.id,
-            detalhe=missao.titulo,
-        )
+    if aula is not None:
+        from ..resultados.regra import gravar_resultado_do_pratico
+
+        atividade = sessao.get(Atividade, missao.atividade_do_pratico_id)
+        for linha in grupo:
+            gravar_resultado_do_pratico(
+                sessao,
+                operador=operador,
+                aula=aula,
+                guerreiro_id=linha.guerreiro_id,
+                atividade=atividade,
+                desfecho=desfecho,
+                comprovante=_comprovante_da_declaracao(missao, linha),
+            )
     return desbloqueio
+
+
+def _aula_do_julgamento(sessao: Session, desbloqueio: DesbloqueioDaMissao) -> Aula:
+    """A aula da declaração da equipe ou, no individual, a de referência da
+    comunidade do Guerreiro(a) — em andamento ou a imediatamente anterior
+    (`RN-09-71`)."""
+    if desbloqueio.aula_id is not None:
+        return sessao.get(Aula, desbloqueio.aula_id)
+    from ..aulas.regra import aula_de_referencia_da_comunidade
+
+    guerreiro = sessao.get(Persona, desbloqueio.guerreiro_id)
+    vinculo = guerreiro.vinculo_vigente if guerreiro is not None else None
+    aula = (
+        aula_de_referencia_da_comunidade(sessao, comunidade_id=vinculo.comunidade_virtual_id)
+        if vinculo is not None
+        else None
+    )
+    if aula is None:
+        raise ErroDeValidacao(
+            mensagem="A comunidade deste Guerreiro(a) ainda não teve aula: não há aula onde "
+            "lançar o resultado da atividade.",
+            campo="aula_id",
+        )
+    return aula
+
+
+def _comprovante_da_declaracao(
+    missao: Missao, desbloqueio: DesbloqueioDaMissao
+) -> "ComprovanteDoLancamento":
+    """A comprovação da declaração vira o comprovante do Resultado: a forma
+    aceita pela missão, o texto ou a mesma referência de mídia (design —
+    decisão 2). A entrega presencial vai sem mídia."""
+    concluido = desbloqueio.comprovacao_tipo_do_arquivo is not None
+    return ComprovanteDoLancamento(
+        tipo=missao.desafio_pratico_forma_de_comprovacao or TipoDeProducaoDaCriacaoOriginal.texto,
+        texto=desbloqueio.comprovacao,
+        referencia=desbloqueio.comprovacao_referencia if concluido else None,
+        tamanho=desbloqueio.comprovacao_tamanho,
+        tipo_do_arquivo=desbloqueio.comprovacao_tipo_do_arquivo,
+    )
 
 
 @dataclass
@@ -2344,13 +2646,19 @@ class SituacaoDoPratico:
 
 
 def situacao_do_pratico(
-    sessao: Session, *, missao: Missao | None, guerreiro_id: uuid.UUID
+    sessao: Session,
+    *,
+    missao: Missao | None,
+    guerreiro_id: uuid.UUID,
+    atividade_id: uuid.UUID | None = None,
 ) -> SituacaoDoPratico:
     """O julgamento é exigido quando a missão tem desafio **prático** que o
     Guerreiro(a) ainda **não cumpriu** — sem declaração, aguardando o Mestre ou
     julgada que não cumpriu (`RN-09-65`, decisão do fundador de 2026-11-27).
     Quiz, missão sem desafio e atividade avulsa (sem missão) não têm o que
-    julgar."""
+    julgar, nem a atividade que não é a **marcada** como prático, nem o
+    prático legado, sem marca (`RN-09-65`, `RN-09-69`). Sem `atividade_id`,
+    a leitura vale para a atividade marcada."""
     if missao is None:
         return SituacaoDoPratico(missao=None, desbloqueio=None, exige_julgamento=False)
     desbloqueio = (
@@ -2359,19 +2667,28 @@ def situacao_do_pratico(
         .first()
     )
     e_pratico = missao.tipo_do_desafio_de_desbloqueio == TipoDeDesafioDeDesbloqueio.pratico
-    exige = e_pratico and (desbloqueio is None or desbloqueio.cumpriu is not True)
+    marcada = missao.atividade_do_pratico_id
+    e_a_marcada = marcada is not None and (atividade_id is None or atividade_id == marcada)
+    exige = e_pratico and e_a_marcada and (desbloqueio is None or desbloqueio.cumpriu is not True)
     return SituacaoDoPratico(missao=missao, desbloqueio=desbloqueio, exige_julgamento=exige)
 
 
 def ler_situacao_do_pratico(
-    sessao: Session, *, missao: Missao | None, guerreiro_id: uuid.UUID, operador: Persona
+    sessao: Session,
+    *,
+    missao: Missao | None,
+    guerreiro_id: uuid.UUID,
+    operador: Persona,
+    atividade_id: uuid.UUID | None = None,
 ) -> SituacaoDoPratico:
     """Só o Mestre autor da trilha, ou o Admin, leem a situação do prático de
     um Guerreiro(a): é a mesma posse do julgamento (`RF-09-150`, `RF-09-117`)."""
     if missao is None:
         raise NaoEncontrado(mensagem="Missão não encontrada.")
     conferir_posse_da_trilha(sessao.get(Trilha, missao.trilha_id), operador)
-    return situacao_do_pratico(sessao, missao=missao, guerreiro_id=guerreiro_id)
+    return situacao_do_pratico(
+        sessao, missao=missao, guerreiro_id=guerreiro_id, atividade_id=atividade_id
+    )
 
 
 @dataclass
@@ -2449,6 +2766,7 @@ def julgar_pratico_no_lancamento(
     guerreiro_id: uuid.UUID,
     comprovante: ComprovanteDoLancamento,
     julgamento: tuple[bool, bool, str | None] | None,
+    atividade_id: uuid.UUID | None = None,
 ) -> DesbloqueioDaMissao | None:
     """O julgamento do prático que vem no lançamento da atividade (`RF-09-150`):
     exigido quando a missão tem prático não cumprido, recusado quando não há o
@@ -2456,9 +2774,13 @@ def julgar_pratico_no_lancamento(
     julga a dela, com a comprovação que ela entregou; sem declaração, ou com a
     recusada, ele declara em nome do Guerreiro(a) e julga no mesmo ato
     (`RN-09-66`). O julgamento é o de `julgar_desafio_pratico` — dois
-    vereditos, motivo e os 5 pontos — e roda na transação do Resultado, então
-    a recusa de um desfaz o outro. Devolve a declaração julgada, ou `None`."""
-    situacao = situacao_do_pratico(sessao, missao=missao, guerreiro_id=guerreiro_id)
+    vereditos e motivo — e roda na transação do Resultado, então a recusa de
+    um desfaz o outro; o ponto é o do próprio Resultado, sem crédito à parte
+    (`RN-09-68`). Só a atividade **marcada** como prático traz o julgamento.
+    Devolve a declaração julgada, ou `None`."""
+    situacao = situacao_do_pratico(
+        sessao, missao=missao, guerreiro_id=guerreiro_id, atividade_id=atividade_id
+    )
     if not situacao.exige_julgamento:
         if julgamento is not None:
             raise ErroDeValidacao(
@@ -2490,6 +2812,7 @@ def julgar_pratico_no_lancamento(
         cumpriu=cumpriu,
         publicavel=publicavel,
         motivo=motivo,
+        gravar_resultado=False,
     )
 
 

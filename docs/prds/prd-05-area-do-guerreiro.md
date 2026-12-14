@@ -8,7 +8,7 @@
 | Aplicação        | App 05 — Área do Guerreiro(a)                                |
 | Onda             | 3                                                            |
 | Situação         | aprovado                                                     |
-| Versão e data    | v4 — 2026-08-26                                              |
+| Versão e data    | v5 — 2026-12-14                                              |
 | Depende de       | PRD-01, PRD-09                                               |
 | Documentos-fonte | 02 §§1–8, 03 §§1.1, 7, 12, 05 §§3, 5, 11 §§2, 4, 5, 6, 7, 15 |
 
@@ -143,7 +143,8 @@ avatar e nick.
    a bibliografia de apoio indicando **título, capítulo e se há exemplar no seu ponto de
    apoio**.
 2. Realiza as atividades daquela missão, individuais ou em equipe, presenciais ou on-line.
-3. Faz o **desafio de desbloqueio**: quiz ou desafio prático declarado pelo Mestre autor.
+3. Faz o **desafio de desbloqueio**: quiz, ou a atividade da missão que o Mestre autor marcou
+   como prático.
 4. Passando, a missão seguinte abre na hora e o percurso avança.
 5. Não passando, ele pode tentar de novo — a trilha é de dificuldade gradual e não elimina
    ninguém.
@@ -225,39 +226,40 @@ Mestre no encontro, e quem quer propor uma melhoria também.
 
 ### 6.2 Guia da trilha e progressão
 
-| ID          | Requisito                                                                                                                                                       | Prioridade |
-| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
-| `RF-05-08`  | Tela inicial é o menu dos caminhos, e o cartão da trilha nomeia a próxima missão; acionado, ele abre no que fazer e no que ela desbloqueia                      | essencial  |
-| `RF-05-09`  | Guerreiro(a) escolhe o poder entre os do catálogo do ciclo e se inscreve nas trilhas dele                                                                       | essencial  |
-| `RF-05-10`  | Missão bloqueada exibe o motivo do bloqueio e o que falta para abri-la                                                                                          | essencial  |
-| `RF-05-11`  | Guerreiro(a) percorre o conteúdo da missão: texto, imagens, vídeo, arquivos e bibliografia                                                                      | essencial  |
-| `RF-05-12`  | Bibliografia indica título, capítulo e se há exemplar disponível no seu ponto de apoio                                                                          | essencial  |
-| `RF-05-13`  | Guerreiro(a) realiza o desafio de desbloqueio e a missão seguinte abre na hora ao passar                                                                        | essencial  |
-| `RF-05-14`  | Desafio de desbloqueio não passado pode ser repetido, sem eliminar o Guerreiro(a)                                                                               | essencial  |
-| `RF-05-89`  | Quiz do desbloqueio é submetido com a resposta de todas as perguntas de uma vez, e a devolutiva diz quantas o Guerreiro(a) acertou                              | essencial  |
-| `RF-05-91`  | Guerreiro(a) entrega a comprovação do desafio prático na forma que o Mestre autor aceitou, no mesmo ato em que declara que cumpriu                              | essencial  |
-| `RF-05-92`  | Tela do prático exibe o critério de aceite junto do enunciado e avisa que a mídia fica guardada e pode ir à vitrine                                             | essencial  |
-| `RF-05-93`  | Guerreiro(a) reencontra a comprovação que entregou enquanto o Mestre não julga                                                                                  | essencial  |
-| `RF-05-94`  | A tela do prático apresenta o veredito do Mestre autor — se cumpriu e se vai à vitrine — e o motivo em linguagem simples, e reabre a entrega quando não cumpriu | essencial  |
-| `RF-05-15`  | Progresso exibe o nível na trilha e quantas missões faltam para o próximo nível                                                                                 | essencial  |
-| `RF-05-16`  | Aplicação exibe pontos, badges e recompensas conquistadas, por trilha ou poder                                                                                  | essencial  |
-| `RF-05-17`  | Guerreiro(a) inscrito em mais de uma trilha alterna entre elas preservando o contexto                                                                           | essencial  |
-| `RF-05-18`  | Resultado ainda não lançado pelo Mestre aparece como "aguardando lançamento"                                                                                    | essencial  |
-| `RF-05-72`  | Guerreiro(a) responde à missão de sondagem que abre a trilha, antes da primeira missão                                                                          | essencial  |
-| `RF-05-73`  | Resultado da sondagem não altera nível, e a tela diz que ela serve para o Mestre ajustar                                                                        | essencial  |
-| `RF-05-97`  | Com o áudio ligado, a sondagem abre o microfone por 5 s depois de falar a pergunta, mostra a barra do tempo e a transcrição, e envia sozinha ao fim             | essencial  |
-| `RF-05-98`  | A fala é ligada à alternativa aproximada; silêncio ou fala sem correspondência segue como transcrição literal, sem alternativa                                  | essencial  |
-| `RF-05-99`  | Cada resposta da sondagem mostra por 2 s o símbolo verde de acerto ou vermelho de erro, falado com a narração ligada, e avança sozinha                          | essencial  |
-| `RF-05-100` | Ao fim da sondagem, a tela mostra o total de acertos e de erros, com Refazer e Concluir                                                                         | essencial  |
-| `RF-05-101` | A sondagem já respondida se refaz quando o Guerreiro(a) quiser, sem limite, pelo rodapé da trilha                                                               | essencial  |
-| `RF-05-74`  | Guerreiro(a) entrega a produção da missão por texto, áudio ou foto do manuscrito                                                                                | essencial  |
-| `RF-05-75`  | Aplicação devolve retorno construtivo da produção, apontando o próximo passo                                                                                    | essencial  |
-| `RF-05-76`  | A foto é descartada na leitura e o áudio nem trafega — a fala é transcrita no aparelho; ficam a transcrição e a devolutiva                                      | essencial  |
-| `RF-05-77`  | Devolutiva automática não credita pontos; o resultado só existe quando o Mestre o lança                                                                         | essencial  |
-| `RF-05-78`  | Quem recusa foto ou áudio entrega ao Mestre no encontro, sem perder a missão                                                                                    | essencial  |
-| `RF-05-79`  | Missão com retomada agendada reaparece na cadência declarada pelo Mestre                                                                                        | essencial  |
-| `RF-05-80`  | Retomada pontua uma vez por agendamento; refazer por conta própria não rende ponto novo                                                                         | essencial  |
-| `RF-05-81`  | Missão opcional aparece marcada como tal e não conta no que falta para o próximo nível                                                                          | essencial  |
+| ID          | Requisito                                                                                                                                                        | Prioridade |
+| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| `RF-05-08`  | Tela inicial é o menu dos caminhos, e o cartão da trilha nomeia a próxima missão; acionado, ele abre no que fazer e no que ela desbloqueia                       | essencial  |
+| `RF-05-09`  | Guerreiro(a) escolhe o poder entre os do catálogo do ciclo e se inscreve nas trilhas dele                                                                        | essencial  |
+| `RF-05-10`  | Missão bloqueada exibe o motivo do bloqueio e o que falta para abri-la                                                                                           | essencial  |
+| `RF-05-11`  | Guerreiro(a) percorre o conteúdo da missão: texto, imagens, vídeo, arquivos e bibliografia                                                                       | essencial  |
+| `RF-05-12`  | Bibliografia indica título, capítulo e se há exemplar disponível no seu ponto de apoio                                                                           | essencial  |
+| `RF-05-13`  | Guerreiro(a) realiza o desafio de desbloqueio e a missão seguinte abre na hora ao passar                                                                         | essencial  |
+| `RF-05-14`  | Desafio de desbloqueio não passado pode ser repetido, sem eliminar o Guerreiro(a)                                                                                | essencial  |
+| `RF-05-89`  | Quiz do desbloqueio é submetido com a resposta de todas as perguntas de uma vez, e a devolutiva diz quantas o Guerreiro(a) acertou                               | essencial  |
+| `RF-05-91`  | Guerreiro(a) entrega a comprovação do desafio prático na forma que o Mestre autor aceitou, no mesmo ato em que declara que cumpriu                               | essencial  |
+| `RF-05-92`  | Tela do prático exibe o critério de aceite junto do enunciado e avisa que a mídia fica guardada e pode ir à vitrine                                              | essencial  |
+| `RF-05-93`  | Guerreiro(a) reencontra a comprovação que entregou enquanto o Mestre não julga                                                                                   | essencial  |
+| `RF-05-94`  | A tela do prático apresenta o veredito do Mestre autor — se cumpriu e se vai à vitrine — e o motivo em linguagem simples, e reabre a entrega quando não cumpriu  | essencial  |
+| `RF-05-105` | No prático em equipe, o cumpriu vale para cada integrante presente: a missão seguinte abre, a comprovação entra no acervo e o kit abre à customização de cada um | essencial  |
+| `RF-05-15`  | Progresso exibe o nível na trilha e quantas missões faltam para o próximo nível                                                                                  | essencial  |
+| `RF-05-16`  | Aplicação exibe pontos, badges e recompensas conquistadas, por trilha ou poder                                                                                   | essencial  |
+| `RF-05-17`  | Guerreiro(a) inscrito em mais de uma trilha alterna entre elas preservando o contexto                                                                            | essencial  |
+| `RF-05-18`  | Resultado ainda não lançado pelo Mestre aparece como "aguardando lançamento"                                                                                     | essencial  |
+| `RF-05-72`  | Guerreiro(a) responde à missão de sondagem que abre a trilha, antes da primeira missão                                                                           | essencial  |
+| `RF-05-73`  | Resultado da sondagem não altera nível, e a tela diz que ela serve para o Mestre ajustar                                                                         | essencial  |
+| `RF-05-97`  | Com o áudio ligado, a sondagem abre o microfone por 5 s depois de falar a pergunta, mostra a barra do tempo e a transcrição, e envia sozinha ao fim              | essencial  |
+| `RF-05-98`  | A fala é ligada à alternativa aproximada; silêncio ou fala sem correspondência segue como transcrição literal, sem alternativa                                   | essencial  |
+| `RF-05-99`  | Cada resposta da sondagem mostra por 2 s o símbolo verde de acerto ou vermelho de erro, falado com a narração ligada, e avança sozinha                           | essencial  |
+| `RF-05-100` | Ao fim da sondagem, a tela mostra o total de acertos e de erros, com Refazer e Concluir                                                                          | essencial  |
+| `RF-05-101` | A sondagem já respondida se refaz quando o Guerreiro(a) quiser, sem limite, pelo rodapé da trilha                                                                | essencial  |
+| `RF-05-74`  | Guerreiro(a) entrega a produção da missão por texto, áudio ou foto do manuscrito                                                                                 | essencial  |
+| `RF-05-75`  | Aplicação devolve retorno construtivo da produção, apontando o próximo passo                                                                                     | essencial  |
+| `RF-05-76`  | A foto é descartada na leitura e o áudio nem trafega — a fala é transcrita no aparelho; ficam a transcrição e a devolutiva                                       | essencial  |
+| `RF-05-77`  | Devolutiva automática não credita pontos; o resultado só existe quando o Mestre o lança                                                                          | essencial  |
+| `RF-05-78`  | Quem recusa foto ou áudio entrega ao Mestre no encontro, sem perder a missão                                                                                     | essencial  |
+| `RF-05-79`  | Missão com retomada agendada reaparece na cadência declarada pelo Mestre                                                                                         | essencial  |
+| `RF-05-80`  | Retomada pontua uma vez por agendamento; refazer por conta própria não rende ponto novo                                                                          | essencial  |
+| `RF-05-81`  | Missão opcional aparece marcada como tal e não conta no que falta para o próximo nível                                                                           | essencial  |
 
 ### 6.3 Desafios, atividades e equipes
 
@@ -653,34 +655,34 @@ soma a ele a partir do Ciclo 02, quando o canal desta aplicação abrir.
 
 ## 13. Decisões tomadas neste PRD
 
-| Decisão                                                                                         | Gravada em      | Linha do doc 09                                                                                                   |
-| ----------------------------------------------------------------------------------------------- | --------------- | ----------------------------------------------------------------------------------------------------------------- |
-| Nível é percurso da trilha, com gates dos níveis 1 a 5 e sem regressão                          | 11 §6           | Níveis 1 a 5 — critério de progressão                                                                             |
-| Resposta do Quiz ao Vivo enviada pelo App 01, com a partida conduzida na App 03                 | 05 §5           | Aplicação de cada tipo de aula                                                                                    |
-| Criação original vale 50 pontos e badge, integrais a cada integrante                            | 11 §5 e 02 §4   | Criação original — pontos e badge                                                                                 |
-| Valores de mérito, batalha, badge de conduta e pontuação negativa (−5)                          | 11 §5           | Demais valores do motor de pontuação                                                                              |
-| Travas de integridade dos pontos, incluindo o valor fora de faixa                               | 11 §5.1 e 02 §1 | Integridade dos pontos (antifraude)                                                                               |
-| Canal de sugestões: texto ou áudio de 60 s, adotada rende extras e badge                        | 03 §7           | Canal de sugestões do Guerreiro(a)                                                                                |
-| Reparação que zera a ocorrência de conduta                                                      | 13 §3           | Reparação de ocorrência de conduta                                                                                |
-| Apoio escolar por assistente de voz na App 05, com IA e corpus fechado                          | 03 §§4, 7       | Apoio às atividades escolares                                                                                     |
-| Corpus cadastrado só pelo Mestre; Admin audita por amostragem                                   | 03 §§5, 7, 11   | Corpus, cota e áudio dos assistentes                                                                              |
-| Sem teto de uso no Ciclo 01, absorvido pelo fundador em _pay-as-you-go_                         | 03 §7 e 10 §4.3 | Corpus, cota e áudio dos assistentes                                                                              |
-| Áudio descartado na transcrição, nas Apps 05 e 01                                               | 03 §§4, 7       | Corpus, cota e áudio dos assistentes                                                                              |
-| Prazos de guarda das transcrições e do _template_                                               | 03 §12.2        | Prazos de guarda dos dados                                                                                        |
-| Sessão encerrada por 10 minutos de inatividade                                                  | 03 §12.2        | Sessão em aparelho compartilhado                                                                                  |
-| Ponto extra tem acumulado e saldo disponível; só o saldo é trocável                             | 11 §5           | Troca de pontos extras por recompensa avulsa                                                                      |
-| Recompensa avulsa é trocada por pontos extras; a de marco segue não comprada                    | 02 §8           | Troca de pontos extras por recompensa avulsa                                                                      |
-| A troca é presencial, no encontro, e não acontece nesta aplicação                               | 02 §8.2         | Troca de pontos extras por recompensa avulsa                                                                      |
-| Registro de coleta bloqueado até reconectar, sem fila local                                     | 03 §7           | Registro de coleta com a rede fora                                                                                |
-| Ranking interno mostra a turma inteira, exceção declarada à divulgação                          | 03 §12          | Ranking interno da App 05                                                                                         |
-| Janelas de acesso no ponto de apoio para quem não tem aparelho                                  | 05 §2           | Acesso de quem não tem aparelho nem dados                                                                         |
-| Acervo, apoio escolar e canal de sugestões desta App entram a partir do Ciclo 02                | 03 §7 e 05 §3   | Estratégia de conservação do acervo permanente; Canal de sugestões do Guerreiro(a); Apoio às atividades escolares |
-| Inscrição na trilha: entidade do núcleo, várias trilhas, sem desinscrição                       | 11 §2           | Inscrição na trilha                                                                                               |
-| Criação original individual ou de equipe, entregue também em mídia                              | 02 §4           | Criação original individual ou de equipe                                                                          |
-| Equipe da trilha formada **e** homologada na App 01                                             | 02 §5           | Onde a equipe da trilha é formada e homologada                                                                    |
-| Desbloqueio é fato do Guerreiro(a) na trilha; quiz o núcleo afere, prático o Mestre autor julga | 11 §2.2         | O desbloqueio da missão é fato do Guerreiro(a) na trilha                                                          |
-| Pré-carga dos modelos na entrada da App 05: depois da câmera, e com indicador                   | 09 §1           | Pré-carga dos modelos de biometria na Área do Guerreiro(a)                                                        |
-| Sondagem respondida por voz, com o áudio ligado, em janela de 5 s                               | 03 §§1.12, 4    | Sondagem respondida por voz                                                                                       |
+| Decisão                                                                                                                                                 | Gravada em      | Linha do doc 09                                                                                                   |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Nível é percurso da trilha, com gates dos níveis 1 a 5 e sem regressão                                                                                  | 11 §6           | Níveis 1 a 5 — critério de progressão                                                                             |
+| Resposta do Quiz ao Vivo enviada pelo App 01, com a partida conduzida na App 03                                                                         | 05 §5           | Aplicação de cada tipo de aula                                                                                    |
+| Criação original vale 50 pontos e badge, integrais a cada integrante                                                                                    | 11 §5 e 02 §4   | Criação original — pontos e badge                                                                                 |
+| Valores de mérito, batalha, badge de conduta e pontuação negativa (−5)                                                                                  | 11 §5           | Demais valores do motor de pontuação                                                                              |
+| Travas de integridade dos pontos, incluindo o valor fora de faixa                                                                                       | 11 §5.1 e 02 §1 | Integridade dos pontos (antifraude)                                                                               |
+| Canal de sugestões: texto ou áudio de 60 s, adotada rende extras e badge                                                                                | 03 §7           | Canal de sugestões do Guerreiro(a)                                                                                |
+| Reparação que zera a ocorrência de conduta                                                                                                              | 13 §3           | Reparação de ocorrência de conduta                                                                                |
+| Apoio escolar por assistente de voz na App 05, com IA e corpus fechado                                                                                  | 03 §§4, 7       | Apoio às atividades escolares                                                                                     |
+| Corpus cadastrado só pelo Mestre; Admin audita por amostragem                                                                                           | 03 §§5, 7, 11   | Corpus, cota e áudio dos assistentes                                                                              |
+| Sem teto de uso no Ciclo 01, absorvido pelo fundador em _pay-as-you-go_                                                                                 | 03 §7 e 10 §4.3 | Corpus, cota e áudio dos assistentes                                                                              |
+| Áudio descartado na transcrição, nas Apps 05 e 01                                                                                                       | 03 §§4, 7       | Corpus, cota e áudio dos assistentes                                                                              |
+| Prazos de guarda das transcrições e do _template_                                                                                                       | 03 §12.2        | Prazos de guarda dos dados                                                                                        |
+| Sessão encerrada por 10 minutos de inatividade                                                                                                          | 03 §12.2        | Sessão em aparelho compartilhado                                                                                  |
+| Ponto extra tem acumulado e saldo disponível; só o saldo é trocável                                                                                     | 11 §5           | Troca de pontos extras por recompensa avulsa                                                                      |
+| Recompensa avulsa é trocada por pontos extras; a de marco segue não comprada                                                                            | 02 §8           | Troca de pontos extras por recompensa avulsa                                                                      |
+| A troca é presencial, no encontro, e não acontece nesta aplicação                                                                                       | 02 §8.2         | Troca de pontos extras por recompensa avulsa                                                                      |
+| Registro de coleta bloqueado até reconectar, sem fila local                                                                                             | 03 §7           | Registro de coleta com a rede fora                                                                                |
+| Ranking interno mostra a turma inteira, exceção declarada à divulgação                                                                                  | 03 §12          | Ranking interno da App 05                                                                                         |
+| Janelas de acesso no ponto de apoio para quem não tem aparelho                                                                                          | 05 §2           | Acesso de quem não tem aparelho nem dados                                                                         |
+| Acervo, apoio escolar e canal de sugestões desta App entram a partir do Ciclo 02                                                                        | 03 §7 e 05 §3   | Estratégia de conservação do acervo permanente; Canal de sugestões do Guerreiro(a); Apoio às atividades escolares |
+| Inscrição na trilha: entidade do núcleo, várias trilhas, sem desinscrição                                                                               | 11 §2           | Inscrição na trilha                                                                                               |
+| Criação original individual ou de equipe, entregue também em mídia                                                                                      | 02 §4           | Criação original individual ou de equipe                                                                          |
+| Equipe da trilha formada **e** homologada na App 01                                                                                                     | 02 §5           | Onde a equipe da trilha é formada e homologada                                                                    |
+| Desbloqueio é fato do Guerreiro(a) na trilha; quiz o núcleo afere, prático o Mestre autor julga; o prático em equipe vale para cada integrante presente | 11 §2.2         | O desbloqueio da missão é fato do Guerreiro(a) na trilha                                                          |
+| Pré-carga dos modelos na entrada da App 05: depois da câmera, e com indicador                                                                           | 09 §1           | Pré-carga dos modelos de biometria na Área do Guerreiro(a)                                                        |
+| Sondagem respondida por voz, com o áudio ligado, em janela de 5 s                                                                                       | 03 §§1.12, 4    | Sondagem respondida por voz                                                                                       |
 
 As entidades `DisciplinaDeApoio` e `ConteudoDeApoio` foram acrescentadas ao modelo do PRD-01,
 e `Nivel` passou a ser derivado do percurso. O badge **de protagonismo** entrou no catálogo do
@@ -702,6 +704,13 @@ encontro (PRD-04).
 Decisão do fundador de 2026-11-13, em `/opsx:propose`: o Guerreiro(a) lê o próprio histórico
 de pontuação, com o motivo da conduta (documento 11 §5; linha "Histórico de pontuação do
 Guerreiro(a)" do documento 09) — `RF-05-104`.
+
+### Decisões de 2026-12-14
+
+Decisão do fundador de 2026-12-14, em `/opsx:explore` (linha "O desafio prático é uma atividade
+da missão" do documento 09): o prático passa a ser uma atividade da missão, e em equipe o
+cumpriu vale para cada integrante presente, com a missão seguinte, o acervo e o kit de cada um
+(`RF-05-105`). Os 5 pontos do prático saem; o ponto é o da atividade (PRD-09).
 
 ## 14. Pendências que permanecem
 
@@ -748,6 +757,7 @@ coletores distintos no recorte publicado (documento 02 §1).
 | `RF-05-72` a `RF-05-81`                          | 11 §2.2 (modelo de missão) e 03 §§7, 12.2 (produção e retenção)                                                                     |
 | `RF-05-89`                                       | 11 §2.2 (aferição do quiz, corte de 60% e registro da tentativa)                                                                    |
 | `RF-05-91` a `RF-05-94`                          | 02 §4 (as seis formas de entrega) e 11 §§2.2, 8.2 (o acervo que cresce na trilha)                                                   |
+| `RF-05-105`                                      | 11 §2.2 (o prático em equipe vale para cada integrante presente)                                                                    |
 | `RN-05-51`                                       | 02 §4 e 03 §12 (aviso visível e alternativa a quem recusa), descendo do `RF-05-78`                                                  |
 | `RN-05-52`                                       | 11 §2.2 (nada aqui é reprovação persistida — o que fica é a devolutiva do Mestre, não contagem de fracasso), descendo do `RN-05-20` |
 | `RF-05-102` e `RF-05-103`                        | 11 §5 e 02 §4 (customização do kit recebido)                                                                                        |

@@ -10,6 +10,7 @@ import * as trilhaApi from "comum/trilha/api";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Equipe, MinhaEquipe } from "../api/equipes";
 import * as equipesApi from "../api/equipes";
+import * as praticoDaEquipeApi from "../api/praticoDaEquipe";
 import type { ProducaoDaMissao } from "../api/producao";
 import * as producaoApi from "../api/producao";
 import type { ItemDaProgramacao } from "../api/programacao";
@@ -1667,6 +1668,17 @@ describe("a sondagem e o desbloqueio no encontro (RF-04-73)", () => {
     titulo_curto: "Robô de sucata",
   };
 
+  it("o prático em equipe encaminha à equipe, sem oferecer envio (RF-04-85, RN-04-43)", async () => {
+    await abrirMissaoComDesafio({
+      desafio_de_desbloqueio: { ...PRATICO_EM_VIDEO, em_equipe: true },
+      comprovacao_entregue: null,
+    });
+
+    expect(await screen.findByText(/feito em equipe, no encontro/i)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /já cumpri/i })).not.toBeInTheDocument();
+    expect(screen.queryByLabelText(/arquivo/i)).not.toBeInTheDocument();
+  });
+
   it("entrega a comprovação pelo aparelho da aula, com o critério e o aviso", async () => {
     await abrirMissaoComDesafio({
       id: "missao-1",
@@ -2183,5 +2195,80 @@ describe("a pergunta da sondagem é falada no encontro", () => {
 
     expect(motor.ditos).toHaveLength(0);
     expect(screen.getByText("Quanto é 1 + 1?")).toBeInTheDocument();
+  });
+});
+
+describe("o prático em equipe pelo aparelho da equipe (RF-04-85, RN-04-43)", () => {
+  const PRATICO_DA_EQUIPE = {
+    forma_de_comprovacao: "texto" as const,
+    criterio_de_aceite: "Contem como montaram, sem nome de colega.",
+    titulo_curto: "Robô da equipe",
+  };
+
+  it("a equipe entrega uma vez, com o critério, e vale para os presentes", async () => {
+    vi.spyOn(programacaoApi, "obterProgramacaoDoEncontro").mockResolvedValue([
+      item({ pratico_da_equipe: PRATICO_DA_EQUIPE }),
+    ]);
+    vi.spyOn(programacaoApi, "declararEscolhaDaEquipe").mockResolvedValue({
+      equipe_id: "equipe-1",
+      atividade_corrente_id: "atividade-1",
+    });
+    vi.spyOn(equipesApi, "obterMinhaEquipeDaTrilha").mockRejectedValue(
+      new Error("não encontrada"),
+    );
+    const entregar = vi
+      .spyOn(praticoDaEquipeApi, "entregarPraticoDaEquipe")
+      .mockResolvedValue({ aguardando_mestre: true, integrantes_declarados: 3 });
+
+    render(
+      <TelaDaProgramacao equipeId="equipe-1" token="token-guerreiro" aoVoltar={vi.fn()} />,
+    );
+    expect(await screen.findByText(/desafio prático da equipe/i)).toBeInTheDocument();
+    expect(screen.getByText(PRATICO_DA_EQUIPE.criterio_de_aceite)).toBeInTheDocument();
+    // A produção comum não é oferecida: a entrega da atividade é a do prático.
+    expect(screen.queryByLabelText(/o que a equipe produziu/i)).not.toBeInTheDocument();
+
+    const usuario = userEvent.setup();
+    await usuario.type(screen.getByLabelText(/texto da produção/i), "Montamos juntos.");
+    await usuario.click(screen.getByRole("button", { name: /entregar pela equipe/i }));
+
+    expect(entregar).toHaveBeenCalledWith(
+      "equipe-1",
+      "missao-1",
+      { comprovacao: "Montamos juntos." },
+      "token-guerreiro",
+    );
+    expect(await screen.findByText(/vale para 3 integrante/i)).toBeInTheDocument();
+  });
+
+  it("a equipe pode mostrar ao Mestre no encontro", async () => {
+    vi.spyOn(programacaoApi, "obterProgramacaoDoEncontro").mockResolvedValue([
+      item({ pratico_da_equipe: PRATICO_DA_EQUIPE }),
+    ]);
+    vi.spyOn(programacaoApi, "declararEscolhaDaEquipe").mockResolvedValue({
+      equipe_id: "equipe-1",
+      atividade_corrente_id: "atividade-1",
+    });
+    vi.spyOn(equipesApi, "obterMinhaEquipeDaTrilha").mockRejectedValue(
+      new Error("não encontrada"),
+    );
+    const entregar = vi
+      .spyOn(praticoDaEquipeApi, "entregarPraticoDaEquipe")
+      .mockResolvedValue({ aguardando_mestre: true, integrantes_declarados: 2 });
+
+    render(
+      <TelaDaProgramacao equipeId="equipe-1" token="token-guerreiro" aoVoltar={vi.fn()} />,
+    );
+    const usuario = userEvent.setup();
+    await usuario.click(
+      await screen.findByRole("button", { name: /mostrar ao mestre no encontro/i }),
+    );
+
+    expect(entregar).toHaveBeenCalledWith(
+      "equipe-1",
+      "missao-1",
+      { entrega_presencial: true },
+      "token-guerreiro",
+    );
   });
 });

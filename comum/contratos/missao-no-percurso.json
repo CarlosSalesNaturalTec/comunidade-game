@@ -15,7 +15,8 @@
     "forma_de_comprovacao": "imagem",
     "criterio_de_aceite": "Em foto ou vídeo não deve aparecer o rosto da criança.",
     "titulo_curto": "Robô de sucata",
-    "kit_apresentado": null
+    "kit_apresentado": null,
+    "em_equipe": false
   },
   "comprovacao_entregue": {
     "forma": "imagem",
