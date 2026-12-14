@@ -1,4 +1,9 @@
-import { chamarNucleo, ErroDaApi, enviarParteComProgresso } from "comum/api";
+import {
+  chamarNucleo,
+  ErroDaApi,
+  enviarArquivoEmPartes,
+  enviarParteComProgresso,
+} from "comum/api";
 
 export type TipoDeProducaoDaCriacaoOriginal =
   | "texto"
@@ -86,8 +91,6 @@ export function confirmarEnvio(idDaCriacao: string, token: string): Promise<Cria
   });
 }
 
-const TAMANHO_DA_PARTE = 5 * 1024 * 1024;
-
 // Consulta o quanto a sessão já recebeu, sem enviar bytes — sustenta a
 // retomada depois de recarregar a página no meio do envio.
 export async function consultarProgressoDaSessao(
@@ -104,26 +107,13 @@ export async function consultarProgressoDaSessao(
 }
 
 // Envia o arquivo em partes, retomando de `posicaoInicial`.
-export async function enviarArquivo(
+export function enviarArquivo(
   enderecoDaSessao: string,
   arquivo: File,
   aoProgredir: (bytesEnviados: number, total: number) => void,
   posicaoInicial = 0,
 ): Promise<void> {
-  let posicao = posicaoInicial;
-  const total = arquivo.size;
-  while (posicao < total) {
-    const fim = Math.min(posicao + TAMANHO_DA_PARTE, total);
-    const parte = arquivo.slice(posicao, fim);
-    const resultado = await enviarParteComProgresso(
-      enderecoDaSessao,
-      parte,
-      `bytes ${posicao}-${fim - 1}/${total}`,
-      (bytesDaParte) => aoProgredir(posicao + bytesDaParte, total),
-    );
-    posicao = resultado.bytesRecebidos;
-    aoProgredir(posicao, total);
-  }
+  return enviarArquivoEmPartes(enderecoDaSessao, arquivo, aoProgredir, posicaoInicial);
 }
 
 export interface CreditadoNoPortfolio {

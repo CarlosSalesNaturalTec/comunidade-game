@@ -1,4 +1,9 @@
-import { chamarNucleo, enviarParteComProgresso, lerArquivoDoNucleo } from "comum/api";
+import {
+  chamarNucleo,
+  enviarArquivoEmPartes,
+  enviarParteComProgresso,
+  lerArquivoDoNucleo,
+} from "comum/api";
 
 export type EtapaDoCiclo = "abertura" | "desenvolvimento" | "marcos" | "fechamento";
 
@@ -801,8 +806,6 @@ export function confirmarEnvio(
   });
 }
 
-const TAMANHO_DA_PARTE = 5 * 1024 * 1024;
-
 // Consulta o quanto a sessão já recebeu, sem enviar bytes — o que sustenta
 // a retomada depois de recarregar a página no meio do envio (`RF-09-19`).
 export async function consultarProgressoDaSessao(
@@ -822,26 +825,13 @@ export async function consultarProgressoDaSessao(
 // rede no meio de uma parte é resolvida enviando a mesma parte de novo, e
 // uma queda entre partes é resolvida por `consultarProgressoDaSessao`
 // antes de chamar esta função de novo (`RF-09-19`).
-export async function enviarArquivo(
+export function enviarArquivo(
   enderecoDaSessao: string,
   arquivo: File,
   aoProgredir: (bytesEnviados: number, total: number) => void,
   posicaoInicial = 0,
 ): Promise<void> {
-  let posicao = posicaoInicial;
-  const total = arquivo.size;
-  while (posicao < total) {
-    const fim = Math.min(posicao + TAMANHO_DA_PARTE, total);
-    const parte = arquivo.slice(posicao, fim);
-    const resultado = await enviarParteComProgresso(
-      enderecoDaSessao,
-      parte,
-      `bytes ${posicao}-${fim - 1}/${total}`,
-      (bytesDaParte) => aoProgredir(posicao + bytesDaParte, total),
-    );
-    posicao = resultado.bytesRecebidos;
-    aoProgredir(posicao, total);
-  }
+  return enviarArquivoEmPartes(enderecoDaSessao, arquivo, aoProgredir, posicaoInicial);
 }
 
 // Os bytes do arquivo vêm do núcleo, não de `<img src>`: toda rota sob

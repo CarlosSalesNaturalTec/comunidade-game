@@ -1,4 +1,9 @@
-import { chamarNucleo, enviarParteComProgresso, lerArquivoDoNucleo } from "../api/cliente";
+import {
+  chamarNucleo,
+  enviarArquivoEmPartes,
+  enviarParteComProgresso,
+  lerArquivoDoNucleo,
+} from "../api/cliente";
 
 // A fatia do cliente de trilha que as telas promovidas usam — leitura do
 // percurso, conteúdo da missão, catálogo de poderes e os dois atos de
@@ -191,7 +196,6 @@ export function submeterDesafioDeDesbloqueio(
 // abre a sessão retomável, manda as partes e confirma. Mora no `comum`
 // porque a tela do desbloqueio é uma só para as Apps 01 e 05
 // (`RF-05-91`, design — decisão 5).
-const TAMANHO_DA_PARTE = 5 * 1024 * 1024;
 
 export function abrirEnvioDaComprovacao(
   missaoId: string,
@@ -235,25 +239,13 @@ export async function consultarEnvioDaComprovacao(
 }
 
 // Envia o arquivo em partes, retomando de `posicaoInicial`.
-export async function enviarComprovacao(
+export function enviarComprovacao(
   enderecoDaSessao: string,
   arquivo: File,
   aoProgredir: (bytesEnviados: number, total: number) => void,
   posicaoInicial = 0,
 ): Promise<void> {
-  let posicao = posicaoInicial;
-  const total = arquivo.size;
-  while (posicao < total) {
-    const fim = Math.min(posicao + TAMANHO_DA_PARTE, total);
-    const resultado = await enviarParteComProgresso(
-      enderecoDaSessao,
-      arquivo.slice(posicao, fim),
-      `bytes ${posicao}-${fim - 1}/${total}`,
-      (bytesDaParte) => aoProgredir(posicao + bytesDaParte, total),
-    );
-    posicao = resultado.bytesRecebidos;
-    aoProgredir(posicao, total);
-  }
+  return enviarArquivoEmPartes(enderecoDaSessao, arquivo, aoProgredir, posicaoInicial);
 }
 
 /** Os bytes da comprovação, servidos a quem a entregou e ao Mestre autor

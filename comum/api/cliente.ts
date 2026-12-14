@@ -207,7 +207,11 @@ export function enviarParteComProgresso(
     };
     requisicao.onload = () => {
       if (requisicao.status === 200 || requisicao.status === 201) {
-        resolve({ concluido: true, bytesRecebidos: parte.size });
+        // Concluída, a sessão tem o arquivo inteiro: a posição é o total
+        // declarado no `Content-Range`, não o tamanho desta parte. Uma
+        // sessão já concluída responde 200 a qualquer `PUT`, a sondagem
+        // `bytes */total` inclusive (`RF-09-19`).
+        resolve({ concluido: true, bytesRecebidos: totalDoContentRange(contentRange) });
         return;
       }
       if (requisicao.status === 308) {
@@ -236,4 +240,49 @@ export function enviarParteComProgresso(
     requisicao.onerror = () => reject(new Error("Não foi possível enviar o arquivo."));
     requisicao.send(parte);
   });
+}
+
+function totalDoContentRange(contentRange: string): number {
+  return Number(contentRange.slice(contentRange.lastIndexOf("/") + 1));
+}
+
+/** O tamanho de cada parte do envio retomável — múltiplo de 256 KiB, como o
+ * Cloud Storage exige de toda parte que não seja a última. */
+export const TAMANHO_DA_PARTE_DO_ENVIO = 5 * 1024 * 1024;
+
+// O único laço de envio em partes das aplicações. Avança pela posição que o
+// armazenamento confirma e encerra na confirmação do arquivo inteiro: depois
+// dela, nenhuma parte sai — era a cópia deste laço que, sem olhar
+// `concluido`, reenviava partes sem fim a uma sessão já concluída
+// (`RF-09-19`, `RF-09-149`, `RF-05-40`, `RF-05-91`). O progresso informado
+// nunca recua.
+export async function enviarArquivoEmPartes(
+  enderecoDaSessao: string,
+  arquivo: Blob,
+  aoProgredir: (bytesEnviados: number, total: number) => void,
+  posicaoInicial = 0,
+): Promise<void> {
+  const total = arquivo.size;
+  let posicao = posicaoInicial;
+  let informado = posicaoInicial;
+  const informar = (bytes: number) => {
+    informado = Math.max(informado, Math.min(bytes, total));
+    aoProgredir(informado, total);
+  };
+  while (posicao < total) {
+    const inicio = posicao;
+    const fim = Math.min(inicio + TAMANHO_DA_PARTE_DO_ENVIO, total);
+    const resultado = await enviarParteComProgresso(
+      enderecoDaSessao,
+      arquivo.slice(inicio, fim),
+      `bytes ${inicio}-${fim - 1}/${total}`,
+      (bytesDaParte) => informar(inicio + bytesDaParte),
+    );
+    if (resultado.concluido) {
+      informar(total);
+      return;
+    }
+    posicao = resultado.bytesRecebidos;
+    informar(posicao);
+  }
 }

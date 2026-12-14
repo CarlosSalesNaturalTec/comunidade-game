@@ -1,4 +1,4 @@
-import { chamarNucleo, enviarParteComProgresso } from "../api/cliente";
+import { chamarNucleo, enviarArquivoEmPartes } from "../api/cliente";
 
 // O cliente da customização do kit do lado da criança: a leitura dos kits
 // abertos e dos registros, o registro, o envio retomável da mídia e o
@@ -65,8 +65,6 @@ export function cancelarCustomizacao(
   });
 }
 
-const TAMANHO_DA_PARTE = 5 * 1024 * 1024;
-
 /** Abre a sessão, manda o arquivo em partes e confirma — o mesmo trajeto da
  * comprovação do prático. Só com a confirmação o registro passa a julgar. */
 export async function enviarMidiaDaCustomizacao(
@@ -83,20 +81,7 @@ export async function enviarMidiaDaCustomizacao(
       token,
     },
   );
-  let posicao = 0;
-  const total = arquivo.size;
-  while (posicao < total) {
-    const fim = Math.min(posicao + TAMANHO_DA_PARTE, total);
-    const inicio = posicao;
-    const resultado = await enviarParteComProgresso(
-      endereco_da_sessao,
-      arquivo.slice(inicio, fim),
-      `bytes ${inicio}-${fim - 1}/${total}`,
-      (bytesDaParte) => aoProgredir(inicio + bytesDaParte, total),
-    );
-    posicao = resultado.concluido ? fim : resultado.bytesRecebidos;
-    aoProgredir(posicao, total);
-  }
+  await enviarArquivoEmPartes(endereco_da_sessao, arquivo, aoProgredir);
   return chamarNucleo<RegistroDeCustomizacao>(
     `/v1/customizacoes/${registroId}/envios/confirmacao`,
     { metodo: "POST", token },

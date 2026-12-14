@@ -6,6 +6,7 @@ export {
   ehRecusaDeChave,
   ehRecusaDeSessao,
   ehTrocaDeSenhaPendente,
+  enviarArquivoEmPartes,
   enviarParteComProgresso,
   lerArquivoDoNucleo,
 } from "./cliente";
