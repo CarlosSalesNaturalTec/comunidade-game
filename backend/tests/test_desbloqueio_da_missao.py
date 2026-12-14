@@ -4,11 +4,16 @@ from pathlib import Path
 
 import pytest
 
+from nucleo.comunidades.modelo import ComunidadeVirtual
 from nucleo.criacoes_originais.modelo import TipoDeProducaoDaCriacaoOriginal
+from nucleo.equipes.modelo import IntegranteDaEquipe
 from nucleo.erros import ErroDeValidacao, NaoEncontrado, PermissaoNegada
-from nucleo.personas.modelo import Papel
+from nucleo.personas.modelo import Papel, Persona
+from nucleo.resultados.modelo import Resultado
 from nucleo.trilhas.modelo import (
     DesbloqueioDaMissao,
+    FormatoDeAtividade,
+    ModalidadeDeAtividade,
     PerguntaDoDesbloqueio,
     RespostaDaSubmissao,
     SituacaoDaTrilha,
@@ -18,16 +23,21 @@ from nucleo.trilhas.modelo import (
 )
 from nucleo.trilhas.regra import (
     acrescentar_pergunta_do_desbloqueio,
+    corrigir_atividade,
     corrigir_pergunta_do_desbloqueio,
     declarar_desafio_de_desbloqueio,
     derivar_percurso,
+    enunciado_do_pratico,
     inscrever_na_trilha,
     julgar_desafio_pratico,
     listar_desbloqueios_praticos_pendentes,
     perguntas_do_desbloqueio,
+    remover_atividade,
     remover_pergunta_do_desbloqueio,
     submeter_desafio_de_desbloqueio,
+    submeter_pratico_da_equipe,
 )
+from tests.conftest import atividade_para_o_pratico, aula_na_comunidade_do_guerreiro
 
 ALTERNATIVAS = ["Um", "Dois", "Três", "Quatro"]
 
@@ -59,16 +69,34 @@ def _responder(sessao, missao, escolhas):
     ]
 
 
+def _marcada(sessao, mestre, missao, **campos):
+    """A atividade da missão marcada como prático (`RF-09-155`)."""
+    return atividade_para_o_pratico(sessao, missao, mestre, **campos).id
+
+
 def _declarar_pratico(sessao, mestre, missao):
     return declarar_desafio_de_desbloqueio(
         sessao,
         operador=mestre,
         missao=missao,
         tipo="pratico",
-        enunciado="Monte o robô e mostre ao Mestre.",
+        atividade_do_pratico_id=_marcada(sessao, mestre, missao),
         forma_de_comprovacao="video",
         criterio_de_aceite="Em foto ou vídeo não deve aparecer o rosto da criança, só a produção.",
         titulo_curto="Robô de sucata",
+    )
+
+
+def _julgar(sessao, *, operador, desbloqueio, cumpriu, **campos):
+    """O julgamento da bancada: no cumpriu, o desfecho e a aula de referência
+    da comunidade do Guerreiro(a), onde o Resultado é lançado (`RN-09-68`,
+    `RN-09-71`)."""
+    if cumpriu and desbloqueio is not None:
+        campos.setdefault("desfecho", "realizada")
+        guerreiro = sessao.get(Persona, desbloqueio.guerreiro_id)
+        aula_na_comunidade_do_guerreiro(sessao, guerreiro, operador)
+    return julgar_desafio_pratico(
+        sessao, operador=operador, desbloqueio=desbloqueio, cumpriu=cumpriu, **campos
     )
 
 
@@ -113,7 +141,7 @@ def test_declarar_de_novo_substitui_o_desafio_anterior(
     sessao.commit()
 
     assert missao.tipo_do_desafio_de_desbloqueio == TipoDeDesafioDeDesbloqueio.pratico
-    assert missao.desafio_de_desbloqueio_enunciado == "Monte o robô e mostre ao Mestre."
+    assert enunciado_do_pratico(sessao, missao) == "Monte o robô e mostre ao Mestre."
     assert perguntas_do_desbloqueio(sessao, missao_id=missao.id) == []
 
 
@@ -305,7 +333,7 @@ def test_mestre_autor_julga_o_pratico_e_a_missao_desbloqueia(
         .filter_by(guerreiro_id=guerreiro.id, missao_id=missao.id)
         .one()
     )
-    julgado = julgar_desafio_pratico(sessao, operador=mestre, desbloqueio=desbloqueio, cumpriu=True)
+    julgado = _julgar(sessao, operador=mestre, desbloqueio=desbloqueio, cumpriu=True)
     sessao.commit()
 
     assert julgado.cumpriu is True
@@ -350,7 +378,7 @@ def test_quem_nao_e_autor_nao_julga(sessao, criar_persona, criar_trilha, criar_m
     )
 
     with pytest.raises(PermissaoNegada):
-        julgar_desafio_pratico(sessao, operador=outro_mestre, desbloqueio=desbloqueio, cumpriu=True)
+        _julgar(sessao, operador=outro_mestre, desbloqueio=desbloqueio, cumpriu=True)
 
 
 def test_julgado_como_nao_passou_o_guerreiro_declara_de_novo(
@@ -372,7 +400,7 @@ def test_julgado_como_nao_passou_o_guerreiro_declara_de_novo(
         .one()
     )
 
-    resultado = julgar_desafio_pratico(
+    resultado = _julgar(
         sessao,
         operador=mestre,
         desbloqueio=desbloqueio,
@@ -400,7 +428,7 @@ def test_julgado_como_nao_passou_o_guerreiro_declara_de_novo(
 def test_julgar_declaracao_inexistente_e_recusado(sessao, criar_persona):
     mestre = criar_persona(Papel.mestre)
     with pytest.raises(NaoEncontrado):
-        julgar_desafio_pratico(sessao, operador=mestre, desbloqueio=None, cumpriu=True)
+        _julgar(sessao, operador=mestre, desbloqueio=None, cumpriu=True)
 
 
 def _quiz_com_corretas(sessao, mestre, missao, corretas):
@@ -1586,7 +1614,7 @@ def _declarar_pratico_cru(sessao, mestre, missao, **campos):
     `_declarar_pratico` acima já os passa completos."""
     argumentos = {
         "tipo": "pratico",
-        "enunciado": "Monte o robô e mostre ao Mestre.",
+        "atividade_do_pratico_id": _marcada(sessao, mestre, missao),
         "forma_de_comprovacao": "video",
         "criterio_de_aceite": CRITERIO,
         "titulo_curto": "Robô de sucata",
@@ -1609,7 +1637,7 @@ def test_o_pratico_declarado_guarda_forma_criterio_e_titulo(
     assert declarada.desafio_pratico_criterio_de_aceite == CRITERIO
     assert declarada.desafio_pratico_titulo_curto == "Robô de sucata"
     # O título é campo próprio, nunca derivado do enunciado (`RN-09-51`).
-    assert declarada.desafio_de_desbloqueio_enunciado == "Monte o robô e mostre ao Mestre."
+    assert enunciado_do_pratico(sessao, declarada) == "Monte o robô e mostre ao Mestre."
 
 
 @pytest.mark.parametrize(
@@ -1733,7 +1761,7 @@ def _declarar_pratico_com_forma(sessao, mestre, missao, forma):
         operador=mestre,
         missao=missao,
         tipo="pratico",
-        enunciado="Monte o robô e mostre ao Mestre.",
+        atividade_do_pratico_id=_marcada(sessao, mestre, missao),
         forma_de_comprovacao=forma,
         criterio_de_aceite="Em foto ou vídeo não deve aparecer o rosto da criança.",
         titulo_curto="Robô de sucata",
@@ -1976,7 +2004,7 @@ def test_julgado_que_nao_cumpriu_a_declaracao_e_o_motivo_permanecem(
     )
     sessao.commit()
     id_da_linha = resultado.desbloqueio.id
-    julgar_desafio_pratico(
+    _julgar(
         sessao,
         operador=mestre,
         desbloqueio=resultado.desbloqueio,
@@ -2028,7 +2056,7 @@ def test_declaracao_repetida_depois_do_julgamento_nao_toca_no_que_esta_gravado(
         sessao, guerreiro=guerreiro, missao=missao, comprovacao="Montei assim."
     )
     sessao.commit()
-    julgar_desafio_pratico(
+    _julgar(
         sessao,
         operador=mestre,
         desbloqueio=resultado.desbloqueio,
@@ -2322,7 +2350,7 @@ def test_envio_depois_do_julgamento_e_recusado(
         .filter_by(guerreiro_id=guerreiro.id, missao_id=missao.id)
         .first()
     )
-    julgar_desafio_pratico(sessao, operador=mestre, desbloqueio=desbloqueio, cumpriu=True)
+    _julgar(sessao, operador=mestre, desbloqueio=desbloqueio, cumpriu=True)
     sessao.commit()
 
     resposta = cliente.post(
@@ -2537,7 +2565,7 @@ def test_os_dois_vereditos_sao_gravados_num_ato_so(
         sessao, criar_persona, criar_trilha, criar_missao
     )
 
-    julgado = julgar_desafio_pratico(
+    julgado = _julgar(
         sessao, operador=mestre, desbloqueio=desbloqueio, cumpriu=True, publicavel=True
     )
     sessao.commit()
@@ -2557,7 +2585,7 @@ def test_cumpriu_sem_ser_publicavel_e_julgamento_valido(
         sessao, criar_persona, criar_trilha, criar_missao
     )
 
-    julgado = julgar_desafio_pratico(
+    julgado = _julgar(
         sessao,
         operador=mestre,
         desbloqueio=desbloqueio,
@@ -2582,7 +2610,7 @@ def test_publicavel_sobre_o_que_nao_cumpriu_e_recusado(
     )
 
     with pytest.raises(ErroDeValidacao) as erro:
-        julgar_desafio_pratico(
+        _julgar(
             sessao,
             operador=mestre,
             desbloqueio=desbloqueio,
@@ -2610,7 +2638,7 @@ def test_publicavel_sobre_entrega_presencial_e_recusado(
     sessao.commit()
 
     with pytest.raises(ErroDeValidacao) as erro:
-        julgar_desafio_pratico(
+        _julgar(
             sessao,
             operador=mestre,
             desbloqueio=resultado.desbloqueio,
@@ -2634,9 +2662,7 @@ def test_entrega_presencial_cumprida_dispensa_o_motivo(
     )
     sessao.commit()
 
-    julgado = julgar_desafio_pratico(
-        sessao, operador=mestre, desbloqueio=resultado.desbloqueio, cumpriu=True
-    )
+    julgado = _julgar(sessao, operador=mestre, desbloqueio=resultado.desbloqueio, cumpriu=True)
     sessao.commit()
 
     assert julgado.cumpriu is True
@@ -2652,7 +2678,7 @@ def test_recusar_sem_motivo_e_recusado(sessao, criar_persona, criar_trilha, cria
     )
 
     with pytest.raises(ErroDeValidacao) as erro:
-        julgar_desafio_pratico(sessao, operador=mestre, desbloqueio=desbloqueio, cumpriu=False)
+        _julgar(sessao, operador=mestre, desbloqueio=desbloqueio, cumpriu=False)
     assert erro.value.campo == "motivo"
     sessao.rollback()
     assert desbloqueio.cumpriu is None
@@ -2668,9 +2694,7 @@ def test_negar_a_publicacao_sem_motivo_e_recusado(
     )
 
     with pytest.raises(ErroDeValidacao) as erro:
-        julgar_desafio_pratico(
-            sessao, operador=mestre, desbloqueio=desbloqueio, cumpriu=True, publicavel=False
-        )
+        _julgar(sessao, operador=mestre, desbloqueio=desbloqueio, cumpriu=True, publicavel=False)
     assert erro.value.campo == "motivo"
 
 
@@ -2682,9 +2706,7 @@ def test_motivo_so_de_espaco_conta_como_ausente(sessao, criar_persona, criar_tri
     )
 
     with pytest.raises(ErroDeValidacao) as erro:
-        julgar_desafio_pratico(
-            sessao, operador=mestre, desbloqueio=desbloqueio, cumpriu=False, motivo="   "
-        )
+        _julgar(sessao, operador=mestre, desbloqueio=desbloqueio, cumpriu=False, motivo="   ")
     assert erro.value.campo == "motivo"
 
 
@@ -2694,15 +2716,11 @@ def test_julgar_de_novo_o_ja_julgado_e_recusado(sessao, criar_persona, criar_tri
     mestre, _, _, _, desbloqueio = _declarado_em_texto(
         sessao, criar_persona, criar_trilha, criar_missao
     )
-    julgar_desafio_pratico(
-        sessao, operador=mestre, desbloqueio=desbloqueio, cumpriu=True, publicavel=True
-    )
+    _julgar(sessao, operador=mestre, desbloqueio=desbloqueio, cumpriu=True, publicavel=True)
     sessao.commit()
 
     with pytest.raises(ErroDeValidacao) as erro:
-        julgar_desafio_pratico(
-            sessao, operador=mestre, desbloqueio=desbloqueio, cumpriu=True, publicavel=True
-        )
+        _julgar(sessao, operador=mestre, desbloqueio=desbloqueio, cumpriu=True, publicavel=True)
     assert erro.value.campo == "cumpriu"
 
 
@@ -2719,9 +2737,7 @@ def test_a_linha_legada_nao_se_rejulga(sessao, criar_persona, criar_trilha, cria
     sessao.commit()
 
     with pytest.raises(ErroDeValidacao):
-        julgar_desafio_pratico(
-            sessao, operador=mestre, desbloqueio=desbloqueio, cumpriu=True, publicavel=True
-        )
+        _julgar(sessao, operador=mestre, desbloqueio=desbloqueio, cumpriu=True, publicavel=True)
 
 
 def test_o_percurso_traz_o_veredito_e_o_motivo_ao_proprio_guerreiro(
@@ -2732,7 +2748,7 @@ def test_o_percurso_traz_o_veredito_e_o_motivo_ao_proprio_guerreiro(
     mestre, guerreiro, trilha, missao, desbloqueio = _declarado_em_texto(
         sessao, criar_persona, criar_trilha, criar_missao
     )
-    julgar_desafio_pratico(
+    _julgar(
         sessao,
         operador=mestre,
         desbloqueio=desbloqueio,
@@ -2782,7 +2798,7 @@ def test_recusado_em_midia_entrega_de_novo_e_envia_outro_arquivo(
     )
     assert desbloqueio.comprovacao_referencia is not None
 
-    julgar_desafio_pratico(
+    _julgar(
         sessao,
         operador=mestre,
         desbloqueio=desbloqueio,
@@ -2843,7 +2859,7 @@ def test_reabrir_a_declaracao_recoloca_o_momento_da_entrega(
     antigo = datetime(2026, 1, 1, tzinfo=UTC)
     desbloqueio.momento = antigo
     sessao.commit()
-    julgar_desafio_pratico(
+    _julgar(
         sessao,
         operador=mestre,
         desbloqueio=desbloqueio,
@@ -3120,7 +3136,7 @@ def test_a_leitura_traz_o_kit_ao_mestre_autor_e_ao_percurso(
         f"/v1/missoes/{missao.id}/desbloqueio",
         json={
             "tipo": "pratico",
-            "enunciado": "Monte o robô.",
+            "atividade_do_pratico_id": str(_marcada(sessao, mestre, missao)),
             "forma_de_comprovacao": "imagem",
             "criterio_de_aceite": CRITERIO,
             "titulo_curto": "Robô",
@@ -3162,3 +3178,276 @@ def test_sem_kit_a_leitura_traz_nulo(
     ).json()
 
     assert percurso["desafio_de_desbloqueio"]["kit_apresentado"] is None
+
+
+# ---------------------------------------------------------------------------
+# O prático como atividade marcada da missão (fatia 43 do PRD-09, fatia 37 do
+# PRD-04, fatia 19 do PRD-05)
+# ---------------------------------------------------------------------------
+
+
+def _marcar(sessao, mestre, missao, atividade, forma="texto"):
+    return declarar_desafio_de_desbloqueio(
+        sessao,
+        operador=mestre,
+        missao=missao,
+        tipo="pratico",
+        atividade_do_pratico_id=atividade.id,
+        forma_de_comprovacao=forma,
+        criterio_de_aceite=CRITERIO,
+        titulo_curto="Robô de sucata",
+    )
+
+
+def test_a_marca_grava_a_atividade_e_o_enunciado_vem_dela(
+    sessao, criar_persona, criar_trilha, criar_missao
+):
+    """`RF-09-155`: o prático aponta a atividade da missão, e o enunciado que
+    o Guerreiro(a) lê é o dela; marcar outra substitui a marca."""
+    mestre = criar_persona(Papel.mestre)
+    missao = criar_missao(criar_trilha(mestre), mestre)
+    primeira = atividade_para_o_pratico(sessao, missao, mestre, titulo="Robô", descricao="Monte.")
+    segunda = atividade_para_o_pratico(sessao, missao, mestre, titulo="Carrinho")
+
+    _marcar(sessao, mestre, missao, primeira)
+    sessao.commit()
+    assert missao.atividade_do_pratico_id == primeira.id
+    assert missao.desafio_de_desbloqueio_enunciado is None
+    assert enunciado_do_pratico(sessao, missao) == "Robô — Monte."
+
+    _marcar(sessao, mestre, missao, segunda)
+    sessao.commit()
+    assert missao.atividade_do_pratico_id == segunda.id
+    assert enunciado_do_pratico(sessao, missao) == "Carrinho"
+
+
+def test_a_marca_recusa_enunciado_proprio_e_atividade_de_outra_missao(
+    sessao, criar_persona, criar_trilha, criar_missao
+):
+    mestre = criar_persona(Papel.mestre)
+    trilha = criar_trilha(mestre)
+    missao = criar_missao(trilha, mestre)
+    outra = criar_missao(trilha, mestre, posicao=2)
+    alheia = atividade_para_o_pratico(sessao, outra, mestre)
+
+    with pytest.raises(ErroDeValidacao) as erro:
+        _marcar(sessao, mestre, missao, alheia)
+    assert erro.value.campo == "atividade_do_pratico_id"
+    sessao.rollback()
+
+    with pytest.raises(ErroDeValidacao) as erro:
+        declarar_desafio_de_desbloqueio(
+            sessao,
+            operador=mestre,
+            missao=missao,
+            tipo="pratico",
+            enunciado="Texto à parte.",
+            atividade_do_pratico_id=atividade_para_o_pratico(sessao, missao, mestre).id,
+            forma_de_comprovacao="texto",
+            criterio_de_aceite=CRITERIO,
+            titulo_curto="Robô",
+        )
+    assert erro.value.campo == "enunciado"
+
+
+def test_pratico_em_equipe_on_line_e_recusado(sessao, criar_persona, criar_trilha, criar_missao):
+    """`RN-09-70`: o prático em equipe é só presencial — marcar a atividade em
+    equipe on-line, ou levar ao on-line a marcada, é recusado."""
+    mestre = criar_persona(Papel.mestre)
+    missao = criar_missao(criar_trilha(mestre), mestre)
+    on_line = atividade_para_o_pratico(
+        sessao,
+        missao,
+        mestre,
+        modalidade=ModalidadeDeAtividade.em_equipe,
+        formato=FormatoDeAtividade.on_line_assincrona,
+    )
+    with pytest.raises(ErroDeValidacao):
+        _marcar(sessao, mestre, missao, on_line)
+    sessao.rollback()
+
+    presencial = atividade_para_o_pratico(
+        sessao, missao, mestre, modalidade=ModalidadeDeAtividade.em_equipe
+    )
+    _marcar(sessao, mestre, missao, presencial)
+    sessao.commit()
+    with pytest.raises(ErroDeValidacao) as erro:
+        corrigir_atividade(
+            sessao,
+            operador=mestre,
+            atividade=presencial,
+            campos={"formato": FormatoDeAtividade.on_line_assincrona.value},
+        )
+    assert erro.value.campo == "formato"
+
+
+def test_remover_a_atividade_marcada_desfaz_o_pratico(
+    sessao, criar_persona, criar_trilha, criar_missao
+):
+    mestre = criar_persona(Papel.mestre)
+    missao = criar_missao(criar_trilha(mestre), mestre)
+    marcada = atividade_para_o_pratico(sessao, missao, mestre)
+    _marcar(sessao, mestre, missao, marcada)
+    sessao.commit()
+
+    remover_atividade(sessao, operador=mestre, atividade=marcada)
+    sessao.commit()
+
+    assert missao.tipo_do_desafio_de_desbloqueio is None
+    assert missao.atividade_do_pratico_id is None
+
+
+def test_pratico_legado_nao_se_declara_nem_se_julga(
+    sessao, criar_persona, criar_trilha, criar_missao
+):
+    """`RN-09-69`: o prático sem marca migra à mão — até lá, submissão e
+    julgamento são recusados, e a declaração que aguardava permanece."""
+    mestre = criar_persona(Papel.mestre)
+    guerreiro = criar_persona(Papel.guerreiro)
+    trilha = criar_trilha(mestre, situacao=SituacaoDaTrilha.publicada)
+    missao = criar_missao(trilha, mestre)
+    missao.tipo_do_desafio_de_desbloqueio = TipoDeDesafioDeDesbloqueio.pratico
+    missao.desafio_de_desbloqueio_enunciado = "Monte o robô."
+    inscrever_na_trilha(sessao, guerreiro=guerreiro, trilha=trilha)
+    pendente = DesbloqueioDaMissao(guerreiro_id=guerreiro.id, missao_id=missao.id)
+    sessao.add(pendente)
+    sessao.commit()
+
+    with pytest.raises(ErroDeValidacao):
+        submeter_desafio_de_desbloqueio(sessao, guerreiro=guerreiro, missao=missao)
+    sessao.rollback()
+    with pytest.raises(ErroDeValidacao):
+        _julgar(sessao, operador=mestre, desbloqueio=pendente, cumpriu=True)
+    sessao.rollback()
+    assert sessao.get(DesbloqueioDaMissao, pendente.id).cumpriu is None
+
+
+def _pratico_em_equipe(sessao, criar_persona, criar_trilha, criar_missao, criar_aula, criar_equipe):
+    """Prático marcado numa atividade em equipe presencial, a aula em andamento
+    e a equipe dela com três Guerreiros(as) — dois presentes."""
+    mestre = criar_persona(Papel.mestre)
+    trilha = criar_trilha(mestre, situacao=SituacaoDaTrilha.publicada)
+    missao = criar_missao(trilha, mestre)
+    marcada = atividade_para_o_pratico(
+        sessao, missao, mestre, modalidade=ModalidadeDeAtividade.em_equipe
+    )
+    _marcar(sessao, mestre, missao, marcada)
+    primeiro = criar_persona(Papel.guerreiro)
+    comunidade = sessao.get(ComunidadeVirtual, primeiro.vinculo_vigente.comunidade_virtual_id)
+    segundo = criar_persona(Papel.guerreiro, comunidade=comunidade)
+    ausente = criar_persona(Papel.guerreiro, comunidade=comunidade)
+    aula = criar_aula(mestre, comunidade)
+    for guerreiro in (primeiro, segundo, ausente):
+        inscrever_na_trilha(sessao, guerreiro=guerreiro, trilha=trilha)
+    sessao.commit()
+    return mestre, missao, marcada, aula, (primeiro, segundo, ausente)
+
+
+def test_a_equipe_declara_o_pratico_por_cada_integrante_presente(
+    sessao, criar_persona, criar_trilha, criar_missao, criar_aula, criar_equipe, criar_presenca
+):
+    """`RF-09-156`, `RF-04-85`: uma entrega da equipe da aula grava a
+    declaração de cada integrante com presença vigente; o ausente fica de
+    fora. O julgamento é num ato, e o cumpriu grava um Resultado por
+    integrante declarado, na aula da equipe."""
+    mestre, missao, marcada, aula, (primeiro, segundo, ausente) = _pratico_em_equipe(
+        sessao, criar_persona, criar_trilha, criar_missao, criar_aula, criar_equipe
+    )
+    criar_presenca(aula, primeiro)
+    criar_presenca(aula, segundo)
+    equipe = criar_equipe(primeiro, aula=aula)
+    for outro in (segundo, ausente):
+        sessao.add(IntegranteDaEquipe(equipe_id=equipe.id, persona_id=outro.id))
+    sessao.commit()
+
+    declarados = submeter_pratico_da_equipe(
+        sessao, operador=primeiro, equipe=equipe, missao=missao, comprovacao="Montamos juntos."
+    )
+    sessao.commit()
+    assert {linha.guerreiro_id for linha in declarados} == {primeiro.id, segundo.id}
+    assert all(linha.equipe_id == equipe.id and linha.aula_id == aula.id for linha in declarados)
+
+    # A declaração individual do prático em equipe é recusada.
+    with pytest.raises(ErroDeValidacao):
+        submeter_desafio_de_desbloqueio(
+            sessao, guerreiro=ausente, missao=missao, comprovacao="Sozinho."
+        )
+    sessao.rollback()
+
+    julgar_desafio_pratico(
+        sessao,
+        operador=mestre,
+        desbloqueio=declarados[0],
+        cumpriu=True,
+        publicavel=True,
+        desfecho="realizada",
+    )
+    sessao.commit()
+
+    linhas = sessao.query(DesbloqueioDaMissao).filter_by(missao_id=missao.id).all()
+    assert {linha.guerreiro_id for linha in linhas if linha.cumpriu} == {primeiro.id, segundo.id}
+    resultados = sessao.query(Resultado).filter_by(atividade_id=marcada.id).all()
+    assert {r.guerreiro_id for r in resultados} == {primeiro.id, segundo.id}
+    assert {r.aula_id for r in resultados} == {aula.id}
+    assert listar_desbloqueios_praticos_pendentes(sessao, operador=mestre) == []
+
+
+def test_a_equipe_nao_declara_o_pratico_individual(
+    sessao, criar_persona, criar_trilha, criar_missao, criar_aula, criar_equipe, criar_presenca
+):
+    mestre = criar_persona(Papel.mestre)
+    trilha = criar_trilha(mestre, situacao=SituacaoDaTrilha.publicada)
+    missao = criar_missao(trilha, mestre)
+    _marcar(sessao, mestre, missao, atividade_para_o_pratico(sessao, missao, mestre))
+    guerreiro = criar_persona(Papel.guerreiro)
+    aula = criar_aula(
+        mestre, sessao.get(ComunidadeVirtual, guerreiro.vinculo_vigente.comunidade_virtual_id)
+    )
+    criar_presenca(aula, guerreiro)
+    equipe = criar_equipe(guerreiro, aula=aula)
+
+    with pytest.raises(ErroDeValidacao) as erro:
+        submeter_pratico_da_equipe(
+            sessao, operador=guerreiro, equipe=equipe, missao=missao, comprovacao="Fiz."
+        )
+    assert erro.value.campo == "missao_id"
+
+
+def test_rota_da_equipe_grava_e_a_bancada_agrupa(
+    cliente,
+    sessao,
+    criar_chave,
+    criar_sessao_de_teste,
+    criar_persona,
+    criar_trilha,
+    criar_missao,
+    criar_aula,
+    criar_equipe,
+    criar_presenca,
+):
+    mestre, missao, _, aula, (primeiro, segundo, _) = _pratico_em_equipe(
+        sessao, criar_persona, criar_trilha, criar_missao, criar_aula, criar_equipe
+    )
+    criar_presenca(aula, primeiro)
+    criar_presenca(aula, segundo)
+    equipe = criar_equipe(primeiro, aula=aula)
+    sessao.add(IntegranteDaEquipe(equipe_id=equipe.id, persona_id=segundo.id))
+    sessao.commit()
+    chave, _ = criar_chave()
+
+    resposta = cliente.post(
+        f"/v1/equipes/{equipe.id}/missoes/{missao.id}/desbloqueio",
+        json={"comprovacao": "Montamos juntos."},
+        headers=_cabecalhos(chave, criar_sessao_de_teste, primeiro),
+    )
+    assert resposta.status_code == 201, resposta.text
+    assert resposta.json()["integrantes_declarados"] == 2
+
+    pendentes = cliente.get(
+        "/v1/missoes/desbloqueios-pendentes",
+        headers=_cabecalhos(chave, criar_sessao_de_teste, mestre),
+    ).json()
+    assert len(pendentes) == 1
+    assert pendentes[0]["equipe_id"] == str(equipe.id)
+    assert len(pendentes[0]["integrantes"]) == 2
+    assert pendentes[0]["legado"] is False

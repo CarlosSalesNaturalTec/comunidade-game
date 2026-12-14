@@ -175,6 +175,16 @@ class Missao(Base, ComAutoria):
         ),
         nullable=True,
     )
+    # A atividade da missão marcada como o prático (`RF-09-155`, decisão do
+    # fundador de 2026-12-14): o enunciado passa a ser o título e a descrição
+    # dela, e lançar o resultado dela é o julgamento. Ponteiro da missão, e
+    # não marca na atividade, para que "uma por missão" saia do desenho.
+    # Prático com este campo nulo é o legado, que migra à mão (`RN-09-69`).
+    atividade_do_pratico_id: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid,
+        ForeignKey("atividade.id", use_alter=True, name="fk_missao_atividade_do_pratico_id"),
+        nullable=True,
+    )
 
     removida_em: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
@@ -389,6 +399,14 @@ class DesbloqueioDaMissao(Base):
     comprovacao_tamanho: Mapped[int | None] = mapped_column(Integer, nullable=True)
     comprovacao_tipo_do_arquivo: Mapped[str | None] = mapped_column(String(255), nullable=True)
     entrega_presencial: Mapped[bool | None] = mapped_column(Boolean, nullable=True)
+    # A declaração do prático em equipe, feita uma vez pela equipe da aula e
+    # gravada numa linha por integrante presente, com a mesma comprovação
+    # (`RF-09-156`, `RF-04-85`). Nulos na declaração individual. A aula é a
+    # da equipe, e é nela que o Resultado do julgamento fica (`RN-09-71`).
+    equipe_id: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid, ForeignKey("equipe.id"), nullable=True
+    )
+    aula_id: Mapped[uuid.UUID | None] = mapped_column(Uuid, ForeignKey("aula.id"), nullable=True)
 
     __table_args__ = (
         UniqueConstraint(

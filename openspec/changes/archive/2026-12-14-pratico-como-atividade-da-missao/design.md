@@ -43,6 +43,11 @@ histórico já gravado; prático em equipe on-line.
    mesma comprovação; o envio da mídia reusa a sessão retomável existente, com a referência da
    equipe. A bancada agrupa por `equipe_id` e julga o grupo num ato; o `Resultado` sai por
    integrante (`_expandir_equipe`).
+   - Na execução: a programação da equipe traz `pratico_da_equipe` (forma, critério, título)
+     na atividade marcada em equipe, e o percurso traz `em_equipe`, para a App 01 entregar pela
+     equipe e o percurso individual só encaminhar. A mídia, única, fica no `Resultado` do
+     primeiro integrante — `comprovante_referencia` é única —; os demais levam a forma sem
+     referência, e a declaração de cada um segue com a mídia para acervo e kit.
    - Descartado: linha única da equipe com Guerreiro(a) nulo — quebraria o percurso, o acervo e
      o kit, que são lidos por par Guerreiro(a)–missão.
 5. **Migração Alembic só de esquema**: três colunas nulas, sem tocar dado.

@@ -1530,6 +1530,59 @@ def criar_aula_para_resultado(sessao, autor: Persona) -> Aula:
     return aula
 
 
+def atividade_para_o_pratico(
+    sessao,
+    missao: Missao,
+    autor: Persona,
+    titulo: str = "Monte o robô e mostre ao Mestre.",
+    descricao: str | None = None,
+    modalidade: ModalidadeDeAtividade = ModalidadeDeAtividade.individual,
+    formato: FormatoDeAtividade = FormatoDeAtividade.presencial,
+) -> Atividade:
+    """A atividade da missão que o teste marca como prático (`RF-09-155`).
+    Função simples, para os helpers locais que declaram o prático."""
+    atividade = Atividade(
+        missao_id=missao.id,
+        titulo=titulo,
+        descricao=descricao,
+        modalidade=modalidade,
+        formato=formato,
+        natureza="construcao",
+        producao_esperada="O robô montado.",
+        autor_id=autor.id,
+        papel_do_autor=autor.papel.value,
+    )
+    sessao.add(atividade)
+    sessao.flush()
+    return atividade
+
+
+def aula_na_comunidade_do_guerreiro(sessao, guerreiro: Persona, autor: Persona) -> Aula:
+    """A aula em andamento na comunidade do Guerreiro(a): é a aula de
+    referência onde o julgamento da bancada lança o Resultado (`RN-09-71`)."""
+    comunidade_id = guerreiro.vinculo_vigente.comunidade_virtual_id
+    ponto_de_apoio = PontoDeApoio(
+        nome="Ponto do julgamento",
+        comunidade_virtual_id=comunidade_id,
+        autor_id=autor.id,
+        papel_do_autor=autor.papel.value,
+    )
+    sessao.add(ponto_de_apoio)
+    sessao.flush()
+    momento = datetime.now(UTC)
+    aula = Aula(
+        comunidade_virtual_id=comunidade_id,
+        ponto_de_apoio_id=ponto_de_apoio.id,
+        inicio_em=momento - timedelta(hours=1),
+        fim_em=momento + timedelta(hours=1),
+        autor_id=autor.id,
+        papel_do_autor=autor.papel.value,
+    )
+    sessao.add(aula)
+    sessao.flush()
+    return aula
+
+
 @pytest.fixture
 def criar_aula(sessao, criar_persona, criar_ponto_de_apoio):
     def _criar(

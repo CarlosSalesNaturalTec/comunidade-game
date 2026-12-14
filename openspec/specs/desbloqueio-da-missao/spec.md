@@ -22,10 +22,13 @@ desbloqueio declarado SHALL permanecer válida: o desafio não é trava de publi
 
 A declaração do desafio inteiro SHALL **conviver** com a gravação de cada pergunta
 isoladamente, sem substituí-la nem ser substituída por ela: é a declaração que fixa o **tipo**
-do desafio, o que o **prático** declara — enunciado, forma de comprovação aceita, critério de
-aceite e título curto — e a **ordem** das perguntas do quiz, e é a gravação por pergunta que
+do desafio, o que o **prático** declara — a **atividade da missão marcada como prático**, forma
+de comprovação aceita, critério de aceite, título curto e kit — e a **ordem** das perguntas do
+quiz, e é a gravação por pergunta que
 acrescenta, corrige e remove uma delas sem tocar nas demais (`RF-09-120`, `RF-09-129` a
-`RF-09-131`, decisão do fundador de 2026-09-12).
+`RF-09-131`, decisão do fundador de 2026-09-12). O enunciado do prático SHALL ser o **título e a
+descrição da atividade marcada**, nunca um texto declarado à parte (`RF-09-155`, decisão do
+fundador de 2026-12-14).
 
 No **quiz**, o desafio SHALL trazer **uma ou mais perguntas**, sem limite de quantidade, cada
 uma com o seu enunciado, **quatro alternativas** e a indicação de qual é a correta; a **ordem**
@@ -49,7 +52,7 @@ ser recusado, e a recusa SHALL chegar ao Mestre **com o motivo**, nunca como fal
 #### Scenario: Mestre autor declara o desafio da sua missão
 
 - **WHEN** o Mestre autor da trilha declara o desafio de desbloqueio de uma missão dela, como
-  quiz ou como desafio prático
+  quiz ou marcando uma atividade dela como prático
 - **THEN** o núcleo grava o desafio vinculado àquela missão
 
 #### Scenario: O quiz aceita quantas perguntas o Mestre declarar
@@ -207,7 +210,9 @@ saída ao Guerreiro(a) — salvo a da **sondagem**, que a leitura da missão no 
 
 O núcleo SHALL registrar a **submissão do desafio de desbloqueio pelo Guerreiro(a)**, e o
 desbloqueio resultante SHALL ser fato **dele na trilha** — nunca da equipe, e nunca derivado do
-desbloqueio de um colega. Só o Guerreiro(a) **inscrito** naquela trilha SHALL submeter:
+desbloqueio de um colega. A única via coletiva é o **prático em equipe**, cujo cumpriu vale para
+**cada integrante presente** na aula, e ainda assim o desbloqueio SHALL ser gravado por
+Guerreiro(a) (`RF-09-156`). Só o Guerreiro(a) **inscrito** naquela trilha SHALL submeter:
 submissão sem inscrição SHALL ser recusada com **422**. No desafio em forma de **quiz**, a
 submissão SHALL trazer a resposta de **todas as perguntas de uma vez**, e o núcleo SHALL
 aferi-la pela **proporção de acertos**: **passa quem acerta ao menos 60%** das perguntas do
@@ -218,10 +223,10 @@ de modo que a missão seguinte abra em seguida sem nenhum outro ato. A devolutiv
 penalizado por isso.
 
 O desbloqueio por **quiz** NEVER SHALL creditar ponto por si: o núcleo o afere sozinho, e dele
-não nasce crédito algum. O desbloqueio por **desafio prático** SHALL creditar no **julgamento do
-Mestre autor**, e só ali — a entrega que o Mestre ainda não julgou NEVER SHALL creditar.
-(`RF-05-13`, `RF-05-14`, `RF-05-89`, `RF-09-135`, `RN-05-06`, `RN-05-20`, `RN-05-45`,
-documento 11 §§2.2 e 5)
+não nasce crédito algum. O desbloqueio por **desafio prático** também NEVER SHALL creditar por
+si: o ponto é o do **Resultado** da atividade marcada, gravado no julgamento que diz cumpriu — a
+entrega que o Mestre ainda não julgou NEVER SHALL creditar. (`RF-05-13`, `RF-05-14`,
+`RF-05-89`, `RN-09-68`, `RN-05-06`, `RN-05-20`, `RN-05-45`, documento 11 §§2.2 e 5)
 
 #### Scenario: Passar no quiz desbloqueia a missão para quem submeteu
 
@@ -237,7 +242,8 @@ documento 11 §§2.2 e 5)
 
 #### Scenario: O desbloqueio de um não desbloqueia os colegas
 
-- **WHEN** um integrante da equipe passa no desafio de desbloqueio de uma missão
+- **WHEN** um integrante da equipe passa no quiz de desbloqueio, ou cumpre um prático
+  individual, de uma missão
 - **THEN** o percurso dos demais Guerreiros e Guerreiras permanece como estava
 
 #### Scenario: Não passar permite repetir sem punição
@@ -265,15 +271,20 @@ documento 11 §§2.2 e 5)
 ### Requirement: O desafio prático é julgado pelo Mestre autor
 
 No desafio em forma de **desafio prático**, o núcleo NEVER SHALL aferir a submissão sozinho: o
-Guerreiro(a) SHALL **declarar que cumpriu**, **entregando a comprovação** na forma aceita ou
-declarando que a entrega ao Mestre no encontro, e o **Mestre autor da trilha** SHALL **julgar**.
+Guerreiro(a) — ou a equipe da aula, no prático em equipe — SHALL **declarar que cumpriu**,
+**entregando a comprovação** na forma aceita ou declarando que a entrega ao Mestre no encontro,
+e o **Mestre autor da trilha** SHALL **julgar**. Julgar é **lançar o Resultado da atividade
+marcada**: o julgamento que diz cumpriu SHALL trazer o **desfecho** — realizada, com mérito ou
+mérito extra por auxílio aos colegas —, sob pena de **422** (`RF-09-117`, `RF-09-133`).
 
 O julgamento SHALL ter **dois vereditos**, declarados no mesmo ato e independentes em
 significado:
 
 - **cumpriu** — o Guerreiro(a) fez o que o desafio pedia. Cumprido, o núcleo SHALL marcar a
-  missão como desbloqueada por aquele Guerreiro(a), abrindo a seguinte para ele, e SHALL
-  creditar os pontos do julgamento. Não cumprido, o Guerreiro(a) SHALL poder entregar de novo,
+  missão como desbloqueada por aquele Guerreiro(a), abrindo a seguinte para ele, e SHALL gravar
+  o **Resultado** da atividade marcada com o desfecho e a comprovação como comprovante, na mesma
+  transação; o ponto é o da tabela da atividade (`RN-09-68`). Não cumprido, nada se grava como
+  Resultado. Não cumprido, o Guerreiro(a) SHALL poder entregar de novo,
   sem limite e sem punição.
 - **publicável** — aquela entrega pode ir à **vitrine pública**. O publicável SHALL ficar
   gravado e NEVER SHALL, por si, abrir missão, creditar ponto ou alterar o percurso: ele é
@@ -295,13 +306,19 @@ fundador em 2026-08-27, ampliada em 2026-11-03 e recortada em 2026-11-04)
 
 - **WHEN** o Guerreiro(a) declara ter cumprido o desafio prático e o Mestre autor julga que
   cumpriu
-- **THEN** o núcleo marca a missão como desbloqueada por ele e abre a seguinte para ele
+- **THEN** o núcleo marca a missão como desbloqueada por ele, abre a seguinte para ele e grava o
+  Resultado da atividade marcada com o desfecho declarado
+
+#### Scenario: Cumpriu sem desfecho é recusado
+
+- **WHEN** o Mestre autor julga que o Guerreiro(a) cumpriu sem declarar o desfecho
+- **THEN** o núcleo responde **422** nomeando o desfecho, e nada é gravado
 
 #### Scenario: Cumpriu sem ser publicável é julgamento válido
 
 - **WHEN** o Mestre autor julga que o Guerreiro(a) cumpriu, mas que a entrega não é publicável
-- **THEN** a missão desbloqueia, os pontos são creditados e a entrega fica gravada como não
-  publicável
+- **THEN** a missão desbloqueia, o Resultado da atividade é gravado e a entrega fica gravada
+  como não publicável
 
 #### Scenario: Publicável fica gravado e não abre missão por si
 
@@ -964,57 +981,6 @@ dizendo qual das duas condições falta. (`RN-09-52`, `RN-05-51`, decisão do fu
   publicável
 - **THEN** o julgamento é gravado, a missão desbloqueia e os pontos são creditados
 
-### Requirement: O julgamento que cumpriu credita 5 pontos regulares
-
-Julgar que o Guerreiro(a) **cumpriu** o desafio prático SHALL creditar a ele **5 pontos
-regulares** na **trilha da missão** — nunca em outra trilha, nunca num poder e nunca
-globalmente —, na **mesma operação** do julgamento (documento 11 §5). O crédito SHALL alcançar
-**somente** o Guerreiro(a) que entregou: a declaração é fato dele na trilha, e os colegas de
-equipe NEVER SHALL receber nada por ela.
-
-O crédito SHALL ser **único** por par Guerreiro(a)–missão: a declaração reaberta e julgada como
-cumprida depois de uma recusa SHALL creditar os 5 pontos **uma vez**, e nenhum julgamento
-posterior SHALL creditar segunda vez. O julgamento que diz **não cumpriu** NEVER SHALL creditar,
-e NEVER SHALL debitar — ponto regular só debita por fato desfeito.
-
-O julgamento NEVER SHALL certificar nível nem conceder badge: o nível é **percurso**, e o badge
-de autoria é **só da culminância** (documento 02 §4, documento 09 §1). Os desbloqueios práticos
-julgados **antes** desta regra NEVER SHALL receber crédito retroativo. (`RF-09-135`, `RN-09-55`,
-decisão do fundador de 2026-11-04)
-
-#### Scenario: Cumprido, o Guerreiro(a) recebe 5 pontos regulares na trilha da missão
-
-- **WHEN** o Mestre autor julga que o Guerreiro(a) cumpriu o desafio prático de uma missão da
-  trilha 1
-- **THEN** o núcleo credita 5 pontos regulares a ele na trilha 1, e em nenhuma outra trilha nem
-  poder
-
-#### Scenario: O crédito alcança só quem entregou
-
-- **WHEN** um integrante de equipe tem o prático julgado como cumprido
-- **THEN** só ele recebe os 5 pontos, e o saldo dos colegas de equipe não muda
-
-#### Scenario: Recusado e depois cumprido credita uma única vez
-
-- **WHEN** o Guerreiro(a) é julgado como não cumprido, entrega de novo e é julgado como
-  cumprido
-- **THEN** ele recebe 5 pontos no total daquela missão, e não dez
-
-#### Scenario: Não cumprido não credita e não debita
-
-- **WHEN** o Mestre autor julga que o Guerreiro(a) não cumpriu
-- **THEN** o saldo de ponto regular dele permanece exatamente como estava
-
-#### Scenario: O julgamento não mexe no nível nem no badge
-
-- **WHEN** o Mestre autor julga que o Guerreiro(a) cumpriu o desafio prático
-- **THEN** nenhum nível é certificado e nenhum badge é concedido por esse ato
-
-#### Scenario: O julgado antes desta regra não recebe crédito retroativo
-
-- **WHEN** a regra passa a valer e existem desbloqueios práticos já julgados como aprovados
-- **THEN** nenhum ponto é creditado por eles, e o saldo de quem passou antes não muda
-
 ### Requirement: O veredito e o motivo são servidos ao Guerreiro(a) no percurso
 
 O **percurso** do Guerreiro(a) SHALL trazer, na missão cujo prático ele declarou ter cumprido, o
@@ -1329,4 +1295,96 @@ SHALL seguir visíveis ao Mestre. (`RN-09-60`)
 #### Scenario: O julgamento que cumpriu credita os pontos
 
 - **WHEN** o Mestre autor julga como cumprido o prático pendente de uma missão excluída
-- **THEN** o núcleo grava o veredito e credita os 5 pontos, como em missão vigente
+- **THEN** o núcleo grava o veredito e o Resultado da atividade marcada, como em missão vigente
+
+### Requirement: O desafio prático é a marca numa atividade da missão
+
+O núcleo SHALL registrar o desafio prático como **marca numa atividade da missão**, feita pelo
+**Mestre autor**: **uma por missão**, e a missão marcada NEVER SHALL ter quiz. Marcar atividade de
+outra missão, atividade avulsa ou atividade carimbada SHALL ser recusado com **422**. Atividade
+de modalidade **em equipe** ou **em equipe com familiar** só SHALL receber a marca no formato
+**presencial**, e a correção que a levaria ao on-line enquanto marcada SHALL ser recusada com
+**422** (`RN-09-70`). A remoção da atividade marcada SHALL desfazer a marca, e a missão fica sem
+desafio declarado.
+
+Missão com o prático declarado **antes desta regra**, sem atividade marcada, **migra à mão**
+(`RN-09-69`): até o Mestre autor marcar a atividade, a declaração do Guerreiro(a) e o julgamento
+daquele prático SHALL ser recusados com **422** e o motivo; nada é migrado automaticamente, a
+declaração que aguardava permanece guardada e passa a ser julgável depois da marca. (`RF-09-26`,
+`RF-09-155`, decisão do fundador de 2026-12-14)
+
+#### Scenario: O Mestre autor marca a atividade como prático
+
+- **WHEN** o Mestre autor marca uma atividade da missão como prático, com forma, critério e
+  título curto
+- **THEN** o núcleo grava a marca, e a leitura do desafio traz o título e a descrição da
+  atividade como enunciado
+
+#### Scenario: Segunda marca na mesma missão substitui a primeira
+
+- **WHEN** o Mestre autor marca outra atividade da mesma missão como prático
+- **THEN** a marca passa para a atividade nova, e a missão segue com um prático só
+
+#### Scenario: Atividade em equipe on-line não recebe a marca
+
+- **WHEN** o Mestre autor marca como prático uma atividade em equipe de formato on-line
+- **THEN** o núcleo responde **422** e nada é gravado
+
+#### Scenario: Prático antigo sem marca não é julgado
+
+- **WHEN** o Mestre autor julga a declaração de um prático declarado antes desta regra, sem
+  atividade marcada
+- **THEN** o núcleo responde **422** dizendo que a atividade do prático precisa ser marcada, e a
+  declaração segue aguardando
+
+### Requirement: A declaração do prático em equipe vale pela equipe da aula
+
+No prático cuja atividade marcada é **em equipe**, a declaração SHALL ser feita **uma vez** pela
+**equipe da aula**, pelo aparelho da equipe, e SHALL valer para **cada integrante com presença
+vigente naquela aula**: o núcleo SHALL gravar o desbloqueio aguardando julgamento de cada um, com
+a mesma comprovação, sem duplicar a mídia. A declaração individual de prático em equipe SHALL ser
+recusada com **422**, e a da equipe em prático individual também (`RN-04-43`).
+
+O Mestre autor SHALL julgar a declaração da equipe **uma vez**, e o julgamento SHALL valer para
+todos os integrantes declarados: cumprido, cada um tem a missão seguinte aberta, o **Resultado**
+da atividade gravado, a **comprovação no seu acervo** e o **kit** que o prático apresenta aberto à
+customização; a recompensa de marco segue a regra de cada um. (`RF-09-156`, `RF-04-85`,
+`RF-05-105`, decisão do fundador de 2026-12-14)
+
+#### Scenario: A equipe declara uma vez e vale para os presentes
+
+- **WHEN** um integrante entrega, pelo aparelho de uma equipe de quatro com três presentes, a
+  comprovação do prático em equipe
+- **THEN** o núcleo grava a declaração dos três presentes, com a mesma comprovação, e nenhuma do
+  ausente
+
+#### Scenario: Um julgamento abre a missão de cada integrante
+
+- **WHEN** o Mestre autor julga que a equipe cumpriu
+- **THEN** cada integrante declarado tem a missão seguinte aberta, o Resultado gravado, a
+  comprovação no acervo e o kit aberto à customização
+
+#### Scenario: Prático em equipe não se declara sozinho
+
+- **WHEN** um Guerreiro(a) declara, pelo próprio percurso, o prático de atividade em equipe
+- **THEN** o núcleo responde **422** dizendo que a entrega é da equipe da aula
+
+### Requirement: O julgamento fora da tela da aula grava o Resultado na aula de referência
+
+Julgado na bancada, fora da tela da aula, o Resultado do prático cumprido SHALL ficar na **aula
+em andamento da comunidade** do Guerreiro(a) ou, fora do encontro, na **imediatamente anterior**
+— a mesma referência da entrega da recompensa do prático. Comunidade sem aula alguma SHALL ter o
+julgamento recusado com **422** e o motivo. A declaração da equipe já traz a aula dela, e é nela
+que o Resultado fica. (`RN-09-71`, decisão do fundador de 2026-12-14)
+
+#### Scenario: Julgado em casa, o Resultado fica na aula anterior
+
+- **WHEN** o Mestre autor julga na bancada, entre dois encontros, que o Guerreiro(a) cumpriu o
+  prático entregue pela App 05
+- **THEN** o núcleo grava o Resultado na aula imediatamente anterior da comunidade dele
+
+#### Scenario: Sem aula na comunidade, o julgamento é recusado
+
+- **WHEN** o Mestre autor julga como cumprido o prático de Guerreiro(a) cuja comunidade nunca
+  teve aula
+- **THEN** o núcleo responde **422** com o motivo, e nada é gravado

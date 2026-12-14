@@ -93,6 +93,10 @@ export interface DesafioDeDesbloqueio {
   forma_de_comprovacao: FormaDeComprovacao | null;
   criterio_de_aceite: string | null;
   titulo_curto: string | null;
+  // Prático cuja atividade marcada é em equipe: a entrega é da equipe da
+  // aula, pelo aparelho dela no encontro — o percurso individual só
+  // encaminha (`RF-04-85`, `RN-04-43`).
+  em_equipe?: boolean;
 }
 
 /** O que ficou gravado da entrega, para a tela reapresentá-la em lugar de um

@@ -19,6 +19,7 @@ from ..personas.modelo import Papel, Persona
 from ..ponto_extra.regra import creditar_ponto_extra_do_resultado
 from ..pontuacao.regra import creditar_pontuacao_do_resultado
 from ..recompensas_de_marco.regra import entregar_na_aprovacao
+from ..tempo import agora
 from ..trilhas.modelo import Atividade, Missao, ModalidadeDeAtividade, Trilha
 from ..trilhas.regra import (
     ComprovanteDoLancamento,
@@ -257,8 +258,8 @@ def registrar_resultado(
     design — decisão 4).
 
     A produção é o **comprovante**, numa das seis formas (`RF-09-149`,
-    `RN-09-64`), e, quando a missão da atividade tem prático que o
-    Guerreiro(a) não cumpriu, o **julgamento** vem junto e roda nesta mesma
+    `RN-09-64`), e, quando esta é a atividade marcada como prático e o
+    Guerreiro(a) não o cumpriu, o **julgamento** vem junto e roda nesta mesma
     operação (`RF-09-150`, `RN-09-65`, `RN-09-66`).
     """
     if atividade is None:
@@ -339,6 +340,7 @@ def registrar_resultado(
         julgamento=(julgamento.cumpriu, julgamento.publicavel, julgamento.motivo)
         if julgamento is not None
         else None,
+        atividade_id=atividade.id,
     )
     if julgado is not None and julgado.cumpriu:
         # A mesma entrega de recompensa de marco que a bancada faz ao aprovar
@@ -350,6 +352,64 @@ def registrar_resultado(
             trilha_id=missao.trilha_id,
             desbloqueadas_antes=desbloqueadas_antes,
         )
+    return resultado
+
+
+def gravar_resultado_do_pratico(
+    sessao: Session,
+    *,
+    operador: Persona,
+    aula: Aula,
+    guerreiro_id: uuid.UUID,
+    atividade: Atividade,
+    desfecho: str | None,
+    comprovante: ComprovanteDoLancamento,
+) -> Resultado:
+    """O `Resultado` que o julgamento cumprido da bancada grava na atividade
+    marcada como prático, com a comprovação da declaração como comprovante —
+    a mesma referência de mídia, sem cópia — e o crédito da tabela da
+    atividade (`RN-09-68`, `RF-09-133`, design — decisão 2). A posse já foi
+    conferida por quem julga."""
+    if not desfecho:
+        raise ErroDeValidacao(
+            mensagem="O julgamento que cumpriu exige o desfecho da atividade.", campo="desfecho"
+        )
+    try:
+        desfecho_valido = DesfechoDoResultado(desfecho)
+    except ValueError as exc:
+        raise ErroDeValidacao(
+            mensagem="Desfecho fora dos valores previstos.", campo="desfecho"
+        ) from exc
+    referencia = comprovante.referencia
+    if (
+        referencia is not None
+        and sessao.query(Resultado.id)
+        .filter(Resultado.comprovante_referencia == referencia)
+        .first()
+        is not None
+    ):
+        # Na equipe, a mídia é uma só: fica no Resultado do primeiro integrante.
+        referencia = None
+    resultado = Resultado(
+        guerreiro_id=guerreiro_id,
+        atividade_id=atividade.id,
+        aula_id=aula.id,
+        momento_do_fato=agora(),
+        producao=comprovante.texto,
+        comprovante_tipo=comprovante.tipo,
+        comprovante_referencia=referencia,
+        comprovante_tamanho=comprovante.tamanho if referencia else None,
+        comprovante_tipo_do_arquivo=comprovante.tipo_do_arquivo if referencia else None,
+        desfecho=desfecho_valido,
+        autor_id=operador.id,
+        papel_do_autor=operador.papel.value,
+    )
+    sessao.add(resultado)
+    sessao.flush()
+    missao = sessao.get(Missao, atividade.missao_id)
+    trilha = sessao.get(Trilha, missao.trilha_id)
+    creditar_pontuacao_do_resultado(sessao, resultado=resultado, atividade=atividade, trilha=trilha)
+    creditar_ponto_extra_do_resultado(sessao, resultado=resultado, detalhe=atividade.titulo)
     return resultado
 
 

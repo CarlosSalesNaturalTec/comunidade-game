@@ -151,9 +151,21 @@ export function DesafioDeDesbloqueio({
   const [tipo, definirTipo] = useState<TipoDeDesafioDeDesbloqueio>(
     ehSondagem ? "quiz" : (missao.tipo_do_desafio_de_desbloqueio ?? "quiz"),
   );
-  const [enunciado, definirEnunciado] = useState(
-    missao.desafio_de_desbloqueio_enunciado ?? "",
+  // O prático é uma atividade da missão marcada como prático: o enunciado é
+  // o dela, e o ponto é o da tabela da atividade. A atividade em equipe
+  // on-line não serve — o prático em equipe é só presencial (`RF-09-155`,
+  // `RN-09-68`, `RN-09-70`).
+  const [atividadeDoPraticoId, definirAtividadeDoPraticoId] = useState(
+    missao.desafio_pratico_atividade_id ?? "",
   );
+  const atividadesElegiveis = missao.atividades.filter(
+    (atividade) =>
+      !(atividade.modalidade !== "individual" && atividade.formato !== "presencial"),
+  );
+  const praticoLegado =
+    missao.tipo_do_desafio_de_desbloqueio === "pratico" &&
+    !missao.desafio_pratico_atividade_id;
+  const idDaAtividade = useId();
   // Os três do prático reabrem do que a missão trouxe — prático declarado
   // antes de 2026-11-04 chega com os três nulos e abre para ser completado
   // (`RF-09-129` a `RF-09-131`, `RN-09-50`).
@@ -349,6 +361,10 @@ export function DesafioDeDesbloqueio({
       definirErro("O quiz precisa de ao menos uma pergunta.");
       return;
     }
+    if (tipo === "pratico" && !atividadeDoPraticoId) {
+      definirErro("Escolha a atividade da missão que é o desafio prático.");
+      return;
+    }
     definirErro(null);
     definirEnviando(true);
     try {
@@ -356,7 +372,7 @@ export function DesafioDeDesbloqueio({
         missao.id,
         {
           tipo,
-          enunciado: tipo === "pratico" ? enunciado : null,
+          ...(tipo === "pratico" ? { atividade_do_pratico_id: atividadeDoPraticoId } : {}),
           perguntas: tipo === "quiz" ? perguntas.map(comoEntrada) : null,
           // No quiz os três vão nulos: o núcleo os recusa se chegarem
           // (`RN-09-50`).
@@ -436,7 +452,35 @@ export function DesafioDeDesbloqueio({
 
       {tipo === "pratico" && (
         <>
-          <Campo rotulo="Enunciado" valor={enunciado} aoAlterar={definirEnunciado} />
+          {praticoLegado && (
+            <Aviso tipo="erro">
+              Este desafio prático é anterior à regra nova: escolha a atividade da missão que
+              ele é. Até lá, ninguém entrega nem é julgado nele.
+            </Aviso>
+          )}
+          <div className="cg-campo">
+            <label htmlFor={idDaAtividade}>Atividade que é o desafio prático</label>
+            <select
+              id={idDaAtividade}
+              value={atividadeDoPraticoId}
+              onChange={(evento) => definirAtividadeDoPraticoId(evento.target.value)}
+            >
+              <option value="">Escolha a atividade</option>
+              {atividadesElegiveis.map((atividade) => (
+                <option key={atividade.id} value={atividade.id}>
+                  {atividade.titulo}
+                </option>
+              ))}
+            </select>
+          </div>
+          <p className="desafio-de-desbloqueio__ajuda">
+            {missao.atividades.length === 0
+              ? "Esta missão ainda não tem atividade. Cadastre a atividade do desafio no " +
+                "bloco Atividades e volte aqui para marcá-la."
+              : "O Guerreiro(a) lê o título e a descrição da atividade como enunciado. O " +
+                "ponto é o da atividade, lançado quando você julga que cumpriu. Atividade " +
+                "em equipe on-line não pode ser o prático: em equipe, só presencial."}
+          </p>
           <div className="cg-campo">
             <label htmlFor={idDaForma}>Forma de comprovação aceita</label>
             <select

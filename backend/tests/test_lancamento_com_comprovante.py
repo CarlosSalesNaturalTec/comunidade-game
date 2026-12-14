@@ -10,6 +10,7 @@ from nucleo.armazenamento.disco import ArmazenamentoEmDisco
 from nucleo.criacoes_originais.modelo import TipoDeProducaoDaCriacaoOriginal
 from nucleo.erros import ArquivoAcimaDoTeto, ErroDeValidacao, PermissaoNegada
 from nucleo.personas.modelo import Papel
+from nucleo.pontuacao.modelo import PontoRegular
 from nucleo.resultados.modelo import DesfechoDoResultado, Resultado
 from nucleo.resultados.regra import (
     ComprovanteDeclarado,
@@ -46,7 +47,8 @@ def cenario(
     criar_inscricao_na_trilha,
 ):
     """Mestre autor, Guerreiro(a) inscrito e uma atividade numa missão sem
-    desafio; `pratico(forma)` transforma a missão num prático."""
+    desafio; `pratico(forma)` transforma a missão num prático, marcando a
+    atividade como o prático dela (`RF-09-155`)."""
     mestre = criar_persona(Papel.mestre)
     comunidade = criar_comunidade()
     guerreiro = criar_persona(Papel.guerreiro, comunidade=comunidade)
@@ -60,6 +62,7 @@ def cenario(
         missao.tipo_do_desafio_de_desbloqueio = TipoDeDesafioDeDesbloqueio.pratico
         missao.desafio_pratico_forma_de_comprovacao = forma
         missao.desafio_pratico_criterio_de_aceite = "Só a produção, sem rosto."
+        missao.atividade_do_pratico_id = atividade.id
         sessao.commit()
 
     return {
@@ -318,6 +321,42 @@ def test_quiz_nao_pede_julgamento(sessao, cenario):
     sessao.commit()
     resultado = _lancar(sessao, cenario, comprovante=ComprovanteDeclarado("texto", "Fiz."))
     assert resultado.id is not None
+
+
+def test_atividade_nao_marcada_nao_pede_nem_aceita_julgamento(sessao, cenario, criar_atividade):
+    """`RN-09-65`: só a atividade marcada como prático traz o julgamento; a
+    outra atividade da mesma missão se lança como qualquer atividade."""
+    cenario["pratico"](TipoDeProducaoDaCriacaoOriginal.texto)
+    outra = criar_atividade(cenario["missao"], cenario["mestre"], titulo="Roda de conversa")
+    c = {**cenario, "atividade": outra}
+    with pytest.raises(ErroDeValidacao) as erro:
+        _lancar(
+            sessao,
+            c,
+            comprovante=ComprovanteDeclarado("texto", "Fiz."),
+            julgamento=JulgamentoDeclarado(cumpriu=True),
+        )
+    assert erro.value.campo == "julgamento_do_pratico"
+    sessao.rollback()
+    assert _lancar(sessao, c, comprovante=ComprovanteDeclarado("texto", "Fiz.")) is not None
+
+
+def test_cumpriu_no_lancamento_credita_so_a_tabela_da_atividade(sessao, cenario):
+    """`RN-09-68`: o cumpriu não credita à parte — vale a tabela da atividade
+    (10 na individual realizada), sem os 5 do antigo desafio prático."""
+    cenario["pratico"](TipoDeProducaoDaCriacaoOriginal.texto)
+    _lancar(
+        sessao,
+        cenario,
+        comprovante=ComprovanteDeclarado("texto", "Visto no encontro."),
+        julgamento=JulgamentoDeclarado(cumpriu=True, publicavel=True),
+    )
+    ponto = (
+        sessao.query(PontoRegular)
+        .filter_by(guerreiro_id=cenario["guerreiro"].id, trilha_id=cenario["trilha"].id)
+        .one()
+    )
+    assert ponto.total == 10
 
 
 def test_declaracao_pendente_e_julgada_com_a_entrega_do_guerreiro(

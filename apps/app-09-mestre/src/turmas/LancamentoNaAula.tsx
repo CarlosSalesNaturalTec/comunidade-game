@@ -209,7 +209,7 @@ export function LancamentoNaAula({ aula, atividadesPresenciais, resolverNick }: 
     definirErroDaSituacao(null);
     if (!token || !atividade || !guerreiroId) return;
     let cancelado = false;
-    lerSituacaoDoPratico(atividade.missao_id, guerreiroId, token)
+    lerSituacaoDoPratico(atividade.missao_id, guerreiroId, token, atividade.id)
       .then((lida) => {
         if (cancelado) return;
         definirSituacao(lida);

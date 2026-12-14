@@ -24,6 +24,7 @@ from ..culminancias.rotas import CulminanciaSaida, saida_da_culminancia
 from ..desafios_extras.modelo import DesafioExtra
 from ..desafios_extras.regra import desafios_extras_elegiveis_do_guerreiro
 from ..desafios_extras.regra import quantidade_restante as calcular_quantidade_restante_do_extra
+from ..equipes.modelo import Equipe
 from ..erros import NaoEncontrado, PermissaoNegada
 from ..ods.modelo import EtiquetaOds
 from ..ods.regra import cobertura_por_trilha
@@ -50,6 +51,7 @@ from .regra import (
     abrir_envio_da_comprovacao,
     abrir_envio_da_imagem_da_pergunta,
     acrescentar_pergunta_do_desbloqueio,
+    atividade_do_pratico,
     atividade_vigente,
     confirmar_envio_da_comprovacao,
     confirmar_envio_da_imagem_da_pergunta,
@@ -61,12 +63,14 @@ from .regra import (
     criar_atividade,
     criar_missao,
     criar_trilha,
+    declaracoes_da_mesma_equipe,
     declarar_cadencia_de_retomada,
     declarar_desafio_de_desbloqueio,
     derivar_percurso,
     desafios_em_aberto_do_guerreiro,
     despublicar_trilha,
     duplicar_trilha,
+    enunciado_do_pratico,
     excluir_missao,
     fatos_da_atividade,
     inscrever_na_trilha,
@@ -82,11 +86,14 @@ from .regra import (
     obter_proxima_missao,
     perguntas_do_desbloqueio,
     perguntas_do_desbloqueio_por_missao,
+    pratico_e_legado,
+    pratico_em_equipe,
     publicar_trilha,
     remover_atividade,
     remover_pergunta_do_desbloqueio,
     retomadas_em_aberto_do_guerreiro,
     submeter_desafio_de_desbloqueio,
+    submeter_pratico_da_equipe,
 )
 
 roteador = APIRouter()
@@ -391,6 +398,9 @@ class MissaoDoMestreSaida(MissaoSaida):
     desafio_pratico_criterio_de_aceite: str | None = None
     desafio_pratico_titulo_curto: str | None = None
     desafio_pratico_kit_apresentado: KitApresentadoSaida | None = None
+    # A atividade marcada como prático; nula no prático legado, que a tela
+    # sinaliza para o Mestre marcar (`RF-09-155`, `RN-09-69`).
+    desafio_pratico_atividade_id: uuid.UUID | None = None
 
 
 class TrilhaDoMestreSaida(TrilhaSaida):
@@ -534,7 +544,8 @@ def listar_minhas_trilhas_rota(
                     ).model_dump(),
                     desafios_de_coleta=_desafios_de_coleta_da_missao(sessao_bd, missao),
                     tipo_do_desafio_de_desbloqueio=missao.tipo_do_desafio_de_desbloqueio,
-                    desafio_de_desbloqueio_enunciado=missao.desafio_de_desbloqueio_enunciado,
+                    desafio_de_desbloqueio_enunciado=enunciado_do_pratico(sessao_bd, missao),
+                    desafio_pratico_atividade_id=missao.atividade_do_pratico_id,
                     desafio_pratico_forma_de_comprovacao=(
                         missao.desafio_pratico_forma_de_comprovacao
                     ),
@@ -1052,6 +1063,9 @@ class DesafioDeDesbloqueioSaida(BaseModel):
     criterio_de_aceite: str | None = None
     titulo_curto: str | None = None
     kit_apresentado: KitApresentadoSaida | None = None
+    # O prático em equipe se entrega pela equipe da aula, no caminho das
+    # equipes, nunca pelo percurso individual (`RN-04-43`).
+    em_equipe: bool = False
 
 
 class ComprovacaoDoPraticoSaida(BaseModel):
@@ -1168,12 +1182,13 @@ def _saida_do_desafio_de_desbloqueio(
             ]
     return DesafioDeDesbloqueioSaida(
         tipo=missao.tipo_do_desafio_de_desbloqueio,
-        enunciado=missao.desafio_de_desbloqueio_enunciado,
+        enunciado=enunciado_do_pratico(sessao, missao),
         perguntas=perguntas,
         forma_de_comprovacao=missao.desafio_pratico_forma_de_comprovacao,
         criterio_de_aceite=missao.desafio_pratico_criterio_de_aceite,
         titulo_curto=missao.desafio_pratico_titulo_curto,
         kit_apresentado=_saida_do_kit(sessao, missao),
+        em_equipe=pratico_em_equipe(sessao, missao),
     )
 
 
@@ -1229,10 +1244,12 @@ class DeclararDesafioDeDesbloqueioEntrada(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     tipo: str
-    # O quiz traz `perguntas`, uma ou mais; o prático traz `enunciado`
-    # (`RF-09-118`, design — decisões 2 e 6). A recusa de cada caso é da
-    # regra, não do schema, para que a mensagem chegue ao Mestre por campo.
+    # O quiz traz `perguntas`, uma ou mais; o prático traz a atividade
+    # marcada, cujo título e descrição são o enunciado (`RF-09-118`,
+    # `RF-09-155`). A recusa de cada caso é da regra, não do schema, para que
+    # a mensagem chegue ao Mestre por campo.
     enunciado: str | None = None
+    atividade_do_pratico_id: uuid.UUID | None = None
     perguntas: list[PerguntaDoDesbloqueioEntrada] | None = None
     # Só do prático, e anuláveis aqui de propósito: é a regra que exige os
     # três no prático e os recusa no quiz, com a mensagem por campo
@@ -1258,6 +1275,7 @@ class MissaoComDesafioDeDesbloqueioSaida(MissaoSaida):
     desafio_pratico_criterio_de_aceite: str | None = None
     desafio_pratico_titulo_curto: str | None = None
     desafio_pratico_kit_apresentado: KitApresentadoSaida | None = None
+    desafio_pratico_atividade_id: uuid.UUID | None = None
 
 
 @roteador.post("/missoes/{id_da_missao}/desbloqueio")
@@ -1287,13 +1305,15 @@ def declarar_desafio_de_desbloqueio_rota(
         criterio_de_aceite=entrada.criterio_de_aceite,
         titulo_curto=entrada.titulo_curto,
         kit_apresentado_id=entrada.kit_apresentado_id,
+        atividade_do_pratico_id=entrada.atividade_do_pratico_id,
     )
     sessao_bd.commit()
     perguntas = perguntas_do_desbloqueio(sessao_bd, missao_id=missao.id)
     return MissaoComDesafioDeDesbloqueioSaida(
         **_saida_da_missao(missao, etiquetas=_etiquetas_da_missao(sessao_bd, missao)).model_dump(),
         tipo_do_desafio_de_desbloqueio=missao.tipo_do_desafio_de_desbloqueio,
-        desafio_de_desbloqueio_enunciado=missao.desafio_de_desbloqueio_enunciado,
+        desafio_de_desbloqueio_enunciado=enunciado_do_pratico(sessao_bd, missao),
+        desafio_pratico_atividade_id=missao.atividade_do_pratico_id,
         perguntas_do_desbloqueio=_saida_das_perguntas_ao_autor(perguntas),
         desafio_pratico_forma_de_comprovacao=missao.desafio_pratico_forma_de_comprovacao,
         desafio_pratico_criterio_de_aceite=missao.desafio_pratico_criterio_de_aceite,
@@ -1530,6 +1550,55 @@ def submeter_desafio_de_desbloqueio_rota(
     )
 
 
+class SubmeterPraticoDaEquipeEntrada(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    comprovacao: str | None = None
+    entrega_presencial: bool = False
+
+
+class SubmeterPraticoDaEquipeSaida(BaseModel):
+    aguardando_mestre: bool
+    # Quantos integrantes presentes a declaração alcançou (`RF-09-156`).
+    integrantes_declarados: int
+    comprovacao_entregue: ComprovacaoDoPraticoSaida | None = None
+
+
+@roteador.post("/equipes/{id_da_equipe}/missoes/{id_da_missao}/desbloqueio", status_code=201)
+def submeter_pratico_da_equipe_rota(
+    id_da_equipe: uuid.UUID,
+    id_da_missao: uuid.UUID,
+    entrada: SubmeterPraticoDaEquipeEntrada,
+    contexto: Annotated[ContextoDaSessao, Depends(exigir_persona)],
+    sessao_bd: Annotated[Session, Depends(obter_sessao)],
+) -> SubmeterPraticoDaEquipeSaida:
+    """`RF-04-85`, `RN-04-43`, `RF-09-156`: a equipe da aula declara o
+    prático em equipe uma vez, pelo aparelho dela, e a declaração vale para
+    cada integrante presente. A mídia sobe pelas rotas de envio do próprio
+    integrante que entrega e se propaga aos demais na confirmação."""
+    _exigir_guerreiro(contexto)
+    operador = sessao_bd.get(Persona, contexto.persona_id)
+    equipe = sessao_bd.get(Equipe, id_da_equipe)
+    missao = _obter_missao(sessao_bd, id_da_missao, vigente=False)
+    declarados = submeter_pratico_da_equipe(
+        sessao_bd,
+        operador=operador,
+        equipe=equipe,
+        missao=missao,
+        comprovacao=entrada.comprovacao,
+        entrega_presencial=entrada.entrega_presencial,
+    )
+    sessao_bd.commit()
+    do_operador = next(
+        (linha for linha in declarados if linha.guerreiro_id == operador.id), declarados[0]
+    )
+    return SubmeterPraticoDaEquipeSaida(
+        aguardando_mestre=True,
+        integrantes_declarados=len(declarados),
+        comprovacao_entregue=_saida_da_comprovacao(missao, do_operador),
+    )
+
+
 class AbrirEnvioDaComprovacaoEntrada(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -1618,6 +1687,11 @@ def ler_comprovacao_do_pratico_rota(
     return Response(content=arquivo.bytes_do_arquivo, media_type=arquivo.tipo_mime)
 
 
+class IntegranteDeclaradoSaida(BaseModel):
+    guerreiro_id: uuid.UUID
+    guerreiro_nome: str | None
+
+
 class DesbloqueioPendenteSaida(BaseModel):
     id: uuid.UUID
     guerreiro_id: uuid.UUID
@@ -1631,6 +1705,13 @@ class DesbloqueioPendenteSaida(BaseModel):
     # arquivo.
     criterio_de_aceite: str | None = None
     comprovacao_entregue: ComprovacaoDoPraticoSaida | None = None
+    # O prático é a atividade marcada: a bancada mostra qual, sinaliza o
+    # legado sem marca e agrupa a declaração da equipe num item só, com os
+    # integrantes declarados (`RF-09-156`, `RN-09-69`).
+    atividade_titulo: str | None = None
+    legado: bool = False
+    equipe_id: uuid.UUID | None = None
+    integrantes: list[IntegranteDeclaradoSaida] = []
 
 
 @roteador.get("/missoes/desbloqueios-pendentes")
@@ -1643,21 +1724,36 @@ def listar_desbloqueios_pendentes_rota(
     operador = sessao_bd.get(Persona, contexto.persona_id)
     pendentes = listar_desbloqueios_praticos_pendentes(sessao_bd, operador=operador)
     saida = []
+    grupos: dict[tuple, DesbloqueioPendenteSaida] = {}
     for pendente in pendentes:
         guerreiro = sessao_bd.get(Persona, pendente.guerreiro_id)
-        missao = sessao_bd.get(Missao, pendente.missao_id)
-        saida.append(
-            DesbloqueioPendenteSaida(
-                id=pendente.id,
-                guerreiro_id=pendente.guerreiro_id,
-                guerreiro_nome=guerreiro.nome if guerreiro is not None else None,
-                missao_id=pendente.missao_id,
-                missao_titulo=missao.titulo,
-                momento=pendente.momento.isoformat(),
-                criterio_de_aceite=missao.desafio_pratico_criterio_de_aceite,
-                comprovacao_entregue=_saida_da_comprovacao(missao, pendente),
-            )
+        nome = guerreiro.nome if guerreiro is not None else None
+        chave = (pendente.missao_id, pendente.equipe_id, pendente.aula_id)
+        integrante = IntegranteDeclaradoSaida(
+            guerreiro_id=pendente.guerreiro_id, guerreiro_nome=nome
         )
+        if pendente.equipe_id is not None and chave in grupos:
+            grupos[chave].integrantes.append(integrante)
+            continue
+        missao = sessao_bd.get(Missao, pendente.missao_id)
+        atividade = atividade_do_pratico(sessao_bd, missao)
+        item = DesbloqueioPendenteSaida(
+            id=pendente.id,
+            guerreiro_id=pendente.guerreiro_id,
+            guerreiro_nome=nome,
+            missao_id=pendente.missao_id,
+            missao_titulo=missao.titulo,
+            momento=pendente.momento.isoformat(),
+            criterio_de_aceite=missao.desafio_pratico_criterio_de_aceite,
+            comprovacao_entregue=_saida_da_comprovacao(missao, pendente),
+            atividade_titulo=atividade.titulo if atividade is not None else None,
+            legado=pratico_e_legado(missao),
+            equipe_id=pendente.equipe_id,
+            integrantes=[integrante],
+        )
+        if pendente.equipe_id is not None:
+            grupos[chave] = item
+        saida.append(item)
     return saida
 
 
@@ -1665,12 +1761,14 @@ class JulgarDesafioPraticoEntrada(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     # Os **dois vereditos** e o motivo, num ato só (`RF-09-133`, `RF-09-134`):
-    # `cumpriu` abre a missão seguinte e credita os 5 pontos, `publicavel` leva
-    # a entrega à vitrine, e o motivo é exigido em todo veredito negativo
-    # (`RN-09-53`). O julgamento é atômico — a recusa de um não grava o outro.
+    # `cumpriu` abre a missão seguinte e grava o Resultado da atividade marcada
+    # com o `desfecho` (`RN-09-68`), `publicavel` leva a entrega à vitrine, e o
+    # motivo é exigido em todo veredito negativo (`RN-09-53`). O julgamento é
+    # atômico — a recusa de um não grava o outro.
     cumpriu: bool
     publicavel: bool = False
     motivo: str | None = None
+    desfecho: str | None = None
 
 
 @roteador.post("/missoes/{id_da_missao}/desbloqueios/{id_do_guerreiro}/julgamento")
@@ -1681,27 +1779,33 @@ def julgar_desafio_pratico_rota(
     contexto: Annotated[ContextoDaSessao, Depends(exigir_persona)],
     sessao_bd: Annotated[Session, Depends(obter_sessao)],
 ) -> JulgamentoDoPraticoSaida:
-    """`RF-09-117`, `RF-09-133` a `RF-09-135`: o Mestre autor julga nos dois
-    vereditos — cumprido, a declaração vira o desbloqueio de fato, abre a
-    missão seguinte e credita os 5 pontos; recusado, ela **permanece** com o
-    veredito e o motivo, e o Guerreiro(a) entrega de novo, sem limite
-    (`RN-05-20`, `RN-09-54`)."""
+    """`RF-09-117`, `RF-09-133`: o Mestre autor julga nos dois vereditos —
+    cumprido, a declaração vira o desbloqueio de fato, abre a missão seguinte e
+    grava o Resultado da atividade marcada, com o desfecho (`RN-09-68`); a
+    declaração da equipe é julgada num ato para cada integrante declarado
+    (`RF-09-156`); recusado, ela **permanece** com o veredito e o motivo, e o
+    Guerreiro(a) entrega de novo, sem limite (`RN-05-20`, `RN-09-54`)."""
     operador = sessao_bd.get(Persona, contexto.persona_id)
     desbloqueio = _obter_desbloqueio_do_guerreiro(
         sessao_bd, id_da_missao=id_da_missao, guerreiro_id=id_do_guerreiro
     )
     # O percurso antes do julgamento separa o marco que este julgamento
-    # alcança dos que já estavam alcançados (`RF-09-146`, design — decisão 4).
+    # alcança dos que já estavam alcançados, para cada Guerreiro(a) do grupo
+    # (`RF-09-146`, design — decisão 4).
     trilha_id = (
         sessao_bd.get(Missao, desbloqueio.missao_id).trilha_id if desbloqueio is not None else None
     )
-    desbloqueadas_antes = (
-        missoes_desbloqueadas_pelo_guerreiro(
-            sessao_bd, guerreiro_id=id_do_guerreiro, trilha_id=trilha_id
-        )
-        if trilha_id is not None
-        else set()
+    grupo = (
+        declaracoes_da_mesma_equipe(sessao_bd, desbloqueio)
+        if desbloqueio is not None and desbloqueio.cumpriu is None
+        else []
     )
+    antes = {
+        linha.guerreiro_id: missoes_desbloqueadas_pelo_guerreiro(
+            sessao_bd, guerreiro_id=linha.guerreiro_id, trilha_id=trilha_id
+        )
+        for linha in grupo
+    }
     julgado = julgar_desafio_pratico(
         sessao_bd,
         operador=operador,
@@ -1709,16 +1813,20 @@ def julgar_desafio_pratico_rota(
         cumpriu=entrada.cumpriu,
         publicavel=entrada.publicavel,
         motivo=entrada.motivo,
+        desfecho=entrada.desfecho,
     )
     entregues = []
     if julgado.cumpriu:
-        entregues = entregar_na_aprovacao(
-            sessao_bd,
-            operador=operador,
-            guerreiro=sessao_bd.get(Persona, id_do_guerreiro),
-            trilha_id=trilha_id,
-            desbloqueadas_antes=desbloqueadas_antes,
-        )
+        for guerreiro_id, desbloqueadas_antes in antes.items():
+            entregas = entregar_na_aprovacao(
+                sessao_bd,
+                operador=operador,
+                guerreiro=sessao_bd.get(Persona, guerreiro_id),
+                trilha_id=trilha_id,
+                desbloqueadas_antes=desbloqueadas_antes,
+            )
+            if guerreiro_id == id_do_guerreiro:
+                entregues = entregas
     sessao_bd.commit()
     saida = _saida_do_julgamento(julgado)
     assert saida is not None  # acabou de ser julgada
@@ -1739,6 +1847,7 @@ class SituacaoDoPraticoSaida(BaseModel):
     motivo_do_julgamento: str | None
     comprovacao_entregue: ComprovacaoDoPraticoSaida | None
     exige_julgamento: bool
+    atividade_do_pratico_id: uuid.UUID | None = None
 
 
 @roteador.get("/missoes/{id_da_missao}/desbloqueios/{id_do_guerreiro}")
@@ -1747,15 +1856,18 @@ def ler_situacao_do_pratico_rota(
     id_do_guerreiro: uuid.UUID,
     contexto: Annotated[ContextoDaSessao, Depends(exigir_persona)],
     sessao_bd: Annotated[Session, Depends(obter_sessao)],
+    id_da_atividade: uuid.UUID | None = None,
 ) -> SituacaoDoPraticoSaida:
     """`RF-09-150`: ao Mestre autor da trilha e ao Admin — a posse é de
-    `ler_situacao_do_pratico`, a mesma do julgamento."""
+    `ler_situacao_do_pratico`, a mesma do julgamento. Com `id_da_atividade`,
+    o julgamento só é exigido se ela é a marcada como prático (`RN-09-65`)."""
     missao = sessao_bd.get(Missao, id_da_missao)
     situacao = ler_situacao_do_pratico(
         sessao_bd,
         missao=missao,
         guerreiro_id=id_do_guerreiro,
         operador=sessao_bd.get(Persona, contexto.persona_id),
+        atividade_id=id_da_atividade,
     )
     tipo = missao.tipo_do_desafio_de_desbloqueio
     return SituacaoDoPraticoSaida(
@@ -1771,6 +1883,7 @@ def ler_situacao_do_pratico_rota(
         if situacao.tem_pratico
         else None,
         exige_julgamento=situacao.exige_julgamento,
+        atividade_do_pratico_id=missao.atividade_do_pratico_id,
     )
 
 

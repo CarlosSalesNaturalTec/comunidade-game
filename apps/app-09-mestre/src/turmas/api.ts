@@ -141,7 +141,8 @@ export function abrirEnvioDoComprovante(
 export type EstadoDoPratico = "sem_declaracao" | "aguardando" | "nao_cumpriu" | "cumpriu";
 
 // O que a tela precisa para saber se pede o julgamento do prático
-// (`RF-09-150`, `RN-09-65`).
+// (`RF-09-150`, `RN-09-65`). Lida com a atividade do lançamento: só a marcada
+// como prático pede o julgamento.
 export interface SituacaoDoPratico {
   missao_id: string;
   tipo_do_desafio: "quiz" | "pratico" | null;
@@ -151,15 +152,18 @@ export interface SituacaoDoPratico {
   motivo_do_julgamento: string | null;
   comprovacao_entregue: ComprovacaoEntregue | null;
   exige_julgamento: boolean;
+  atividade_do_pratico_id?: string | null;
 }
 
 export function lerSituacaoDoPratico(
   idDaMissao: string,
   idDoGuerreiro: string,
   token: string,
+  idDaAtividade?: string,
 ): Promise<SituacaoDoPratico> {
+  const consulta = idDaAtividade ? `?id_da_atividade=${idDaAtividade}` : "";
   return chamarNucleo<SituacaoDoPratico>(
-    `/v1/missoes/${idDaMissao}/desbloqueios/${idDoGuerreiro}`,
+    `/v1/missoes/${idDaMissao}/desbloqueios/${idDoGuerreiro}${consulta}`,
     { token },
   );
 }

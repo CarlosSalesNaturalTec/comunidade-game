@@ -18,6 +18,7 @@ from nucleo.trilhas.regra import (
     inscrever_na_trilha,
     submeter_desafio_de_desbloqueio,
 )
+from tests.conftest import atividade_para_o_pratico
 
 ONTEM = datetime.now(UTC) - timedelta(days=1)
 
@@ -82,7 +83,7 @@ def _declarar_e_submeter_pratico(sessao, c):
         operador=c["mestre"],
         missao=c["missao"],
         tipo="pratico",
-        enunciado="Monte o robô e mostre ao Mestre.",
+        atividade_do_pratico_id=atividade_para_o_pratico(sessao, c["missao"], c["mestre"]).id,
         forma_de_comprovacao="video",
         criterio_de_aceite="Só a produção aparece, nunca o rosto da criança.",
         titulo_curto="Robô de sucata",
@@ -98,7 +99,12 @@ def _julgar(cliente, criar_chave, criar_sessao_de_teste, c, cumpriu=True):
     token, _ = criar_sessao_de_teste(c["mestre"])
     return cliente.post(
         f"/v1/missoes/{c['missao'].id}/desbloqueios/{c['guerreiro'].id}/julgamento",
-        json={"cumpriu": cumpriu, "publicavel": False, "motivo": None if cumpriu else "Faltou."},
+        json={
+            "cumpriu": cumpriu,
+            "publicavel": False,
+            "motivo": None if cumpriu else "Faltou.",
+            "desfecho": "realizada" if cumpriu else None,
+        },
         headers={"X-Chave-Aplicacao": chave, "Authorization": f"Bearer {token}"},
     )
 

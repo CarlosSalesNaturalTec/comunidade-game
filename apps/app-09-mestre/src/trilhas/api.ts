@@ -164,7 +164,11 @@ export interface MissaoDaTrilha {
   // leitura pública e a do Guerreiro(a) nunca as trazem. Tipo nulo ou
   // ausente é missão **sem** desafio declarado.
   tipo_do_desafio_de_desbloqueio?: TipoDeDesafioDeDesbloqueio | null;
+  // No prático, o enunciado é o da atividade marcada; prático sem marca
+  // (`desafio_pratico_atividade_id` nulo) é legado e migra à mão
+  // (`RF-09-155`, `RN-09-69`).
   desafio_de_desbloqueio_enunciado?: string | null;
+  desafio_pratico_atividade_id?: string | null;
   perguntas_do_desbloqueio?: PerguntaDoDesbloqueio[];
   // Só do prático, e nulos no quiz: a forma que o Mestre aceita, o critério
   // sob o qual vai julgar e o título curto da vitrine (`RF-09-129` a
@@ -541,9 +545,10 @@ export function removerPerguntaDoDesbloqueio(
 
 export interface DeclararDesafioDeDesbloqueioEntrada {
   tipo: TipoDeDesafioDeDesbloqueio;
-  // O quiz manda `perguntas`, uma ou mais; o prático manda `enunciado`
-  // (`RF-09-118`, `RN-09-43`).
-  enunciado?: string | null;
+  // O quiz manda `perguntas`, uma ou mais; o prático marca uma atividade da
+  // missão, cujo título e descrição são o enunciado (`RF-09-118`,
+  // `RF-09-155`).
+  atividade_do_pratico_id?: string | null;
   perguntas?: PerguntaDoDesbloqueioEntrada[] | null;
   // Os três do prático. O núcleo os exige no prático e os recusa no quiz,
   // com a mensagem por campo (`RN-09-50`).
@@ -592,6 +597,13 @@ export interface DesbloqueioPendente {
   // julgar por ele: sem os dois, ele julga às cegas (`RF-09-132`).
   criterio_de_aceite: string | null;
   comprovacao_entregue: ComprovacaoEntregue | null;
+  // O prático é a atividade marcada; o legado, sem marca, não se julga até o
+  // Mestre marcá-la. A declaração da equipe da aula vem num item só, com os
+  // integrantes declarados, e é julgada num ato (`RF-09-156`, `RN-09-69`).
+  atividade_titulo?: string | null;
+  legado?: boolean;
+  equipe_id?: string | null;
+  integrantes?: { guerreiro_id: string; guerreiro_nome: string | null }[];
 }
 
 // As declarações de desafio prático ainda não julgadas, só das trilhas do
@@ -625,14 +637,21 @@ export interface JulgamentoDoPratico {
   recompensas_entregues?: string[];
 }
 
-// Cumprido, a missão seguinte abre para aquele Guerreiro(a) e os 5 pontos são
-// creditados; recusado, a declaração **permanece** com o motivo e ele entrega
-// de novo, sem limite e sem punição (`RF-09-133` a `RF-09-135`, `RN-09-54`,
-// `RN-05-20`).
+// Cumprido, a missão seguinte abre para aquele Guerreiro(a) e o Resultado da
+// atividade marcada é lançado com o desfecho; recusado, a declaração
+// **permanece** com o motivo e ele entrega de novo, sem limite e sem punição
+// (`RF-09-133`, `RN-09-54`, `RN-05-20`).
 export function julgarDesafioPratico(
   idDaMissao: string,
   idDoGuerreiro: string,
-  veredito: { cumpriu: boolean; publicavel: boolean; motivo: string | null },
+  veredito: {
+    cumpriu: boolean;
+    publicavel: boolean;
+    motivo: string | null;
+    // O desfecho da atividade marcada, exigido no cumpriu: é ele que define o
+    // ponto do Resultado lançado no julgamento (`RN-09-68`).
+    desfecho?: string | null;
+  },
   token: string,
 ): Promise<JulgamentoDoPratico> {
   return chamarNucleo<JulgamentoDoPratico>(

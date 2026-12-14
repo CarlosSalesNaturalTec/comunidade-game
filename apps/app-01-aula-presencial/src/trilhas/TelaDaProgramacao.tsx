@@ -15,6 +15,7 @@ import {
   obterProgramacaoDoEncontro,
 } from "../api/programacao";
 import { EntregaDaProducao } from "./EntregaDaProducao";
+import { EntregaDoPraticoDaEquipe } from "./EntregaDoPraticoDaEquipe";
 import { EquipeDaTrilha } from "./EquipeDaTrilha";
 import { TelaDoAssistente } from "./TelaDoAssistente";
 
@@ -273,11 +274,20 @@ export function TelaDaProgramacao({
             tokenDeTrabalho={tokenDeTrabalho}
           />
 
-          <EntregaDaProducao
-            equipeId={equipeId}
-            token={token}
-            producaoEsperada={item.atividade.producao_esperada}
-          />
+          {item.pratico_da_equipe ? (
+            <EntregaDoPraticoDaEquipe
+              equipeId={equipeId}
+              missaoId={item.missao_id}
+              token={token}
+              pratico={item.pratico_da_equipe}
+            />
+          ) : (
+            <EntregaDaProducao
+              equipeId={equipeId}
+              token={token}
+              producaoEsperada={item.atividade.producao_esperada}
+            />
+          )}
         </section>
       )}
     </Moldura>
