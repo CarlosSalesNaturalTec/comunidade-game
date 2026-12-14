@@ -188,18 +188,17 @@ Seis regras fecham o modelo:
   atividade é julgá-la**, em **dois vereditos**: se **cumpriu**, que abre a missão seguinte e
   credita o ponto da atividade (§5), e se a entrega é **publicável**, que a leva ou não à
   vitrine. Na atividade em equipe, o cumpriu vale para **cada integrante presente**, como o
-  resultado (§4). Enquanto não julga, a missão aguarda, nunca reprovada; não passando, nada se
-  credita, o Guerreiro(a) refaz sem punição e o motivo lhe chega em linguagem simples. Quando
-  o prático apresenta um **kit recebido** como recompensa de missão, o Mestre autor declara
-  qual: a comprovação aprovada é o primeiro registro daquele kit, e abre a customização dele
-  (§5).
+  resultado (§4): a comprovação aprovada entra no acervo de cada um e abre o kit de cada um.
+  Enquanto não julga, a missão aguarda, nunca reprovada; não passando, nada se credita, o
+  Guerreiro(a) refaz sem punição e o motivo lhe chega em linguagem simples. Quando o prático
+  apresenta um **kit recebido** como recompensa de missão, o Mestre autor declara qual: a
+  comprovação aprovada é o primeiro registro daquele kit, e abre a customização dele (§5).
 - **Toda tentativa fica registrada**, com o que o Guerreiro(a) respondeu em cada pergunta e
   se acertou — na sondagem como nos desbloqueios. É desse registro que sai a medida do que a
   trilha ensinou, ao fim do ciclo (documento 10).
 
-> **A definir:** no desafio prático em equipe, se a comprovação aprovada entra no acervo e abre
-> o kit de cada integrante presente ou só de quem a entregou; e como migram as missões que já
-> têm o prático declarado à parte das atividades.
+A missão que já tinha o prático declarado à parte das atividades **migra à mão**: o Mestre
+autor marca a atividade e declara nela o prático.
 
 ### 2.3 O modelo aplicado — três exemplos
 
