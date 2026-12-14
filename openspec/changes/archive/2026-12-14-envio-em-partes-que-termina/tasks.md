@@ -22,13 +22,13 @@
 
 ## 3. Testes
 
-- [x] 3.1 Em `comum/api/cliente.test.ts`, com a `RequisicaoDeMentira`: arquivo de três partes
-      cuja última responde 200 encerra com exatamente três `PUT`; arquivo de uma parte
-      encerra num `PUT`; sondagem `bytes */T` respondida com 200 devolve `T` e o laço não
-      envia nada; retomada com 308 `Range` no meio continua da posição confirmada; 308 sem
-      `Range` recomeça de 0; o progresso nunca recua (cenários de "O envio em partes termina
-      quando o armazenamento confirma o arquivo", `RF-09-19`, `RF-09-149`, `RF-05-40`,
-      `RF-05-91`).
+- [x] 3.1 Em `comum/api/cliente.test.ts`, com a `SessaoDeMentira`, que imita a sessão do
+      Cloud Storage: arquivo de três partes cuja última responde 200 encerra com exatamente
+      três `PUT`; arquivo de uma parte encerra num `PUT`; sondagem `bytes */T` respondida com
+      200 devolve `T` e o laço não envia nada; retomada com 308 `Range` no meio continua da
+      posição confirmada; 308 sem `Range` recomeça de 0; o progresso nunca recua (cenários de
+      "O envio em partes termina quando o armazenamento confirma o arquivo", `RF-09-19`,
+      `RF-09-149`, `RF-05-40`, `RF-05-91`).
 
 ## 4. Documentação
 
