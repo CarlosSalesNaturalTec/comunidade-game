@@ -92,6 +92,7 @@ SHALL dizer que a falha foi no envio, sem se apresentar como recusa do núcleo. 
 - **WHEN** o envio de uma parte falha antes de qualquer resposta chegar
 - **THEN** a camada diz que o envio falhou, e NEVER SHALL atribuir ao núcleo uma recusa que ele
   não deu
+
 ### Requirement: A sessão do adulto é guardada por aplicação e não vaza entre elas
 
 A camada de acesso SHALL guardar a sessão do adulto no armazenamento de sessão do navegador,
@@ -113,3 +114,35 @@ durar. A sessão aberta numa aplicação NEVER SHALL abrir sessão em outra. (`R
 
 - **WHEN** o adulto encerra a própria sessão
 - **THEN** a camada apaga o que guardou, e a reabertura da aplicação apresenta a entrada
+
+### Requirement: O envio em partes termina quando o armazenamento confirma o arquivo
+
+A camada de acesso SHALL enviar o arquivo pela sessão retomável parte a parte, avançando pela
+posição que o armazenamento confirma, e SHALL **encerrar o envio** assim que o armazenamento
+confirmar o arquivo inteiro: depois da confirmação, NEVER SHALL enviar nenhuma outra parte. A
+consulta de retomada a uma sessão já concluída SHALL apontar o arquivo como inteiro, e NEVER
+SHALL mandar reenviar desde o início. O progresso apresentado NEVER SHALL recuar depois de a
+parte ser confirmada. Vale para todo envio de mídia das aplicações — conteúdo e comprovante na
+App 09, criação original e comprovação do prático na App 05. (`RF-09-19`, `RF-09-149`,
+`RF-05-40`, `RF-05-91`)
+
+#### Scenario: Arquivo de várias partes termina na confirmação
+
+- **WHEN** o Mestre envia como comprovante um vídeo de 30 MB, maior que uma parte
+- **THEN** a camada envia cada parte uma única vez, encerra quando o armazenamento confirma o
+  arquivo, e o lançamento segue
+
+#### Scenario: Arquivo de uma parte só termina na confirmação
+
+- **WHEN** o arquivo cabe numa única parte e o armazenamento o confirma
+- **THEN** a camada encerra o envio sem nova parte
+
+#### Scenario: Retomada de sessão já concluída não reenvia nada
+
+- **WHEN** a aplicação consulta de onde retomar uma sessão que já recebeu o arquivo inteiro
+- **THEN** a camada aponta o arquivo como inteiro, e nenhum byte é reenviado
+
+#### Scenario: Retomada no meio continua da posição confirmada
+
+- **WHEN** a sessão confirmou parte do arquivo e a aplicação retoma o envio
+- **THEN** a camada envia a partir da posição confirmada até a confirmação do arquivo inteiro

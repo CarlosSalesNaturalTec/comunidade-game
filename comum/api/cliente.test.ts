@@ -5,8 +5,10 @@ import {
   ErroDaApi,
   ehRecusaDeChave,
   ehRecusaDeSessao,
+  enviarArquivoEmPartes,
   enviarParteComProgresso,
   lerArquivoDoNucleo,
+  TAMANHO_DA_PARTE_DO_ENVIO,
 } from "./cliente";
 
 function respostaMock(
@@ -352,5 +354,178 @@ describe("enviarParteComProgresso", () => {
 
     expect(erro).toBeInstanceOf(Error);
     expect(erro).not.toBeInstanceOf(ErroDaApi);
+  });
+});
+
+// Uma sessão retomável de mentira, no comportamento do Cloud Storage: grava
+// o que chega em sequência, responde 308 com o `Range` do que já tem e 200
+// quando o arquivo está inteiro — e 200 a qualquer `PUT` depois disso.
+class SessaoDeMentira {
+  static recebidos = 0;
+  static total = 0;
+  static faixas: string[] = [];
+  /** Quanto a sessão aceita de cada parte, para simular confirmação menor
+   * que a parte enviada. */
+  static aceitaAte: number | null = null;
+
+  status = 0;
+  responseText = "";
+  upload = { onprogress: null as ((evento: ProgressEvent) => void) | null };
+  onload: (() => void) | null = null;
+  onerror: (() => void) | null = null;
+  private faixa = "";
+  private cabecalhos: Record<string, string> = {};
+
+  open() {}
+  setRequestHeader(nome: string, valor: string) {
+    if (nome === "Content-Range") this.faixa = valor;
+  }
+  getResponseHeader(nome: string): string | null {
+    return this.cabecalhos[nome] ?? null;
+  }
+
+  send(parte: Blob) {
+    SessaoDeMentira.faixas.push(this.faixa);
+    queueMicrotask(() => {
+      const S = SessaoDeMentira;
+      const inicio = /^bytes (\d+)-/.exec(this.faixa);
+      if (S.recebidos < S.total && inicio && Number(inicio[1]) === S.recebidos) {
+        const aceito = S.aceitaAte === null ? parte.size : Math.min(parte.size, S.aceitaAte);
+        S.recebidos += aceito;
+      }
+      if (S.recebidos >= S.total) {
+        this.status = 200;
+      } else {
+        this.status = 308;
+        if (S.recebidos > 0) this.cabecalhos.Range = `bytes=0-${S.recebidos - 1}`;
+      }
+      this.onload?.();
+    });
+  }
+}
+
+describe("enviarArquivoEmPartes", () => {
+  const ENDERECO = "https://storage.teste/sessao";
+
+  function abrirSessao(total: number, recebidos = 0) {
+    SessaoDeMentira.total = total;
+    SessaoDeMentira.recebidos = recebidos;
+    SessaoDeMentira.faixas = [];
+    SessaoDeMentira.aceitaAte = null;
+  }
+
+  beforeEach(() => {
+    vi.stubGlobal("XMLHttpRequest", SessaoDeMentira);
+    configurarAcessoAoNucleo({
+      chaveDeAplicacao: "chave-de-teste",
+      urlDoNucleo: "https://nucleo.teste",
+    });
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("arquivo de várias partes encerra na confirmação, sem parte a mais", async () => {
+    // O defeito visto em produção: o vídeo de 30 MB subia inteiro e a tela
+    // seguia mandando partes de 5 MB à sessão concluída, sem fim
+    // (`RF-09-19`, `RF-09-149`).
+    const total = 2 * TAMANHO_DA_PARTE_DO_ENVIO + 10;
+    abrirSessao(total);
+
+    await enviarArquivoEmPartes(ENDERECO, new Blob([new Uint8Array(total)]), () => {});
+
+    expect(SessaoDeMentira.faixas).toEqual([
+      `bytes 0-${TAMANHO_DA_PARTE_DO_ENVIO - 1}/${total}`,
+      `bytes ${TAMANHO_DA_PARTE_DO_ENVIO}-${2 * TAMANHO_DA_PARTE_DO_ENVIO - 1}/${total}`,
+      `bytes ${2 * TAMANHO_DA_PARTE_DO_ENVIO}-${total - 1}/${total}`,
+    ]);
+    expect(SessaoDeMentira.recebidos).toBe(total);
+  });
+
+  it("arquivo de uma parte só encerra num único envio", async () => {
+    abrirSessao(100);
+
+    await enviarArquivoEmPartes(ENDERECO, new Blob([new Uint8Array(100)]), () => {});
+
+    expect(SessaoDeMentira.faixas).toEqual(["bytes 0-99/100"]);
+  });
+
+  it("retomada no meio continua da posição confirmada até o fim", async () => {
+    const total = 2 * TAMANHO_DA_PARTE_DO_ENVIO;
+    abrirSessao(total, TAMANHO_DA_PARTE_DO_ENVIO);
+
+    await enviarArquivoEmPartes(
+      ENDERECO,
+      new Blob([new Uint8Array(total)]),
+      () => {},
+      TAMANHO_DA_PARTE_DO_ENVIO,
+    );
+
+    expect(SessaoDeMentira.faixas).toEqual([
+      `bytes ${TAMANHO_DA_PARTE_DO_ENVIO}-${total - 1}/${total}`,
+    ]);
+  });
+
+  it("confirmação menor que a parte reenvia a partir do confirmado", async () => {
+    const total = 1000;
+    abrirSessao(total);
+    SessaoDeMentira.aceitaAte = 600;
+
+    await enviarArquivoEmPartes(ENDERECO, new Blob([new Uint8Array(total)]), () => {});
+
+    expect(SessaoDeMentira.faixas).toEqual(["bytes 0-999/1000", "bytes 600-999/1000"]);
+  });
+
+  it("o progresso informado nunca recua e termina no total", async () => {
+    const total = 1000;
+    abrirSessao(total);
+    SessaoDeMentira.aceitaAte = 600;
+    const informados: number[] = [];
+
+    await enviarArquivoEmPartes(ENDERECO, new Blob([new Uint8Array(total)]), (enviados) =>
+      informados.push(enviados),
+    );
+
+    for (let i = 1; i < informados.length; i++) {
+      expect(informados[i]).toBeGreaterThanOrEqual(informados[i - 1]);
+    }
+    expect(informados.at(-1)).toBe(total);
+  });
+
+  it("a sondagem de sessão já concluída aponta o arquivo inteiro", async () => {
+    // Sessão concluída responde 200 à sondagem; devolver o tamanho da
+    // parte vazia (0) mandava reenviar desde o início (`RF-09-19`).
+    abrirSessao(4096, 4096);
+
+    const resultado = await enviarParteComProgresso(
+      ENDERECO,
+      new Blob([]),
+      "bytes */4096",
+      () => {},
+    );
+
+    expect(resultado).toEqual({ concluido: true, bytesRecebidos: 4096 });
+  });
+
+  it("retomada a partir do total de sessão concluída não envia nada", async () => {
+    abrirSessao(4096, 4096);
+
+    await enviarArquivoEmPartes(ENDERECO, new Blob([new Uint8Array(4096)]), () => {}, 4096);
+
+    expect(SessaoDeMentira.faixas).toEqual([]);
+  });
+
+  it("308 sem Range recomeça do zero", async () => {
+    abrirSessao(4096);
+
+    const resultado = await enviarParteComProgresso(
+      ENDERECO,
+      new Blob([]),
+      "bytes */4096",
+      () => {},
+    );
+
+    expect(resultado).toEqual({ concluido: false, bytesRecebidos: 0 });
   });
 });
