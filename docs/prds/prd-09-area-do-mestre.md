@@ -8,7 +8,7 @@
 | Aplicação        | App 09 — Área do Mestre                                                |
 | Onda             | 3                                                                      |
 | Situação         | aprovado                                                               |
-| Versão e data    | v11 — 2026-12-01                                                       |
+| Versão e data    | v12 — 2026-12-14                                                       |
 | Depende de       | PRD-01                                                                 |
 | Documentos-fonte | 02 §§1–4, 03 §§1, 11, 04 §1, 05 §§3, 5, 6, 06, 07, 11 §§2, 4, 5, 7, 15 |
 
@@ -189,8 +189,8 @@ Guerreiras que percorrem as suas trilhas.
 2. Na tela da aula, lança o resultado de uma atividade sua, um Guerreiro(a) por envio: escolhe
    a atividade, digita o nick e anexa o **comprovante** do que ele produziu.
 3. Atribui o resultado: **realizada**, **com mérito** ou **mérito extra por auxílio aos
-   colegas** — e, se a missão tem desafio prático que ele ainda não cumpriu, julga-o no mesmo
-   envio.
+   colegas** — e, se a atividade é a marcada como prático e ele ainda não a cumpriu, o
+   lançamento é o julgamento.
 4. Registra a presença do seu encontro e ajusta o que o App 01 não capturou.
 5. Alcançado um **marco** com recompensa declarada, a entrega aparece como pendência do
    Mestre e a baixa vai para o livro-razão quando ele confirma. Se o marco é o prático que ele
@@ -308,7 +308,7 @@ Guerreiras que percorrem as suas trilhas.
 
 | ID          | Requisito                                                                                                                                                                                                                                                                                                           | Prioridade |
 | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
-| `RF-09-26`  | Mestre cria o desafio de desbloqueio da missão, na forma de quiz ou de desafio prático                                                                                                                                                                                                                              | essencial  |
+| `RF-09-26`  | Mestre cria o desafio de desbloqueio da missão, na forma de quiz ou marcando como prático uma das atividades dela                                                                                                                                                                                                   | essencial  |
 | `RF-09-27`  | Mestre cria desafio de coleta declarando o que se mede, a cadência, a vigência e a granularidade                                                                                                                                                                                                                    | essencial  |
 | `RF-09-28`  | Desafio de coleta declara quantos registros pontuam por período de cadência                                                                                                                                                                                                                                         | essencial  |
 | `RF-09-29`  | Mestre define a culminância: o que a criação original precisa ser e o critério de validação                                                                                                                                                                                                                         | essencial  |
@@ -321,7 +321,7 @@ Guerreiras que percorrem as suas trilhas.
 | `RF-09-152` | Mestre autor do desafio de coleta emite, na série de um Guerreiro(a), a credencial de dispositivo do sensor de temperatura                                                                                                                                                                                          | essencial  |
 | `RF-09-153` | A emissão entrega o arquivo de configuração do sensor preenchido — endereço do núcleo, chave do sensor, credencial, série, unidade e certificado raiz —, faltando só a rede Wi-Fi                                                                                                                                   | essencial  |
 | `RF-09-154` | Mestre autor do desafio de coleta lista as séries abertas nele, com o nick do Guerreiro(a), o local, o estado e se há sensor com credencial ativa                                                                                                                                                                   | essencial  |
-| `RF-09-117` | No desafio de desbloqueio em forma de prático, o Mestre autor julga se o Guerreiro(a) que declarou tê-lo cumprido passou, abrindo a missão seguinte para ele; no quiz, o núcleo afere sozinho (documento 11 §2.2)                                                                                                   | essencial  |
+| `RF-09-117` | No desafio prático, o Mestre autor julga se o Guerreiro(a) cumpriu ao lançar o resultado da atividade marcada, abrindo a missão seguinte para ele; no quiz, o núcleo afere sozinho (documento 11 §2.2)                                                                                                              | essencial  |
 | `RF-09-118` | Quiz do desbloqueio aceita quantas perguntas o Mestre declarar, cada uma com quatro alternativas e uma correta                                                                                                                                                                                                      | essencial  |
 | `RF-09-119` | Mestre anexa a cada pergunta do quiz uma imagem opcional de até 1 MB                                                                                                                                                                                                                                                | essencial  |
 | `RF-09-120` | Mestre grava, corrige e remove cada pergunta do quiz isoladamente — na sondagem como no desbloqueio —, sem regravar o quiz inteiro                                                                                                                                                                                  | essencial  |
@@ -329,11 +329,12 @@ Guerreiras que percorrem as suas trilhas.
 | `RF-09-130` | No desafio prático, o Mestre autor declara o critério de aceite, em texto livre, que o Guerreiro(a) lê ao entregar e sob o qual é julgado                                                                                                                                                                           | essencial  |
 | `RF-09-131` | No desafio prático, o Mestre autor declara um título curto, que é o que a vitrine exibe ao lado do nick do Guerreiro(a)                                                                                                                                                                                             | essencial  |
 | `RF-09-132` | A bancada dos desafios práticos a julgar exibe a produção entregue e o critério de aceite, ao lado do Guerreiro(a), da missão e do momento da declaração                                                                                                                                                            | essencial  |
-| `RF-09-133` | O julgamento do desafio prático tem dois vereditos: cumpriu, que abre a missão seguinte, e publicável, que leva ou não a entrega à vitrine pública                                                                                                                                                                  | essencial  |
+| `RF-09-133` | O julgamento do desafio prático tem dois vereditos: cumpriu, que grava o resultado da atividade com o desfecho e abre a missão seguinte, e publicável, que leva ou não a entrega à vitrine pública                                                                                                                  | essencial  |
 | `RF-09-146` | Julgar que o Guerreiro(a) cumpriu o prático de missão com recompensa declarada já entrega a recompensa, com a baixa no mesmo ato, quando quem julga é vinculado à comunidade dele e há lastro; senão a aprovação vale e a entrega vai à fila de entregas pendentes do Mestre vinculado (PRD-07)                     | essencial  |
 | `RF-09-134` | O Mestre autor registra, no julgamento, o motivo em linguagem simples, que o Guerreiro(a) lê                                                                                                                                                                                                                        | essencial  |
-| `RF-09-135` | Julgar que o Guerreiro(a) cumpriu o desafio prático credita a ele 5 pontos regulares na trilha da missão (documento 11 §5)                                                                                                                                                                                          | essencial  |
 | `RF-09-141` | No desafio prático, o Mestre autor declara, opcionalmente, qual kit recebido como recompensa de missão da trilha o prático apresenta; a comprovação aprovada vira o primeiro registro do kit e abre a customização dele. Distinguir o kit da camisa e do livro é responsabilidade do Mestre autor, nessa declaração | essencial  |
+| `RF-09-155` | Mestre autor marca uma atividade da missão como desafio prático, uma por missão, que então não tem quiz; a marca leva forma de comprovação, critério de aceite, título curto e kit                                                                                                                                  | essencial  |
+| `RF-09-156` | Na atividade em equipe marcada como prático, o cumpriu vale para cada integrante presente: abre a missão seguinte, põe a comprovação no acervo e abre o kit de cada um                                                                                                                                              | essencial  |
 
 ### 6.5 Banco do Quiz ao Vivo
 
@@ -369,7 +370,7 @@ Guerreiras que percorrem as suas trilhas.
 | `RF-09-145` | Na aula, o Mestre vê os presentes — presença não anulada, por nick, nome e avatar, com hora e modo de comprovação                                                                                                       | essencial  |
 | `RF-09-148` | Na tela da aula, o Mestre lança o resultado de uma atividade presencial sua num formulário: a atividade num _select_ e o Guerreiro(a) pelo nick, sem lista de atividades com botão nem identificador técnico            | essencial  |
 | `RF-09-149` | O lançamento exige o comprovante do que o Guerreiro(a) produziu, numa das seis formas — texto, imagem, áudio, vídeo, arquivo ou link —, com a mídia enviada antes do lançamento                                         | essencial  |
-| `RF-09-150` | No mesmo envio, o Mestre registra o julgamento do desafio prático da missão da atividade — cumpriu, publicável e motivo                                                                                                 | essencial  |
+| `RF-09-150` | Na atividade marcada como prático, o lançamento é o julgamento — cumpriu, publicável e motivo —; as demais atividades da missão se lançam sem ele                                                                       | essencial  |
 | `RF-09-151` | A tela da aula lista os resultados lançados nela, com o comprovante, ao Mestre autor e ao Admin                                                                                                                         | essencial  |
 
 ### 6.7 Validações, filas e propostas
@@ -501,7 +502,6 @@ outras duas frentes já entregues — tombamento (PRD-07) e ficha de vida —, s
 | `RN-09-52` | Publicável só é aceito junto de cumpriu e só sobre declaração com comprovação gravada: na entrega presencial e na reprovação é recusado                                                                                                | —                      | 02 §4          |
 | `RN-09-53` | O motivo é exigido em todo veredito negativo — não cumpriu, ou cumpriu e não publicável —, e dispensado em cumpriu e publicável                                                                                                        | —                      | 02 §4          |
 | `RN-09-54` | O julgamento que diz não cumpriu não apaga a declaração: ela guarda o veredito e o motivo, e entregar de novo reabre a mesma linha                                                                                                     | —                      | 11 §2.2        |
-| `RN-09-55` | Os 5 pontos do prático creditam uma vez por par Guerreiro(a)–missão, e o julgado antes desta regra não recebe crédito retroativo                                                                                                       | —                      | 11 §5          |
 | `RN-09-56` | Corrigir, mover e excluir missão são atos só do Mestre autor da trilha; o Admin não os executa                                                                                                                                         | —                      | 03 §11         |
 | `RN-09-57` | A sondagem fica na primeira posição: não desce, e nenhuma missão sobe para o lugar dela                                                                                                                                                | 5                      | 03 §11         |
 | `RN-09-58` | Missão excluída é carimbada, não apagada: sai da leitura de autoria e de execução, as seguintes sobem uma posição, e os fatos que a apontam seguem guardados                                                                           | —                      | 03 §11         |
@@ -511,9 +511,11 @@ outras duas frentes já entregues — tombamento (PRD-07) e ficha de vida —, s
 | `RN-09-62` | A conservação do `RF-09-113` e a customização do kit recebido não pontuam o mesmo item no mesmo encontro: é uma ou outra                                                                                                               | —                      | 11 §5          |
 | `RN-09-63` | A aprovação do prático não espera lastro: sem disponível, a missão seguinte abre e só a entrega fica pendente                                                                                                                          | —                      | 02 §8.1        |
 | `RN-09-64` | O comprovante é obrigatório e é a produção do Resultado; a produção em texto, sem forma declarada, vale como comprovante em texto                                                                                                      | —                      | 11 §4          |
-| `RN-09-65` | O julgamento é exigido quando a missão tem prático que o Guerreiro(a) não cumpriu, e recusado quando não há o que julgar — quiz, sem desafio, avulsa ou prático cumprido                                                               | —                      | 11 §4          |
+| `RN-09-65` | O julgamento é exigido no lançamento da atividade marcada como prático que o Guerreiro(a) não cumpriu, e recusado nas demais — sem marca, quiz, avulsa ou prático cumprido                                                             | —                      | 11 §4          |
 | `RN-09-66` | Com declaração aguardando, o julgamento recai sobre ela; sem declaração, ou com a recusada, o Mestre declara em nome do Guerreiro(a) com o comprovante, recusado fora da forma aceita                                                  | —                      | 11 §4          |
 | `RN-09-67` | O segredo da credencial de dispositivo aparece uma única vez, no arquivo entregue; a aplicação não o guarda nem o mostra de novo                                                                                                       | —                      | 03 §1.1        |
+| `RN-09-68` | O prático vale a tabela da atividade, pela modalidade e pelo desfecho; o desbloqueio não credita nada à parte, e o julgado antes desta regra não muda                                                                                  | —                      | 11 §5          |
+| `RN-09-69` | Missão com o prático declarado à parte das atividades migra à mão: o Mestre autor marca a atividade e declara nela o prático                                                                                                           | —                      | 11 §2.2        |
 
 ## 8. Modelo de dados
 
@@ -546,7 +548,7 @@ Resultado / Presenca / Lancamento
 | `Trilha`               | nome, poder, área do conhecimento, Mestre autor, objetivo, situação (rascunho, publicada, despublicada), versão, licença, paginação pelas etapas                                                                                                                                                                                 |
 | `EtiquetaODS`          | trilha ou missão, objetivo (1 a 18), meta opcional, declarada por, data — entidade do PRD-01                                                                                                                                                                                                                                     |
 | `Missao`               | trilha, ordem, título, nível de dificuldade, **obrigatoriedade** (obrigatória ou opcional), **natureza** (sondagem ou comum), etapa do ciclo, cadência de retomada, **materiais** (lista de nomes), desafio de desbloqueio — no prático, com forma de comprovação aceita, critério de aceite e título curto, carimbo da exclusão |
-| `Atividade`            | missão, título, descrição, **modalidade** (individual, equipe, equipe com familiar), **formato** (presencial ou on-line), natureza, recursos                                                                                                                                                                                     |
+| `Atividade`            | missão, título, descrição, **modalidade** (individual, equipe, equipe com familiar), **formato** (presencial ou on-line), natureza, recursos, **marca de desafio prático** (forma, critério, título curto e kit; uma por missão)                                                                                                 |
 | `RecompensaDeMarco`    | trilha, marco (missão, etapa, batalha ou culminância), tipo de recurso, quantidade — sem ponto de apoio nem situação de entrega própria (PRD-07)                                                                                                                                                                                 |
 | `Conteudo`             | missão, tipo (texto, imagem, link externo, vídeo, arquivo), corpo ou endereço, tamanho, autoria (própria ou de terceiro), fonte e autorização                                                                                                                                                                                    |
 | `BibliografiaDaMissao` | missão, título do acervo, capítulo recomendado, Apoiador creditado                                                                                                                                                                                                                                                               |
@@ -583,67 +585,67 @@ PRD-08 e as de recurso (`/necessidades/minhas`, `/aportes/absorcao`,
 `/meus-aportes/ressarciveis`, `/itens-patrimoniais/...`) são do PRD-07, e a da credencial de
 dispositivo (`/credenciais/dispositivo`) é do PRD-01 — não se repetem aqui.
 
-| Método | Rota                                                      | Autenticação | Descrição                                                                                                                                         |
-| ------ | --------------------------------------------------------- | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| POST   | `/v1/trilhas`                                             | Mestre       | Cria trilha em rascunho, vinculada a um poder                                                                                                     |
-| GET    | `/v1/trilhas/minhas`                                      | Mestre       | Trilhas do próprio Mestre, com a situação de cada uma                                                                                             |
-| POST   | `/v1/trilhas/{id}/missoes`                                | Mestre       | Acrescenta missão, com ordem, dificuldade e materiais                                                                                             |
-| POST   | `/v1/missoes/{id}/conteudos`                              | Mestre       | Cria conteúdo de texto, imagem ou link externo                                                                                                    |
-| PATCH  | `/v1/conteudos/{id}`                                      | Mestre       | Corrige corpo, endereço, autoria e fonte do conteúdo já cadastrado                                                                                |
-| DELETE | `/v1/conteudos/{id}`                                      | Mestre       | Remove o conteúdo, e o arquivo enviado sai do armazenamento com ele                                                                               |
-| POST   | `/v1/conteudos/{id}/arquivo`                              | Mestre       | Envia vídeo ou arquivo, em upload retomável, dentro do limite                                                                                     |
-| GET    | `/v1/conteudos/{id}/arquivo`                              | Persona      | Serve os bytes do arquivo ao Mestre autor e ao Guerreiro(a) inscrito                                                                              |
-| POST   | `/v1/missoes/{id}/bibliografia`                           | Mestre       | Vincula título e capítulo do acervo à missão                                                                                                      |
-| POST   | `/v1/missoes/{id}/atividades`                             | Mestre       | Cria atividade da missão, com modalidade e formato                                                                                                |
-| PATCH  | `/v1/atividades/{id}`                                     | Mestre       | Corrige título, descrição, modalidade, formato e produção esperada                                                                                |
-| DELETE | `/v1/atividades/{id}`                                     | Mestre       | Carimba a atividade; partida de quiz aberta impede a remoção                                                                                      |
-| GET    | `/v1/atividades/{id}/fatos`                               | Mestre       | Quantos fatos já apontam para a atividade, antes de confirmar remoção                                                                             |
-| GET    | `/v1/guerreiros/{id}/historico-de-pontuacao`              | Mestre       | Histórico de pontuação e saldos do Guerreiro(a) da comunidade do vínculo (PRD-01 §9)                                                              |
-| PATCH  | `/v1/missoes/{id}`                                        | Mestre       | Corrige título, dificuldade, obrigatoriedade, etapa, sondagem e materiais; despublica se quebrar trava                                            |
-| POST   | `/v1/missoes/{id}/ordem`                                  | Mestre       | Troca a posição da missão com a vizinha, para cima ou para baixo                                                                                  |
-| DELETE | `/v1/missoes/{id}`                                        | Mestre       | Carimba a missão e sobe as seguintes; despublica se quebrar trava                                                                                 |
-| POST   | `/v1/missoes/{id}/desbloqueio`                            | Mestre       | Define o quiz ou desafio que abre a missão seguinte; no prático, com forma, critério e título curto                                               |
-| POST   | `/v1/missoes/{id}/perguntas-do-desbloqueio`               | Mestre       | Acrescenta uma pergunta ao quiz, sem tocar nas demais                                                                                             |
-| PUT    | `/v1/perguntas-do-desbloqueio/{id}`                       | Mestre       | Corrige uma pergunta do quiz, sem tocar nas demais                                                                                                |
-| DELETE | `/v1/perguntas-do-desbloqueio/{id}`                       | Mestre       | Tira uma pergunta do quiz; a última é recusada                                                                                                    |
-| POST   | `/v1/perguntas-do-desbloqueio/{id}/imagem`                | Mestre       | Abre o envio retomável da imagem de uma pergunta do quiz                                                                                          |
-| PATCH  | `/v1/perguntas-do-desbloqueio/{id}/imagem`                | Mestre       | Confirma o envio, e só então a pergunta passa a ter imagem                                                                                        |
-| GET    | `/v1/perguntas-do-desbloqueio/{id}/imagem`                | Persona      | Serve os bytes da imagem ao Mestre autor e ao Guerreiro(a) inscrito                                                                               |
-| GET    | `/v1/missoes/desbloqueios-pendentes`                      | Mestre       | Declarações de desafio prático das próprias trilhas ainda não julgadas, com a produção entregue e o critério de aceite                            |
-| POST   | `/v1/missoes/{id}/desbloqueios/{guerreiro_id}/julgamento` | Mestre       | Julga o prático nos dois vereditos — cumpriu e publicável —, com o motivo; cumprido, credita os 5 pontos e, com recompensa, entrega (`RF-09-146`) |
-| POST   | `/v1/trilhas/{id}/ods`                                    | Mestre       | Declara ou altera a etiqueta ODS da trilha                                                                                                        |
-| POST   | `/v1/missoes/{id}/ods`                                    | Mestre       | Declara ou altera a etiqueta ODS de uma missão, se houver                                                                                         |
-| POST   | `/v1/missoes/{id}/retomada`                               | Mestre       | Declara a cadência de revisão espaçada da missão                                                                                                  |
-| POST   | `/v1/trilhas/{id}/recompensas-de-marco`                   | Mestre       | Declara a recompensa de um marco, com quantidade e lastro                                                                                         |
-| POST   | `/v1/recompensas-de-marco/{id}/entrega`                   | Mestre       | Confirma a entrega e gera a baixa no livro-razão                                                                                                  |
-| POST   | `/v1/trilhas/{id}/culminancia`                            | Mestre       | Declara a criação original esperada e o critério de validação                                                                                     |
-| POST   | `/v1/trilhas/{id}/publicacao`                             | Mestre       | Publica a trilha; recusa sem coleta ou sem culminância                                                                                            |
-| POST   | `/v1/trilhas/{id}/despublicacao`                          | Admin        | Despublica trilha auditada, com motivo registrado                                                                                                 |
-| GET    | `/v1/trilhas/{id}`                                        | pública      | Trilha publicada, com licença e crédito do Mestre autor                                                                                           |
-| POST   | `/v1/perguntas`                                           | Mestre       | Cadastra pergunta com quatro alternativas e uma correta                                                                                           |
-| GET    | `/v1/perguntas/minhas`                                    | Mestre       | Banco do Mestre, filtrável por trilha e missão                                                                                                    |
-| GET    | `/v1/minhas-turmas`                                       | Mestre       | Turmas e atividades do próprio Mestre                                                                                                             |
-| POST   | `/v1/atividades/{id}/lancamentos`                         | Mestre       | Lança a atividade que propôs, com o comprovante e, quando exigido, o julgamento do prático                                                        |
-| POST   | `/v1/atividades/{id}/lancamentos/comprovantes`            | Mestre       | Abre o envio do comprovante em mídia, antes do lançamento                                                                                         |
-| GET    | `/v1/missoes/{id}/desbloqueios/{guerreiro_id}`            | Mestre       | Situação do prático de um Guerreiro(a) e se o lançamento exige julgamento                                                                         |
-| GET    | `/v1/aulas/{id}/resultados`                               | Mestre       | Resultados lançados na aula nas atividades do Mestre, por nick, com o comprovante                                                                 |
-| GET    | `/v1/resultados/{id}/comprovante`                         | Mestre       | Bytes do comprovante em mídia, ao Mestre autor e ao Admin                                                                                         |
-| POST   | `/v1/aulas/{id}/presencas`                                | Mestre       | Registra e ajusta presença do próprio encontro                                                                                                    |
-| GET    | `/v1/aulas/{id}/presencas`                                | Mestre       | Presentes da aula das suas comunidades, por nick e avatar, com hora e modo                                                                        |
-| POST   | `/v1/criacoes-originais/{id}/validacao`                   | Mestre       | Valida ou devolve a criação, creditando autoria e badge                                                                                           |
-| POST   | `/v1/desafios-extras/{id}/validacao`                      | Mestre       | Validação pedagógica, com parecer ou motivo da recusa                                                                                             |
-| GET    | `/v1/desafios-extras/a-validar`                           | Mestre       | Fila do que há para validar, das próprias trilhas                                                                                                 |
-| POST   | `/v1/desafios-extras`                                     | Mestre       | Propõe desafio extra à própria trilha ou à de outro Mestre                                                                                        |
-| GET    | `/v1/guerreiros/vinculaveis`                              | Mestre       | Guerreiros e Guerreiras das suas comunidades, por nick e avatar                                                                                   |
-| POST   | `/v1/responsaveis`                                        | Mestre       | Cadastra responsável e vincula Guerreiros e Guerreiras                                                                                            |
-| GET    | `/v1/mestres/{id}/artefatos`                              | Mestre       | Lê os próprios artefatos, com os declarados no cadastro marcados                                                                                  |
-| POST   | `/v1/mestres/{id}/artefatos`                              | Mestre       | Publica currículo, portfólio, redes e artefatos comprobatórios                                                                                    |
-| PATCH  | `/v1/mestres/{id}/artefatos/{artefato_id}`                | Mestre       | Corrige rótulo e endereço, o do cadastro incluído; guarda o original                                                                              |
-| DELETE | `/v1/mestres/{id}/artefatos/{artefato_id}`                | Mestre       | Remove artefato próprio; recusa o declarado no cadastro                                                                                           |
-| PUT    | `/v1/eu/mestre/identidade`                                | Mestre       | Define ou troca o próprio nick e avatar                                                                                                           |
-| GET    | `/v1/eu/mestre/identidade`                                | Mestre       | Lê o próprio nick e avatar vigentes, sem dado de moeda                                                                                            |
-| POST   | `/v1/sugestoes`                                           | Mestre       | Registra proposta de evolução na fila única da gestão                                                                                             |
-| GET    | `/v1/desafios-de-coleta/{id}/series`                      | Mestre       | Séries abertas no desafio do Mestre autor, com nick, local, estado e se há sensor ativo                                                           |
+| Método | Rota                                                      | Autenticação | Descrição                                                                                                                                                        |
+| ------ | --------------------------------------------------------- | ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| POST   | `/v1/trilhas`                                             | Mestre       | Cria trilha em rascunho, vinculada a um poder                                                                                                                    |
+| GET    | `/v1/trilhas/minhas`                                      | Mestre       | Trilhas do próprio Mestre, com a situação de cada uma                                                                                                            |
+| POST   | `/v1/trilhas/{id}/missoes`                                | Mestre       | Acrescenta missão, com ordem, dificuldade e materiais                                                                                                            |
+| POST   | `/v1/missoes/{id}/conteudos`                              | Mestre       | Cria conteúdo de texto, imagem ou link externo                                                                                                                   |
+| PATCH  | `/v1/conteudos/{id}`                                      | Mestre       | Corrige corpo, endereço, autoria e fonte do conteúdo já cadastrado                                                                                               |
+| DELETE | `/v1/conteudos/{id}`                                      | Mestre       | Remove o conteúdo, e o arquivo enviado sai do armazenamento com ele                                                                                              |
+| POST   | `/v1/conteudos/{id}/arquivo`                              | Mestre       | Envia vídeo ou arquivo, em upload retomável, dentro do limite                                                                                                    |
+| GET    | `/v1/conteudos/{id}/arquivo`                              | Persona      | Serve os bytes do arquivo ao Mestre autor e ao Guerreiro(a) inscrito                                                                                             |
+| POST   | `/v1/missoes/{id}/bibliografia`                           | Mestre       | Vincula título e capítulo do acervo à missão                                                                                                                     |
+| POST   | `/v1/missoes/{id}/atividades`                             | Mestre       | Cria atividade da missão, com modalidade e formato                                                                                                               |
+| PATCH  | `/v1/atividades/{id}`                                     | Mestre       | Corrige título, descrição, modalidade, formato e produção esperada                                                                                               |
+| DELETE | `/v1/atividades/{id}`                                     | Mestre       | Carimba a atividade; partida de quiz aberta impede a remoção                                                                                                     |
+| GET    | `/v1/atividades/{id}/fatos`                               | Mestre       | Quantos fatos já apontam para a atividade, antes de confirmar remoção                                                                                            |
+| GET    | `/v1/guerreiros/{id}/historico-de-pontuacao`              | Mestre       | Histórico de pontuação e saldos do Guerreiro(a) da comunidade do vínculo (PRD-01 §9)                                                                             |
+| PATCH  | `/v1/missoes/{id}`                                        | Mestre       | Corrige título, dificuldade, obrigatoriedade, etapa, sondagem e materiais; despublica se quebrar trava                                                           |
+| POST   | `/v1/missoes/{id}/ordem`                                  | Mestre       | Troca a posição da missão com a vizinha, para cima ou para baixo                                                                                                 |
+| DELETE | `/v1/missoes/{id}`                                        | Mestre       | Carimba a missão e sobe as seguintes; despublica se quebrar trava                                                                                                |
+| POST   | `/v1/missoes/{id}/desbloqueio`                            | Mestre       | Define o quiz que abre a missão seguinte, ou marca a atividade-prático, com forma, critério e título curto                                                       |
+| POST   | `/v1/missoes/{id}/perguntas-do-desbloqueio`               | Mestre       | Acrescenta uma pergunta ao quiz, sem tocar nas demais                                                                                                            |
+| PUT    | `/v1/perguntas-do-desbloqueio/{id}`                       | Mestre       | Corrige uma pergunta do quiz, sem tocar nas demais                                                                                                               |
+| DELETE | `/v1/perguntas-do-desbloqueio/{id}`                       | Mestre       | Tira uma pergunta do quiz; a última é recusada                                                                                                                   |
+| POST   | `/v1/perguntas-do-desbloqueio/{id}/imagem`                | Mestre       | Abre o envio retomável da imagem de uma pergunta do quiz                                                                                                         |
+| PATCH  | `/v1/perguntas-do-desbloqueio/{id}/imagem`                | Mestre       | Confirma o envio, e só então a pergunta passa a ter imagem                                                                                                       |
+| GET    | `/v1/perguntas-do-desbloqueio/{id}/imagem`                | Persona      | Serve os bytes da imagem ao Mestre autor e ao Guerreiro(a) inscrito                                                                                              |
+| GET    | `/v1/missoes/desbloqueios-pendentes`                      | Mestre       | Declarações de desafio prático das próprias trilhas ainda não julgadas, com a produção entregue e o critério de aceite                                           |
+| POST   | `/v1/missoes/{id}/desbloqueios/{guerreiro_id}/julgamento` | Mestre       | Julga o prático nos dois vereditos — cumpriu, com o desfecho, e publicável —, com o motivo; cumprido, grava o resultado e, com recompensa, entrega (`RF-09-146`) |
+| POST   | `/v1/trilhas/{id}/ods`                                    | Mestre       | Declara ou altera a etiqueta ODS da trilha                                                                                                                       |
+| POST   | `/v1/missoes/{id}/ods`                                    | Mestre       | Declara ou altera a etiqueta ODS de uma missão, se houver                                                                                                        |
+| POST   | `/v1/missoes/{id}/retomada`                               | Mestre       | Declara a cadência de revisão espaçada da missão                                                                                                                 |
+| POST   | `/v1/trilhas/{id}/recompensas-de-marco`                   | Mestre       | Declara a recompensa de um marco, com quantidade e lastro                                                                                                        |
+| POST   | `/v1/recompensas-de-marco/{id}/entrega`                   | Mestre       | Confirma a entrega e gera a baixa no livro-razão                                                                                                                 |
+| POST   | `/v1/trilhas/{id}/culminancia`                            | Mestre       | Declara a criação original esperada e o critério de validação                                                                                                    |
+| POST   | `/v1/trilhas/{id}/publicacao`                             | Mestre       | Publica a trilha; recusa sem coleta ou sem culminância                                                                                                           |
+| POST   | `/v1/trilhas/{id}/despublicacao`                          | Admin        | Despublica trilha auditada, com motivo registrado                                                                                                                |
+| GET    | `/v1/trilhas/{id}`                                        | pública      | Trilha publicada, com licença e crédito do Mestre autor                                                                                                          |
+| POST   | `/v1/perguntas`                                           | Mestre       | Cadastra pergunta com quatro alternativas e uma correta                                                                                                          |
+| GET    | `/v1/perguntas/minhas`                                    | Mestre       | Banco do Mestre, filtrável por trilha e missão                                                                                                                   |
+| GET    | `/v1/minhas-turmas`                                       | Mestre       | Turmas e atividades do próprio Mestre                                                                                                                            |
+| POST   | `/v1/atividades/{id}/lancamentos`                         | Mestre       | Lança a atividade que propôs, com o comprovante e, na marcada como prático, o julgamento                                                                         |
+| POST   | `/v1/atividades/{id}/lancamentos/comprovantes`            | Mestre       | Abre o envio do comprovante em mídia, antes do lançamento                                                                                                        |
+| GET    | `/v1/missoes/{id}/desbloqueios/{guerreiro_id}`            | Mestre       | Situação do prático de um Guerreiro(a) e se o lançamento exige julgamento                                                                                        |
+| GET    | `/v1/aulas/{id}/resultados`                               | Mestre       | Resultados lançados na aula nas atividades do Mestre, por nick, com o comprovante                                                                                |
+| GET    | `/v1/resultados/{id}/comprovante`                         | Mestre       | Bytes do comprovante em mídia, ao Mestre autor e ao Admin                                                                                                        |
+| POST   | `/v1/aulas/{id}/presencas`                                | Mestre       | Registra e ajusta presença do próprio encontro                                                                                                                   |
+| GET    | `/v1/aulas/{id}/presencas`                                | Mestre       | Presentes da aula das suas comunidades, por nick e avatar, com hora e modo                                                                                       |
+| POST   | `/v1/criacoes-originais/{id}/validacao`                   | Mestre       | Valida ou devolve a criação, creditando autoria e badge                                                                                                          |
+| POST   | `/v1/desafios-extras/{id}/validacao`                      | Mestre       | Validação pedagógica, com parecer ou motivo da recusa                                                                                                            |
+| GET    | `/v1/desafios-extras/a-validar`                           | Mestre       | Fila do que há para validar, das próprias trilhas                                                                                                                |
+| POST   | `/v1/desafios-extras`                                     | Mestre       | Propõe desafio extra à própria trilha ou à de outro Mestre                                                                                                       |
+| GET    | `/v1/guerreiros/vinculaveis`                              | Mestre       | Guerreiros e Guerreiras das suas comunidades, por nick e avatar                                                                                                  |
+| POST   | `/v1/responsaveis`                                        | Mestre       | Cadastra responsável e vincula Guerreiros e Guerreiras                                                                                                           |
+| GET    | `/v1/mestres/{id}/artefatos`                              | Mestre       | Lê os próprios artefatos, com os declarados no cadastro marcados                                                                                                 |
+| POST   | `/v1/mestres/{id}/artefatos`                              | Mestre       | Publica currículo, portfólio, redes e artefatos comprobatórios                                                                                                   |
+| PATCH  | `/v1/mestres/{id}/artefatos/{artefato_id}`                | Mestre       | Corrige rótulo e endereço, o do cadastro incluído; guarda o original                                                                                             |
+| DELETE | `/v1/mestres/{id}/artefatos/{artefato_id}`                | Mestre       | Remove artefato próprio; recusa o declarado no cadastro                                                                                                          |
+| PUT    | `/v1/eu/mestre/identidade`                                | Mestre       | Define ou troca o próprio nick e avatar                                                                                                                          |
+| GET    | `/v1/eu/mestre/identidade`                                | Mestre       | Lê o próprio nick e avatar vigentes, sem dado de moeda                                                                                                           |
+| POST   | `/v1/sugestoes`                                           | Mestre       | Registra proposta de evolução na fila única da gestão                                                                                                            |
+| GET    | `/v1/desafios-de-coleta/{id}/series`                      | Mestre       | Séries abertas no desafio do Mestre autor, com nick, local, estado e se há sensor ativo                                                                          |
 
 Erros previstos: publicação de trilha sem missão de sondagem (422); atividade de trilha sem
 missão, sem modalidade ou sem formato (422); publicação
@@ -758,35 +760,35 @@ missão é o que permite a mesma trilha atender dos 6 aos 16 anos.
 
 ## 13. Decisões tomadas neste PRD
 
-| Decisão                                                                                          | Gravada em          | Linha do doc 09                                             |
-| ------------------------------------------------------------------------------------------------ | ------------------- | ----------------------------------------------------------- |
-| Trilha vai ao ar sem aprovação prévia; Admin audita por amostragem e despublica                  | 03 §11              | Publicação e curadoria da trilha                            |
-| Publicação travada sem sondagem, sem desafio de coleta e sem culminância                         | 03 §11              | Trava de publicação da trilha                               |
-| Conteúdo da missão: texto, imagem, link e upload de vídeo (200 MB) e arquivo (20 MB)             | 03 §11              | Conteúdo da missão                                          |
-| Pergunta do Quiz ao Vivo em múltipla escolha, quatro alternativas, sem tempo                     | 05 §5               | Formato da pergunta do Quiz ao Vivo                         |
-| Conteúdo educacional publicado sob licença CC BY-SA                                              | 03 §1               | Licença do conteúdo educacional                             |
-| Atividade de trilha pertence a uma missão, com modalidade e formato                              | 11 §§2.1, 4         | Atividade da missão                                         |
-| Recompensa de marco conquistada na trilha, nunca comprada com pontos                             | 02 §8.1             | Recompensa conquistada em marco                             |
-| Missão declarada obrigatória ou opcional; só a obrigatória conta no nível                        | 11 §§2.2, 6         | Missão obrigatória ou opcional                              |
-| Missão de sondagem abre toda trilha e é a terceira trava de publicação                           | 11 §2.2             | Missão de sondagem — terceira trava                         |
-| Toda atividade exige produção do Guerreiro(a); a leitura automática é hipótese                   | 02 §4, 11 §2.2      | Produção obrigatória na atividade                           |
-| Cadência da retomada declarada pelo Mestre, com padrão sugerido no campo                         | 11 §§2.2, 5         | Revisão espaçada — quem define a cadência                   |
-| Camisa conquistada no marco de missão, não entregue a todo inscrito                              | 02 §8, 04 §1, 05 §3 | Camisa como recompensa de marco                             |
-| Catálogo avulso cadastrado pelo Mestre sem homologação, com lastro e estoque                     | 02 §8.2             | Troca de pontos extras por recompensa avulsa                |
-| Preço do catálogo vindo de tabela de referência da gestão, com piso de 25 pontos                 | 02 §8.2             | Quem fixa o preço do catálogo avulso                        |
-| Mestre propõe desafio extra, presencial ou on-line, com teto de 10 pontos                        | 04 §3               | Desafio extra — proponente, teto e custeio                  |
-| Custeio do desafio extra por absorção do proponente ou saldo da plataforma                       | 04 §3               | Desafio extra — proponente, teto e custeio                  |
-| Validação pedagógica dispensada só para o Mestre autor; Admin aprova sempre                      | 04 §3               | Desafio extra — proponente, teto e custeio                  |
-| Upload em lista fechada de formatos, moderado pela auditoria por amostragem                      | 03 §11              | Formatos e moderação do upload do Mestre                    |
-| Padrão de retomada sugerido no campo da cadência: 2, 7 e 21 dias                                 | 11 §2.2             | Cadência padrão da revisão espaçada                         |
-| Amostra semanal de coleta: 10% dos registros por série ativa, mínimo de um                       | 02 §1               | Composição da amostra de auditoria de coleta                |
-| Conta de _cloud_ entra sempre por fatura; nenhuma aplicação mede consumo por ato                 | 04 §1               | Custos de construção e conta de _cloud_                     |
-| Bibliografia aponta para o exemplar tombado, com vínculo opcional                                | 05 §3               | Bibliografia da missão e bem tombado                        |
-| Conteúdo de terceiros registrado com a fonte, em campo de texto                                  | 03 §11              | Conteúdo de terceiros na missão                             |
-| Fim de ciclo é ato de Admin, isolado, e não congela indicador                                    | 02 §1               | Gatilho do fim de ciclo                                     |
-| Mestre cadastra e troca o PIN de confirmação na App 09                                           | 03 §1.1             | Confirmação de identidade no encontro exige o PIN do adulto |
-| Desbloqueio é fato do Guerreiro(a) na trilha; quiz o núcleo afere, prático o Mestre autor julga  | 11 §2.2             | O desbloqueio da missão é fato do Guerreiro(a) na trilha    |
-| Missão se corrige, se move e se exclui, em qualquer situação; excluir carimba e pode despublicar | 03 §11              | Correção, movimento e exclusão da missão                    |
+| Decisão                                                                                                                                                 | Gravada em          | Linha do doc 09                                             |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------- | ----------------------------------------------------------- |
+| Trilha vai ao ar sem aprovação prévia; Admin audita por amostragem e despublica                                                                         | 03 §11              | Publicação e curadoria da trilha                            |
+| Publicação travada sem sondagem, sem desafio de coleta e sem culminância                                                                                | 03 §11              | Trava de publicação da trilha                               |
+| Conteúdo da missão: texto, imagem, link e upload de vídeo (200 MB) e arquivo (20 MB)                                                                    | 03 §11              | Conteúdo da missão                                          |
+| Pergunta do Quiz ao Vivo em múltipla escolha, quatro alternativas, sem tempo                                                                            | 05 §5               | Formato da pergunta do Quiz ao Vivo                         |
+| Conteúdo educacional publicado sob licença CC BY-SA                                                                                                     | 03 §1               | Licença do conteúdo educacional                             |
+| Atividade de trilha pertence a uma missão, com modalidade e formato                                                                                     | 11 §§2.1, 4         | Atividade da missão                                         |
+| Recompensa de marco conquistada na trilha, nunca comprada com pontos                                                                                    | 02 §8.1             | Recompensa conquistada em marco                             |
+| Missão declarada obrigatória ou opcional; só a obrigatória conta no nível                                                                               | 11 §§2.2, 6         | Missão obrigatória ou opcional                              |
+| Missão de sondagem abre toda trilha e é a terceira trava de publicação                                                                                  | 11 §2.2             | Missão de sondagem — terceira trava                         |
+| Toda atividade exige produção do Guerreiro(a); a leitura automática é hipótese                                                                          | 02 §4, 11 §2.2      | Produção obrigatória na atividade                           |
+| Cadência da retomada declarada pelo Mestre, com padrão sugerido no campo                                                                                | 11 §§2.2, 5         | Revisão espaçada — quem define a cadência                   |
+| Camisa conquistada no marco de missão, não entregue a todo inscrito                                                                                     | 02 §8, 04 §1, 05 §3 | Camisa como recompensa de marco                             |
+| Catálogo avulso cadastrado pelo Mestre sem homologação, com lastro e estoque                                                                            | 02 §8.2             | Troca de pontos extras por recompensa avulsa                |
+| Preço do catálogo vindo de tabela de referência da gestão, com piso de 25 pontos                                                                        | 02 §8.2             | Quem fixa o preço do catálogo avulso                        |
+| Mestre propõe desafio extra, presencial ou on-line, com teto de 10 pontos                                                                               | 04 §3               | Desafio extra — proponente, teto e custeio                  |
+| Custeio do desafio extra por absorção do proponente ou saldo da plataforma                                                                              | 04 §3               | Desafio extra — proponente, teto e custeio                  |
+| Validação pedagógica dispensada só para o Mestre autor; Admin aprova sempre                                                                             | 04 §3               | Desafio extra — proponente, teto e custeio                  |
+| Upload em lista fechada de formatos, moderado pela auditoria por amostragem                                                                             | 03 §11              | Formatos e moderação do upload do Mestre                    |
+| Padrão de retomada sugerido no campo da cadência: 2, 7 e 21 dias                                                                                        | 11 §2.2             | Cadência padrão da revisão espaçada                         |
+| Amostra semanal de coleta: 10% dos registros por série ativa, mínimo de um                                                                              | 02 §1               | Composição da amostra de auditoria de coleta                |
+| Conta de _cloud_ entra sempre por fatura; nenhuma aplicação mede consumo por ato                                                                        | 04 §1               | Custos de construção e conta de _cloud_                     |
+| Bibliografia aponta para o exemplar tombado, com vínculo opcional                                                                                       | 05 §3               | Bibliografia da missão e bem tombado                        |
+| Conteúdo de terceiros registrado com a fonte, em campo de texto                                                                                         | 03 §11              | Conteúdo de terceiros na missão                             |
+| Fim de ciclo é ato de Admin, isolado, e não congela indicador                                                                                           | 02 §1               | Gatilho do fim de ciclo                                     |
+| Mestre cadastra e troca o PIN de confirmação na App 09                                                                                                  | 03 §1.1             | Confirmação de identidade no encontro exige o PIN do adulto |
+| Desbloqueio é fato do Guerreiro(a) na trilha; quiz o núcleo afere, prático o Mestre autor julga; o prático em equipe vale para cada integrante presente | 11 §2.2             | O desbloqueio da missão é fato do Guerreiro(a) na trilha    |
+| Missão se corrige, se move e se exclui, em qualquer situação; excluir carimba e pode despublicar                                                        | 03 §11              | Correção, movimento e exclusão da missão                    |
 
 As entidades novas — `Conteudo`, `BibliografiaDaMissao`, `Culminancia` e
 `RecompensaDeMarco` — foram acrescentadas ao modelo do PRD-01, e a
@@ -861,6 +863,15 @@ de configuração do sensor preenchido, e o Guerreiro(a) só escreve o Wi-Fi (`R
 `RF-09-153`, `RN-09-67`). Na mesma data, em `/opsx:propose` da fatia 42: o Mestre chega à série
 pela lista das séries abertas no seu desafio (`RF-09-154`).
 
+### Decisões de 2026-12-14
+
+Decisão do fundador de 2026-12-14, em `/opsx:explore` (linha "O desafio prático é uma atividade
+da missão" do documento 09): o prático passa a ser uma atividade da missão, marcada pelo Mestre
+autor, e lançar o resultado dela é o julgamento (`RF-09-26`, `RF-09-117`, `RF-09-133`,
+`RF-09-150`, `RF-09-155`, `RN-09-65`); vale a tabela da atividade e saem os 5 pontos do prático
+— saem `RF-09-135` e `RN-09-55` (`RN-09-68`); em equipe, o cumpriu vale para cada integrante
+presente, com acervo e kit (`RF-09-156`); e a missão antiga migra à mão (`RN-09-69`).
+
 ## 14. Pendências que permanecem
 
 - **Valores da tabela de preços do catálogo avulso**: a tabela de referência e o piso de 25
@@ -898,50 +909,51 @@ a que alguma submissão já respondeu (documento 03 §11).
 
 ## 15. Rastreabilidade
 
-| Requisito                                          | Origem                                                                     |
-| -------------------------------------------------- | -------------------------------------------------------------------------- |
-| `RF-09-01` a `RF-09-13`                            | 11 §2 (anatomia da trilha) e 03 §11 (publicação e curadoria)               |
-| `RF-09-14` a `RF-09-25`                            | 03 §11 (conteúdo e upload), 05 §3 e 11 §2.1 (bibliografia)                 |
-| `RF-09-26` a `RF-09-28`                            | 02 §§1, 3, PRD-08 (desafio de coleta e série temporal)                     |
-| `RF-09-29` a `RF-09-34`                            | 02 §4 e 11 §7 (criação original, autoria e badge)                          |
-| `RF-09-35`                                         | PRD-08 (auditoria por amostragem da coleta)                                |
-| `RF-09-36` a `RF-09-41`                            | 05 §5 (Quiz ao Vivo) e PRD-02 (condução da partida)                        |
-| `RF-09-42` a `RF-09-50`                            | 03 §11 e 11 §§4, 5 (lançamentos e motor de pontuação)                      |
-| `RF-09-51` a `RF-09-52`                            | 04 §3 (desafios extras e validação pedagógica)                             |
-| `RF-09-53` a `RF-09-55`                            | PRD-08 (solicitação de local) e 03 §§7, 9, 10, 11 (fila única)             |
-| `RF-09-56` a `RF-09-61`                            | 04 §1 e PRD-07 (necessidades, absorção, ressarcimento e acervo)            |
-| `RF-09-62` a `RF-09-65`                            | 03 §9 e PRD-01 (cadastro do responsável e credencial provisória)           |
-| `RF-09-66` a `RF-09-67`                            | 02 §1 e 03 §11 (prova de habilidade e governança de personas)              |
-| `RF-09-114`                                        | 02 §1 e 11 §8.2 (nick e avatar do Mestre)                                  |
-| `RF-09-68`                                         | 03 §12 (aviso visível de coleta e área detalhada)                          |
-| `RF-09-69` e `RF-09-70`                            | 11 §§2.1, 4 (atividade dentro da missão)                                   |
-| `RF-09-71` a `RF-09-76`                            | 02 §8.1 e 11 §2.1 (recompensa conquistada no marco)                        |
-| `RF-09-77` a `RF-09-79`                            | 03 §§7, 11 (apoio escolar) — a partir do Ciclo 02                          |
-| `RF-09-80` a `RF-09-84`                            | 11 §2.2 (modelo de missão) e 02 §§3, 8                                     |
-| `RF-09-90`                                         | 04 §1 (custo de _cloud_ por fatura)                                        |
-| `RF-09-113`                                        | 11 §5 (conservação do bem recebido, ponto extra por item)                  |
-| `RF-09-92` a `RF-09-98`                            | 11 §2.1 e 04 §4 (etiqueta ODS da trilha e cobertura)                       |
-| `RF-09-99` a `RF-09-104`                           | 02 §8.2 (recompensa avulsa) e 11 §5 (troca por pontos extras)              |
-| `RF-09-105` a `RF-09-112`                          | 04 §3 (desafio extra: proponente, teto, custeio e validação)               |
-| `RF-09-115`                                        | 03 §11 (lista fechada de formatos do upload)                               |
-| `RF-09-116`                                        | 11 §2.2 (cadência padrão sugerida no campo)                                |
-| `RF-09-117`                                        | 11 §2.2 (o desbloqueio é fato do Guerreiro(a); julgamento do prático)      |
-| `RF-09-118`                                        | 11 §2.2 (quantas perguntas o Mestre quiser, quatro alternativas cada)      |
-| `RF-09-119`                                        | 03 §11 (teto de 1 MB por pergunta, formatos da lista fechada)              |
-| `RF-09-121`                                        | 03 §1.1 (PIN de confirmação do adulto)                                     |
-| `RF-09-122`                                        | 02 §1 (consulta dos responsáveis cadastrados)                              |
-| `RF-09-147`                                        | 02 §1 (e-mail e acesso do responsável)                                     |
-| `RF-09-120` e `RN-09-44`                           | 03 §11 (a pergunta do quiz se grava uma a uma, completa)                   |
-| `RF-09-123` a `RF-09-126`, `RN-09-45` e `RN-09-46` | 03 §11 (o conteúdo se corrige, se remove, se exibe e se reordena)          |
-| `RF-09-127`, `RF-09-128` e `RN-09-47` a `RN-09-49` | 03 §11 (a atividade da missão se corrige e se remove)                      |
-| `RF-09-129` a `RF-09-131`, `RN-09-50` e `RN-09-51` | 02 §4 e 11 §§2.2, 8.2 (o acervo: forma, critério e título do prático)      |
-| `RF-09-132` a `RF-09-135`, `RN-09-52` a `RN-09-55` | 02 §4 e 11 §§2.2, 5 (os dois vereditos, o motivo e os 5 pontos do prático) |
-| `RF-09-146`, `RN-09-63`                            | 02 §8.1 e 04 §1 (aprovação do prático como entrega)                        |
-| `RF-09-136` a `RF-09-139`, `RN-09-56` a `RN-09-60` | 03 §11 (a missão se corrige, se move e se exclui)                          |
-| `RF-09-140` e `RN-09-61`                           | 11 §2.2 (os materiais da missão)                                           |
-| `RF-09-141` e `RN-09-62`                           | 11 §§2.2, 5 (customização do kit recebido)                                 |
-| `RF-09-142`                                        | 15 §6.1 (a missão inteira recolhe na etapa)                                |
-| `RF-09-143` e `RF-09-144`                          | 11 §5 (histórico de pontuação do Guerreiro(a))                             |
-| `RF-09-145`                                        | 03 §11 (os presentes da aula)                                              |
-| `RF-09-148` a `RF-09-151`, `RN-09-64` a `RN-09-66` | 11 §4 (o comprovante do Resultado e o julgamento no lançamento)            |
-| `RF-09-152` a `RF-09-154` e `RN-09-67`             | 03 §1.1 (credencial de dispositivo emitida na App 09)                      |
+| Requisito                                          | Origem                                                                |
+| -------------------------------------------------- | --------------------------------------------------------------------- |
+| `RF-09-01` a `RF-09-13`                            | 11 §2 (anatomia da trilha) e 03 §11 (publicação e curadoria)          |
+| `RF-09-14` a `RF-09-25`                            | 03 §11 (conteúdo e upload), 05 §3 e 11 §2.1 (bibliografia)            |
+| `RF-09-26` a `RF-09-28`                            | 02 §§1, 3, PRD-08 (desafio de coleta e série temporal)                |
+| `RF-09-29` a `RF-09-34`                            | 02 §4 e 11 §7 (criação original, autoria e badge)                     |
+| `RF-09-35`                                         | PRD-08 (auditoria por amostragem da coleta)                           |
+| `RF-09-36` a `RF-09-41`                            | 05 §5 (Quiz ao Vivo) e PRD-02 (condução da partida)                   |
+| `RF-09-42` a `RF-09-50`                            | 03 §11 e 11 §§4, 5 (lançamentos e motor de pontuação)                 |
+| `RF-09-51` a `RF-09-52`                            | 04 §3 (desafios extras e validação pedagógica)                        |
+| `RF-09-53` a `RF-09-55`                            | PRD-08 (solicitação de local) e 03 §§7, 9, 10, 11 (fila única)        |
+| `RF-09-56` a `RF-09-61`                            | 04 §1 e PRD-07 (necessidades, absorção, ressarcimento e acervo)       |
+| `RF-09-62` a `RF-09-65`                            | 03 §9 e PRD-01 (cadastro do responsável e credencial provisória)      |
+| `RF-09-66` a `RF-09-67`                            | 02 §1 e 03 §11 (prova de habilidade e governança de personas)         |
+| `RF-09-114`                                        | 02 §1 e 11 §8.2 (nick e avatar do Mestre)                             |
+| `RF-09-68`                                         | 03 §12 (aviso visível de coleta e área detalhada)                     |
+| `RF-09-69` e `RF-09-70`                            | 11 §§2.1, 4 (atividade dentro da missão)                              |
+| `RF-09-71` a `RF-09-76`                            | 02 §8.1 e 11 §2.1 (recompensa conquistada no marco)                   |
+| `RF-09-77` a `RF-09-79`                            | 03 §§7, 11 (apoio escolar) — a partir do Ciclo 02                     |
+| `RF-09-80` a `RF-09-84`                            | 11 §2.2 (modelo de missão) e 02 §§3, 8                                |
+| `RF-09-90`                                         | 04 §1 (custo de _cloud_ por fatura)                                   |
+| `RF-09-113`                                        | 11 §5 (conservação do bem recebido, ponto extra por item)             |
+| `RF-09-92` a `RF-09-98`                            | 11 §2.1 e 04 §4 (etiqueta ODS da trilha e cobertura)                  |
+| `RF-09-99` a `RF-09-104`                           | 02 §8.2 (recompensa avulsa) e 11 §5 (troca por pontos extras)         |
+| `RF-09-105` a `RF-09-112`                          | 04 §3 (desafio extra: proponente, teto, custeio e validação)          |
+| `RF-09-115`                                        | 03 §11 (lista fechada de formatos do upload)                          |
+| `RF-09-116`                                        | 11 §2.2 (cadência padrão sugerida no campo)                           |
+| `RF-09-117`                                        | 11 §2.2 (o desbloqueio é fato do Guerreiro(a); julgamento do prático) |
+| `RF-09-118`                                        | 11 §2.2 (quantas perguntas o Mestre quiser, quatro alternativas cada) |
+| `RF-09-119`                                        | 03 §11 (teto de 1 MB por pergunta, formatos da lista fechada)         |
+| `RF-09-121`                                        | 03 §1.1 (PIN de confirmação do adulto)                                |
+| `RF-09-122`                                        | 02 §1 (consulta dos responsáveis cadastrados)                         |
+| `RF-09-147`                                        | 02 §1 (e-mail e acesso do responsável)                                |
+| `RF-09-120` e `RN-09-44`                           | 03 §11 (a pergunta do quiz se grava uma a uma, completa)              |
+| `RF-09-123` a `RF-09-126`, `RN-09-45` e `RN-09-46` | 03 §11 (o conteúdo se corrige, se remove, se exibe e se reordena)     |
+| `RF-09-127`, `RF-09-128` e `RN-09-47` a `RN-09-49` | 03 §11 (a atividade da missão se corrige e se remove)                 |
+| `RF-09-129` a `RF-09-131`, `RN-09-50` e `RN-09-51` | 02 §4 e 11 §§2.2, 8.2 (o acervo: forma, critério e título do prático) |
+| `RF-09-132` a `RF-09-134`, `RN-09-52` a `RN-09-54` | 02 §4 e 11 §§2.2, 5 (os dois vereditos e o motivo do prático)         |
+| `RF-09-155`, `RF-09-156`, `RN-09-68`, `RN-09-69`   | 11 §§2.2, 4, 5 (o prático é uma atividade da missão)                  |
+| `RF-09-146`, `RN-09-63`                            | 02 §8.1 e 04 §1 (aprovação do prático como entrega)                   |
+| `RF-09-136` a `RF-09-139`, `RN-09-56` a `RN-09-60` | 03 §11 (a missão se corrige, se move e se exclui)                     |
+| `RF-09-140` e `RN-09-61`                           | 11 §2.2 (os materiais da missão)                                      |
+| `RF-09-141` e `RN-09-62`                           | 11 §§2.2, 5 (customização do kit recebido)                            |
+| `RF-09-142`                                        | 15 §6.1 (a missão inteira recolhe na etapa)                           |
+| `RF-09-143` e `RF-09-144`                          | 11 §5 (histórico de pontuação do Guerreiro(a))                        |
+| `RF-09-145`                                        | 03 §11 (os presentes da aula)                                         |
+| `RF-09-148` a `RF-09-151`, `RN-09-64` a `RN-09-66` | 11 §4 (o comprovante do Resultado e o julgamento no lançamento)       |
+| `RF-09-152` a `RF-09-154` e `RN-09-67`             | 03 §1.1 (credencial de dispositivo emitida na App 09)                 |
