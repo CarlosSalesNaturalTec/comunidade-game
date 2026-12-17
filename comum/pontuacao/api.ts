@@ -20,6 +20,7 @@ export type OrigemDoLancamento =
 
 export interface LancamentoDePontuacao {
   id: string;
+  momento_do_fato: string;
   registrado_em: string;
   conta: ContaDoLancamento;
   origem: OrigemDoLancamento;

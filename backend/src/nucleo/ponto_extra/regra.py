@@ -1,4 +1,5 @@
 import uuid
+from datetime import datetime
 
 from sqlalchemy import text
 from sqlalchemy.orm import Session
@@ -25,6 +26,7 @@ def creditar_ponto_extra(
     origem: OrigemDoLancamento,
     referencia_id: uuid.UUID | None,
     detalhe: str | None = None,
+    momento_do_fato: datetime | None = None,
 ) -> PontoExtra:
     """Credita `valor` no acumulado e no saldo disponível na mesma operação
     — as duas contas só recebem crédito nesta fatia (`RF-01-56`,
@@ -50,6 +52,7 @@ def creditar_ponto_extra(
         origem=origem,
         referencia_id=referencia_id,
         detalhe=detalhe,
+        momento_do_fato=momento_do_fato,
     )
     return conta
 
@@ -62,6 +65,7 @@ def debitar_ponto_extra(
     origem: OrigemDoLancamento,
     referencia_id: uuid.UUID | None,
     detalhe: str | None = None,
+    momento_do_fato: datetime | None = None,
 ) -> PontoExtra:
     """Debita `valor` do saldo disponível, sem tocar o acumulado — o único
     débito previsto no Ciclo 01, pela troca por recompensa avulsa
@@ -87,6 +91,7 @@ def debitar_ponto_extra(
         origem=origem,
         referencia_id=referencia_id,
         detalhe=detalhe,
+        momento_do_fato=momento_do_fato,
     )
     return conta
 
@@ -98,6 +103,7 @@ def estornar_ponto_extra_da_presenca(
     valor: int,
     referencia_id: uuid.UUID | None,
     detalhe: str | None = None,
+    momento_do_fato: datetime | None = None,
 ) -> PontoExtra | None:
     """Estorna o que a presença anulada creditou: tira `valor` do acumulado
     e até `valor` do saldo disponível, que para em zero quando já foi
@@ -132,6 +138,7 @@ def estornar_ponto_extra_da_presenca(
         origem=OrigemDoLancamento.estorno_de_presenca,
         referencia_id=referencia_id,
         detalhe=detalhe,
+        momento_do_fato=momento_do_fato,
     )
     return conta
 
@@ -155,4 +162,5 @@ def creditar_ponto_extra_do_resultado(
         origem=OrigemDoLancamento.merito_do_resultado,
         referencia_id=resultado.id,
         detalhe=detalhe,
+        momento_do_fato=resultado.momento_do_fato,
     )

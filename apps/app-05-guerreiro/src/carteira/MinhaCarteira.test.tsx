@@ -234,6 +234,7 @@ describe("histórico de pontuação do próprio Guerreiro(a) (RF-05-104)", () =>
       itens: [
         {
           id: "l2",
+          momento_do_fato: "2026-11-12T13:00:00Z",
           registrado_em: "2026-11-12T13:00:00Z",
           conta: "regular",
           origem: "ocorrencia_de_conduta",
@@ -247,6 +248,7 @@ describe("histórico de pontuação do próprio Guerreiro(a) (RF-05-104)", () =>
         },
         {
           id: "l1",
+          momento_do_fato: "2026-11-01T13:00:00Z",
           registrado_em: "2026-11-01T13:00:00Z",
           conta: "regular",
           origem: "saldo_anterior",

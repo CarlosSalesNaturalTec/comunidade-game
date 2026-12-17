@@ -1,4 +1,5 @@
 import uuid
+from datetime import datetime
 
 from sqlalchemy.orm import Session
 
@@ -15,6 +16,7 @@ def lancar_movimento_regular(
     origem: OrigemDoLancamento,
     referencia_id: uuid.UUID | None,
     detalhe: str | None,
+    momento_do_fato: datetime | None = None,
 ) -> LancamentoDePontuacao:
     """Grava o movimento da conta regular na mesma transação dele, com o
     valor que de fato moveu o total — o débito que para em zero registra só
@@ -28,6 +30,7 @@ def lancar_movimento_regular(
         origem=origem,
         referencia_id=referencia_id,
         detalhe=_aparar(detalhe),
+        **_data_do_fato(momento_do_fato),
     )
     sessao.add(lancamento)
     sessao.flush()
@@ -43,6 +46,7 @@ def lancar_movimento_extra(
     origem: OrigemDoLancamento,
     referencia_id: uuid.UUID | None,
     detalhe: str | None,
+    momento_do_fato: datetime | None = None,
 ) -> LancamentoDePontuacao:
     """Grava o movimento da conta extra: `valor` no saldo disponível e
     `valor_no_acumulado` no acumulado, separados — a troca move só o saldo
@@ -55,10 +59,17 @@ def lancar_movimento_extra(
         origem=origem,
         referencia_id=referencia_id,
         detalhe=_aparar(detalhe),
+        **_data_do_fato(momento_do_fato),
     )
     sessao.add(lancamento)
     sessao.flush()
     return lancamento
+
+
+def _data_do_fato(momento_do_fato: datetime | None) -> dict:
+    # Sem data própria, o fato é o registro: a coluna fica para o
+    # `server_default`, o mesmo instante do `registrado_em` (design — decisão 2).
+    return {} if momento_do_fato is None else {"momento_do_fato": momento_do_fato}
 
 
 def _aparar(detalhe: str | None) -> str | None:

@@ -491,6 +491,51 @@ def test_confirmar_a_conferir_credita_pela_regua_do_registro_valido(
     assert conta.total == 5
 
 
+def test_lancamento_do_registro_de_coleta_leva_a_data_do_fato(
+    sessao,
+    criar_persona,
+    criar_trilha,
+    criar_missao,
+    criar_desafio_de_coleta,
+    criar_local,
+    criar_poder_do_territorio,
+    criar_registro_de_coleta,
+):
+    """O lançamento guarda a data do fato do registro, não a da confirmação
+    (`RF-01-88`, PRD-01 §9)."""
+    from nucleo.historico_de_pontuacao.modelo import LancamentoDePontuacao, OrigemDoLancamento
+
+    cen = _preparar_cenario(
+        sessao,
+        criar_persona,
+        criar_trilha,
+        criar_missao,
+        criar_desafio_de_coleta,
+        criar_local,
+        criar_poder_do_territorio,
+    )
+    fato = datetime(2026, 7, 6, 10, 0, tzinfo=UTC)
+    registro = criar_registro_de_coleta(
+        cen["serie"],
+        cen["guerreiro"],
+        cen["comunidade"].id,
+        momento_do_fato=fato,
+        a_conferir=True,
+        pontos_creditados=0,
+    )
+
+    confirmar_registro_de_coleta(sessao, registro, operador=cen["mestre"])
+    sessao.commit()
+
+    lancamento = (
+        sessao.query(LancamentoDePontuacao)
+        .filter_by(origem=OrigemDoLancamento.registro_de_coleta, referencia_id=registro.id)
+        .one()
+    )
+    assert lancamento.momento_do_fato == fato
+    assert lancamento.registrado_em > fato
+
+
 def test_confirmar_registro_ja_valido_nao_credita_de_novo(
     sessao,
     criar_persona,

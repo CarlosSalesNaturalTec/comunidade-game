@@ -349,6 +349,7 @@ def registrar_presenca(
         valor=PONTOS_EXTRAS_DA_PRESENCA,
         origem=OrigemDoLancamento.presenca,
         referencia_id=presenca.id,
+        momento_do_fato=presenca.momento_do_fato,
     )
     return presenca
 

@@ -1,7 +1,7 @@
 import uuid
 from datetime import datetime
 
-from sqlalchemy import and_, tuple_
+from sqlalchemy import and_, case, tuple_
 from sqlalchemy.orm import Session
 
 from ..comunidades.modelo import VinculoJogador
@@ -85,11 +85,22 @@ def saldos_do_guerreiro(sessao: Session, *, guerreiro_id: uuid.UUID) -> dict:
 def listar_lancamentos(
     sessao: Session, *, guerreiro_id: uuid.UUID, parametros: ParametrosDeListagem
 ) -> tuple[list[dict], str | None]:
-    """Do mais recente ao mais antigo, paginado por `(registrado_em, id)`.
-    O motivo da conduta vem da ocorrência, lido agora: apagado lá no fim da
-    guarda, some aqui (`RF-01-89`, design — decisão 4)."""
+    """Do fato mais recente ao mais antigo, com a linha de saldo anterior
+    sempre no fim, paginado por `(prioridade, momento_do_fato, id)` — a data
+    do fato nunca é substituída pela do registro (PRD-01 §9, design —
+    decisão 3). O motivo da conduta vem da ocorrência, lido agora: apagado
+    lá no fim da guarda, some aqui (`RF-01-89`)."""
+    prioridade = case(
+        (LancamentoDePontuacao.origem == OrigemDoLancamento.saldo_anterior, 0), else_=1
+    )
     consulta = (
-        sessao.query(LancamentoDePontuacao, Trilha.nome, Poder.nome, OcorrenciaDeConduta.motivo)
+        sessao.query(
+            LancamentoDePontuacao,
+            Trilha.nome,
+            Poder.nome,
+            OcorrenciaDeConduta.motivo,
+            prioridade.label("prioridade"),
+        )
         .outerjoin(Trilha, Trilha.id == LancamentoDePontuacao.trilha_id)
         .outerjoin(Poder, Poder.id == LancamentoDePontuacao.poder_id)
         .outerjoin(
@@ -104,18 +115,21 @@ def listar_lancamentos(
     if parametros.cursor:
         posicao = decodificar_cursor(parametros.cursor)
         try:
-            momento = datetime.fromisoformat(posicao["registrado_em"])
+            prioridade_cursor = int(posicao["prioridade"])
+            momento = datetime.fromisoformat(posicao["momento_do_fato"])
             id_cursor = uuid.UUID(posicao["id"])
         except (KeyError, ValueError, TypeError) as exc:
             raise ErroDeValidacao(mensagem="Cursor de paginação inválido.", campo="cursor") from exc
         consulta = consulta.filter(
-            tuple_(LancamentoDePontuacao.registrado_em, LancamentoDePontuacao.id)
-            < tuple_(momento, id_cursor)
+            tuple_(prioridade, LancamentoDePontuacao.momento_do_fato, LancamentoDePontuacao.id)
+            < tuple_(prioridade_cursor, momento, id_cursor)
         )
 
     linhas = (
         consulta.order_by(
-            LancamentoDePontuacao.registrado_em.desc(), LancamentoDePontuacao.id.desc()
+            prioridade.desc(),
+            LancamentoDePontuacao.momento_do_fato.desc(),
+            LancamentoDePontuacao.id.desc(),
         )
         .limit(parametros.tamanho + 1)
         .all()
@@ -123,14 +137,19 @@ def listar_lancamentos(
     proximo_cursor = None
     if len(linhas) > parametros.tamanho:
         linhas = linhas[: parametros.tamanho]
-        ultimo = linhas[-1][0]
+        ultimo, *_, prioridade_do_ultimo = linhas[-1]
         proximo_cursor = codificar_cursor(
-            {"registrado_em": ultimo.registrado_em.isoformat(), "id": str(ultimo.id)}
+            {
+                "prioridade": prioridade_do_ultimo,
+                "momento_do_fato": ultimo.momento_do_fato.isoformat(),
+                "id": str(ultimo.id),
+            }
         )
 
     itens = [
         {
             "id": lancamento.id,
+            "momento_do_fato": lancamento.momento_do_fato,
             "registrado_em": lancamento.registrado_em,
             "conta": lancamento.conta,
             "origem": lancamento.origem,
@@ -142,6 +161,6 @@ def listar_lancamentos(
             "detalhe": lancamento.detalhe,
             "motivo": motivo,
         }
-        for lancamento, nome_da_trilha, nome_do_poder, motivo in linhas
+        for lancamento, nome_da_trilha, nome_do_poder, motivo, _ in linhas
     ]
     return itens, proximo_cursor
