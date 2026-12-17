@@ -36,6 +36,7 @@ class SaldosSaida(BaseModel):
 
 class LancamentoSaida(BaseModel):
     id: uuid.UUID
+    momento_do_fato: datetime
     registrado_em: datetime
     conta: ContaDoLancamento
     origem: OrigemDoLancamento

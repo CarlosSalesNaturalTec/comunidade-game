@@ -166,7 +166,7 @@ export function HistoricoDePontuacao({ ler, aoRecusarSessao }: Props) {
           {historico.itens.map((lancamento) => (
             <li key={lancamento.id} className="cg-historico-de-pontuacao__item">
               <span className="cg-historico-de-pontuacao__data">
-                {FORMATO_DA_DATA.format(new Date(lancamento.registrado_em))}
+                {FORMATO_DA_DATA.format(new Date(lancamento.momento_do_fato))}
               </span>{" "}
               <strong>{ROTULO_DA_ORIGEM[lancamento.origem]}</strong>
               {lancamento.detalhe && <> — {lancamento.detalhe}</>}

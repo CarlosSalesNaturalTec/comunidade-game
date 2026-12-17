@@ -86,6 +86,7 @@ def creditar_ponto_regular(
     origem: OrigemDoLancamento,
     referencia_id: uuid.UUID | None,
     detalhe: str | None = None,
+    momento_do_fato: datetime | None = None,
 ) -> PontoRegular:
     """Credita — nunca debita: débito é `debitar_ponto_regular`, restrito ao
     estorno por fato desfeito (`RF-01-57`, `RN-01-38`). Exige exatamente uma
@@ -118,6 +119,7 @@ def creditar_ponto_regular(
         origem=origem,
         referencia_id=referencia_id,
         detalhe=detalhe,
+        momento_do_fato=momento_do_fato,
     )
     return conta
 
@@ -132,6 +134,7 @@ def debitar_ponto_regular(
     origem: OrigemDoLancamento,
     referencia_id: uuid.UUID | None,
     detalhe: str | None = None,
+    momento_do_fato: datetime | None = None,
 ) -> PontoRegular:
     """Debita por **fato desfeito** — o estorno de registro de coleta
     invalidado e a ocorrência de conduta lançada (`RF-01-57`, `RF-01-69`,
@@ -166,6 +169,7 @@ def debitar_ponto_regular(
         origem=origem,
         referencia_id=referencia_id,
         detalhe=detalhe,
+        momento_do_fato=momento_do_fato,
     )
     return conta
 
@@ -347,6 +351,7 @@ def creditar_pontuacao_do_resultado(
             origem=OrigemDoLancamento.resultado,
             referencia_id=resultado.id,
             detalhe=atividade.titulo,
+            momento_do_fato=resultado.momento_do_fato,
         )
         return
 
@@ -358,6 +363,7 @@ def creditar_pontuacao_do_resultado(
         origem=OrigemDoLancamento.resultado,
         referencia_id=resultado.id,
         detalhe=atividade.titulo,
+        momento_do_fato=resultado.momento_do_fato,
     )
     avaliar_niveis(sessao, guerreiro_id=resultado.guerreiro_id, trilha_id=trilha.id)
     if atividade.natureza == NATUREZA_DE_VALORES_E_CAUSAS:
@@ -422,6 +428,7 @@ def creditar_pontuacao_da_coleta(
         valor=VALOR_DO_REGISTRO_DE_COLETA,
         origem=OrigemDoLancamento.registro_de_coleta,
         referencia_id=registro.id,
+        momento_do_fato=registro.momento_do_fato,
     )
     return VALOR_DO_REGISTRO_DE_COLETA
 

@@ -66,6 +66,7 @@ describe("TelaDeGuerreiros (RF-09-143, RF-09-144)", () => {
       itens: [
         {
           id: "l1",
+          momento_do_fato: "2026-11-10T13:00:00Z",
           registrado_em: "2026-11-10T13:00:00Z",
           conta: "regular",
           origem: "ocorrencia_de_conduta",

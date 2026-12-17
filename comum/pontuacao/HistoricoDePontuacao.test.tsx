@@ -8,6 +8,7 @@ import { HistoricoDePontuacao } from "./HistoricoDePontuacao";
 function lancamento(parcial: Partial<LancamentoDePontuacao>): LancamentoDePontuacao {
   return {
     id: crypto.randomUUID(),
+    momento_do_fato: "2026-11-10T13:00:00Z",
     registrado_em: "2026-11-10T13:00:00Z",
     conta: "regular",
     origem: "resultado",
@@ -68,6 +69,24 @@ describe("HistoricoDePontuacao", () => {
     expect(screen.getByText(/-25 no saldo disponível/)).toBeInTheDocument();
     expect(screen.getByText(/-5 no acumulado, -2 no saldo disponível/)).toBeInTheDocument();
     expect(ler).toHaveBeenCalledWith(null);
+  });
+
+  it("exibe a data do fato, não a do registro, quando as duas diferem", async () => {
+    const ler = vi.fn().mockResolvedValue({
+      saldos: SALDOS,
+      itens: [
+        lancamento({
+          momento_do_fato: "2026-11-14T20:00:00Z",
+          registrado_em: "2026-12-16T20:15:00Z",
+          detalhe: "Criar um desenho utilizando Leds",
+        }),
+      ],
+      proximo_cursor: null,
+    });
+    render(<HistoricoDePontuacao ler={ler} />);
+
+    expect(await screen.findByText(/14\/11\/2026/)).toBeInTheDocument();
+    expect(screen.queryByText(/16\/12\/2026/)).not.toBeInTheDocument();
   });
 
   it("carrega mais pelo cursor do núcleo", async () => {

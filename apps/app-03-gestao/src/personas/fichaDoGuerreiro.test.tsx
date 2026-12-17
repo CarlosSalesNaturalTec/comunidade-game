@@ -63,6 +63,7 @@ describe("ficha do Guerreiro(a) na gestão (RF-02-116)", () => {
       itens: [
         {
           id: "l2",
+          momento_do_fato: "2026-11-11T13:00:00Z",
           registrado_em: "2026-11-11T13:00:00Z",
           conta: "extra",
           origem: "estorno_de_presenca",
@@ -76,6 +77,7 @@ describe("ficha do Guerreiro(a) na gestão (RF-02-116)", () => {
         },
         {
           id: "l1",
+          momento_do_fato: "2026-11-10T13:00:00Z",
           registrado_em: "2026-11-10T13:00:00Z",
           conta: "extra",
           origem: "troca",

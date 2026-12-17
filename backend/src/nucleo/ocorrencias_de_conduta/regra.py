@@ -116,6 +116,7 @@ def lancar_ocorrencia_de_conduta(
         trilha_id=trilha.id,
         origem=OrigemDoLancamento.ocorrencia_de_conduta,
         referencia_id=ocorrencia.id,
+        momento_do_fato=ocorrencia.momento_do_fato,
         detalhe=atividade.titulo,
     )
 

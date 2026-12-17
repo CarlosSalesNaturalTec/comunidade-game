@@ -73,6 +73,12 @@ class LancamentoDePontuacao(Base):
     detalhe: Mapped[str | None] = mapped_column(String(256), nullable=True)
     valor: Mapped[int] = mapped_column(Integer, nullable=False)
     valor_no_acumulado: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    # A data do fato que causou o movimento, nunca substituída pela do
+    # registro (PRD-01 §9); sem data própria, o fato é o registro e o
+    # `server_default` repete o instante da transação (design — decisão 1).
+    momento_do_fato: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
     registrado_em: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
     )
@@ -86,9 +92,9 @@ class LancamentoDePontuacao(Base):
             name="ck_lancamento_de_pontuacao_conta",
         ),
         Index(
-            "ix_lancamento_de_pontuacao_guerreiro_registrado_em",
+            "ix_lancamento_de_pontuacao_guerreiro_momento_do_fato",
             "guerreiro_id",
-            "registrado_em",
+            "momento_do_fato",
             "id",
         ),
     )
